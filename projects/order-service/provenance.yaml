@@ -1,0 +1,57 @@
+version: "1"
+
+project:
+  id: order-service
+  name: "Order & Payment Service"
+  description: "State machine verification of order lifecycle invariants"
+  version: "1"
+
+verification:
+  domain: state_machine
+  entrypoint:
+    module: src/order_service.py
+    class: OrderService
+
+bounds:
+  description: "Contract context bounds; Workstation test and oracle probes are not exhaustive exploration"
+  states: 6           # CREATED, PAID, SHIPPED, DELIVERED, CANCELLED, REFUNDED
+  events: 6           # pay, ship, deliver, cancel, capture_payment, refund
+  max_sequence_length: 8
+
+invariants:
+  - id: cancelled_orders_cannot_ship
+    description: "A cancelled order must never be shippable"
+    expected: "ship() raises InvalidTransition when order.status == CANCELLED"
+    method: T1, Independent Oracle
+
+  - id: payment_cannot_be_captured_twice
+    description: "Payment capture must be idempotent — a CAPTURED payment cannot be captured again"
+    expected: "capture_payment() raises InvalidTransition when payment_status == CAPTURED"
+    method: T1, Independent Oracle
+
+  - id: delivered_orders_cannot_be_cancelled
+    description: "A DELIVERED order cannot be cancelled"
+    expected: "cancel() raises InvalidTransition when order.status == DELIVERED"
+    method: Independent Oracle
+
+  - id: ship_requires_payment
+    description: "Shipping requires payment to have been captured"
+    expected: "ship() raises InvalidTransition when order.status != PAID"
+    method: T1, Independent Oracle
+
+oracle:
+  type: executable
+  module: verification/oracle.py
+  function: evaluate_candidate
+  description: >
+    The oracle defines EXPECTED behavior independently from the candidate.
+    It is NOT derived from the candidate implementation. It checks each
+    invariant by executing a specific sequence and comparing observed behavior
+    to the specification.
+
+notes: >
+  The Workstation runs this project's T1 suite and four independent-oracle
+  contract probes. V1 contains two faulty methods violating three checked
+  contract scenarios. Product T2 and T3-G are unsupported for this service;
+  benchmark results belong to the separate Research Lab evaluation. T3-L
+  remains exploratory.

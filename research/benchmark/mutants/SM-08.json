@@ -1,0 +1,518 @@
+{
+ "benchmark_version": "1.0",
+ "discard_report": {
+  "duplicate_behavior": 15,
+  "equivalent": 0,
+  "error": 0,
+  "generated": 67,
+  "selected": 4,
+  "validated_faulty": 52
+ },
+ "mutants": [
+  {
+   "category": "boolean",
+   "description": "and <-> or",
+   "difficulty": "medium",
+   "mutant_id": "SM-08-bool_swap-0330",
+   "operator": "bool_swap",
+   "oracle": {
+    "counterexample": {
+     "actual": 2,
+     "expected": 1,
+     "input": {
+      "e": 3,
+      "fails": 0,
+      "idle": 0,
+      "s": 1
+     }
+    },
+    "domain_size": 2400,
+    "label": "FAULTY",
+    "mismatch_count": 212,
+    "mismatches": [
+     {
+      "actual": 2,
+      "expected": 1,
+      "input": {
+       "e": 3,
+       "fails": 0,
+       "idle": 0,
+       "s": 1
+      }
+     },
+     {
+      "actual": 2,
+      "expected": 1,
+      "input": {
+       "e": 3,
+       "fails": 1,
+       "idle": 0,
+       "s": 1
+      }
+     },
+     {
+      "actual": 2,
+      "expected": 1,
+      "input": {
+       "e": 3,
+       "fails": 2,
+       "idle": 0,
+       "s": 1
+      }
+     },
+     {
+      "actual": 2,
+      "expected": 1,
+      "input": {
+       "e": 3,
+       "fails": 3,
+       "idle": 0,
+       "s": 1
+      }
+     },
+     {
+      "actual": 2,
+      "expected": 1,
+      "input": {
+       "e": 3,
+       "fails": 0,
+       "idle": 1,
+       "s": 1
+      }
+     },
+     {
+      "actual": 2,
+      "expected": 1,
+      "input": {
+       "e": 3,
+       "fails": 1,
+       "idle": 1,
+       "s": 1
+      }
+     },
+     {
+      "actual": 2,
+      "expected": 1,
+      "input": {
+       "e": 3,
+       "fails": 2,
+       "idle": 1,
+       "s": 1
+      }
+     },
+     {
+      "actual": 2,
+      "expected": 1,
+      "input": {
+       "e": 3,
+       "fails": 3,
+       "idle": 1,
+       "s": 1
+      }
+     },
+     {
+      "actual": 2,
+      "expected": 1,
+      "input": {
+       "e": 3,
+       "fails": 0,
+       "idle": 2,
+       "s": 1
+      }
+     },
+     {
+      "actual": 2,
+      "expected": 1,
+      "input": {
+       "e": 3,
+       "fails": 1,
+       "idle": 2,
+       "s": 1
+      }
+     }
+    ],
+    "output_fingerprint": "6b2cb46b1aa78740"
+   },
+   "source": "def f(s, idle, e, fails):\n    if s == 3:\n        return 3\n    if s == 1:\n        if e == 2 and idle >= 20:\n            return 2\n        if e == 3 or idle >= 19:\n            return 2\n        if e == 4:\n            return 0\n        return 1\n    if e == 0:\n        return 1\n    if e == 1 and fails >= 2:\n        return 3\n    return s\n"
+  },
+  {
+   "category": "boundary",
+   "description": "comparison constant 4 -> 3",
+   "difficulty": "easy",
+   "mutant_id": "SM-08-cmp_const_shift-0351",
+   "operator": "cmp_const_shift",
+   "oracle": {
+    "counterexample": {
+     "actual": 0,
+     "expected": 1,
+     "input": {
+      "e": 3,
+      "fails": 0,
+      "idle": 0,
+      "s": 1
+     }
+    },
+    "domain_size": 2400,
+    "label": "FAULTY",
+    "mismatch_count": 196,
+    "mismatches": [
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "e": 3,
+       "fails": 0,
+       "idle": 0,
+       "s": 1
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "e": 3,
+       "fails": 1,
+       "idle": 0,
+       "s": 1
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "e": 3,
+       "fails": 2,
+       "idle": 0,
+       "s": 1
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "e": 3,
+       "fails": 3,
+       "idle": 0,
+       "s": 1
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "e": 4,
+       "fails": 0,
+       "idle": 0,
+       "s": 1
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "e": 4,
+       "fails": 1,
+       "idle": 0,
+       "s": 1
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "e": 4,
+       "fails": 2,
+       "idle": 0,
+       "s": 1
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "e": 4,
+       "fails": 3,
+       "idle": 0,
+       "s": 1
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "e": 3,
+       "fails": 0,
+       "idle": 1,
+       "s": 1
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "e": 3,
+       "fails": 1,
+       "idle": 1,
+       "s": 1
+      }
+     }
+    ],
+    "output_fingerprint": "3dd7f4191352ba5e"
+   },
+   "source": "def f(s, idle, e, fails):\n    if s == 3:\n        return 3\n    if s == 1:\n        if e == 2 and idle >= 20:\n            return 2\n        if e == 3 and idle >= 19:\n            return 2\n        if e == 3:\n            return 0\n        return 1\n    if e == 0:\n        return 1\n    if e == 1 and fails >= 2:\n        return 3\n    return s\n"
+  },
+  {
+   "category": "branch",
+   "description": "negate branch condition",
+   "difficulty": "medium",
+   "mutant_id": "SM-08-cond_negate-0060",
+   "operator": "cond_negate",
+   "oracle": {
+    "counterexample": {
+     "actual": 3,
+     "expected": 0,
+     "input": {
+      "e": 1,
+      "fails": 0,
+      "idle": 0,
+      "s": 0
+     }
+    },
+    "domain_size": 2400,
+    "label": "FAULTY",
+    "mismatch_count": 960,
+    "mismatches": [
+     {
+      "actual": 3,
+      "expected": 0,
+      "input": {
+       "e": 1,
+       "fails": 0,
+       "idle": 0,
+       "s": 0
+      }
+     },
+     {
+      "actual": 3,
+      "expected": 0,
+      "input": {
+       "e": 1,
+       "fails": 1,
+       "idle": 0,
+       "s": 0
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 3,
+      "input": {
+       "e": 1,
+       "fails": 2,
+       "idle": 0,
+       "s": 0
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 3,
+      "input": {
+       "e": 1,
+       "fails": 3,
+       "idle": 0,
+       "s": 0
+      }
+     },
+     {
+      "actual": 3,
+      "expected": 0,
+      "input": {
+       "e": 2,
+       "fails": 0,
+       "idle": 0,
+       "s": 0
+      }
+     },
+     {
+      "actual": 3,
+      "expected": 0,
+      "input": {
+       "e": 2,
+       "fails": 1,
+       "idle": 0,
+       "s": 0
+      }
+     },
+     {
+      "actual": 3,
+      "expected": 0,
+      "input": {
+       "e": 2,
+       "fails": 2,
+       "idle": 0,
+       "s": 0
+      }
+     },
+     {
+      "actual": 3,
+      "expected": 0,
+      "input": {
+       "e": 2,
+       "fails": 3,
+       "idle": 0,
+       "s": 0
+      }
+     },
+     {
+      "actual": 3,
+      "expected": 0,
+      "input": {
+       "e": 3,
+       "fails": 0,
+       "idle": 0,
+       "s": 0
+      }
+     },
+     {
+      "actual": 3,
+      "expected": 0,
+      "input": {
+       "e": 3,
+       "fails": 1,
+       "idle": 0,
+       "s": 0
+      }
+     }
+    ],
+    "output_fingerprint": "adb170d5650a2e68"
+   },
+   "source": "def f(s, idle, e, fails):\n    if s == 3:\n        return 3\n    if s == 1:\n        if e == 2 and idle >= 20:\n            return 2\n        if e == 3 and idle >= 19:\n            return 2\n        if e == 4:\n            return 0\n        return 1\n    if e == 0:\n        return 1\n    if not (e == 1 and fails >= 2):\n        return 3\n    return s\n"
+  },
+  {
+   "category": "wrong_return",
+   "description": "return 2 -> 3",
+   "difficulty": "medium",
+   "mutant_id": "SM-08-return_const-0340",
+   "operator": "return_const",
+   "oracle": {
+    "counterexample": {
+     "actual": 3,
+     "expected": 2,
+     "input": {
+      "e": 3,
+      "fails": 0,
+      "idle": 19,
+      "s": 1
+     }
+    },
+    "domain_size": 2400,
+    "label": "FAULTY",
+    "mismatch_count": 44,
+    "mismatches": [
+     {
+      "actual": 3,
+      "expected": 2,
+      "input": {
+       "e": 3,
+       "fails": 0,
+       "idle": 19,
+       "s": 1
+      }
+     },
+     {
+      "actual": 3,
+      "expected": 2,
+      "input": {
+       "e": 3,
+       "fails": 1,
+       "idle": 19,
+       "s": 1
+      }
+     },
+     {
+      "actual": 3,
+      "expected": 2,
+      "input": {
+       "e": 3,
+       "fails": 2,
+       "idle": 19,
+       "s": 1
+      }
+     },
+     {
+      "actual": 3,
+      "expected": 2,
+      "input": {
+       "e": 3,
+       "fails": 3,
+       "idle": 19,
+       "s": 1
+      }
+     },
+     {
+      "actual": 3,
+      "expected": 2,
+      "input": {
+       "e": 3,
+       "fails": 0,
+       "idle": 20,
+       "s": 1
+      }
+     },
+     {
+      "actual": 3,
+      "expected": 2,
+      "input": {
+       "e": 3,
+       "fails": 1,
+       "idle": 20,
+       "s": 1
+      }
+     },
+     {
+      "actual": 3,
+      "expected": 2,
+      "input": {
+       "e": 3,
+       "fails": 2,
+       "idle": 20,
+       "s": 1
+      }
+     },
+     {
+      "actual": 3,
+      "expected": 2,
+      "input": {
+       "e": 3,
+       "fails": 3,
+       "idle": 20,
+       "s": 1
+      }
+     },
+     {
+      "actual": 3,
+      "expected": 2,
+      "input": {
+       "e": 3,
+       "fails": 0,
+       "idle": 21,
+       "s": 1
+      }
+     },
+     {
+      "actual": 3,
+      "expected": 2,
+      "input": {
+       "e": 3,
+       "fails": 1,
+       "idle": 21,
+       "s": 1
+      }
+     }
+    ],
+    "output_fingerprint": "4576910e315e8cd4"
+   },
+   "source": "def f(s, idle, e, fails):\n    if s == 3:\n        return 3\n    if s == 1:\n        if e == 2 and idle >= 20:\n            return 2\n        if e == 3 and idle >= 19:\n            return 3\n        if e == 4:\n            return 0\n        return 1\n    if e == 0:\n        return 1\n    if e == 1 and fails >= 2:\n        return 3\n    return s\n"
+  }
+ ],
+ "task_id": "SM-08"
+}

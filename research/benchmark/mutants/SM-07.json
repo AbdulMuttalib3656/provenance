@@ -1,0 +1,518 @@
+{
+ "benchmark_version": "1.0",
+ "discard_report": {
+  "duplicate_behavior": 21,
+  "equivalent": 0,
+  "error": 0,
+  "generated": 97,
+  "selected": 4,
+  "validated_faulty": 76
+ },
+ "mutants": [
+  {
+   "category": "boundary",
+   "description": "comparison constant 1 -> 2",
+   "difficulty": "easy",
+   "mutant_id": "SM-07-cmp_const_shift-0140",
+   "operator": "cmp_const_shift",
+   "oracle": {
+    "counterexample": {
+     "actual": 0,
+     "expected": 1,
+     "input": {
+      "dr": 0,
+      "e": 2,
+      "fl": 0,
+      "load": 0
+     }
+    },
+    "domain_size": 720,
+    "label": "FAULTY",
+    "mismatch_count": 285,
+    "mismatches": [
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "dr": 0,
+       "e": 2,
+       "fl": 0,
+       "load": 0
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "dr": 0,
+       "e": 2,
+       "fl": 0,
+       "load": 1
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "dr": 0,
+       "e": 2,
+       "fl": 0,
+       "load": 2
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "dr": 0,
+       "e": 2,
+       "fl": 0,
+       "load": 3
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "dr": 0,
+       "e": 2,
+       "fl": 0,
+       "load": 4
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "dr": 0,
+       "e": 2,
+       "fl": 0,
+       "load": 5
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "dr": 0,
+       "e": 2,
+       "fl": 0,
+       "load": 6
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "dr": 0,
+       "e": 2,
+       "fl": 0,
+       "load": 7
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "dr": 0,
+       "e": 2,
+       "fl": 0,
+       "load": 8
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "dr": 1,
+       "e": 1,
+       "fl": 0,
+       "load": 0
+      }
+     }
+    ],
+    "output_fingerprint": "a45c6bb832dc09cd"
+   },
+   "source": "def f(fl, dr, e, load):\n    if e == 2:\n        return fl * 3\n    if load > 8:\n        return fl * 3 + dr\n    if e == 0 and dr == 1:\n        if fl >= 4:\n            return 15\n        return (fl + 1) * 3 + 1\n    if e == 0 and dr == 2:\n        if fl <= 1:\n            return 0\n        return (fl - 1) * 3 + 2\n    if e == 2 and dr == 0 and (fl < 5):\n        return fl * 3 + 1\n    if e == 3 and dr == 0 and (fl > 0):\n        return fl * 3 + 2\n    return fl * 3 + dr\n"
+  },
+  {
+   "category": "logic",
+   "description": "Eq -> NotEq",
+   "difficulty": "medium",
+   "mutant_id": "SM-07-cmp_equality-0390",
+   "operator": "cmp_equality",
+   "oracle": {
+    "counterexample": {
+     "actual": 4,
+     "expected": 0,
+     "input": {
+      "dr": 0,
+      "e": 0,
+      "fl": 0,
+      "load": 0
+     }
+    },
+    "domain_size": 720,
+    "label": "FAULTY",
+    "mismatch_count": 153,
+    "mismatches": [
+     {
+      "actual": 4,
+      "expected": 0,
+      "input": {
+       "dr": 0,
+       "e": 0,
+       "fl": 0,
+       "load": 0
+      }
+     },
+     {
+      "actual": 4,
+      "expected": 0,
+      "input": {
+       "dr": 0,
+       "e": 0,
+       "fl": 0,
+       "load": 1
+      }
+     },
+     {
+      "actual": 4,
+      "expected": 0,
+      "input": {
+       "dr": 0,
+       "e": 0,
+       "fl": 0,
+       "load": 2
+      }
+     },
+     {
+      "actual": 4,
+      "expected": 0,
+      "input": {
+       "dr": 0,
+       "e": 0,
+       "fl": 0,
+       "load": 3
+      }
+     },
+     {
+      "actual": 4,
+      "expected": 0,
+      "input": {
+       "dr": 0,
+       "e": 0,
+       "fl": 0,
+       "load": 4
+      }
+     },
+     {
+      "actual": 4,
+      "expected": 0,
+      "input": {
+       "dr": 0,
+       "e": 0,
+       "fl": 0,
+       "load": 5
+      }
+     },
+     {
+      "actual": 4,
+      "expected": 0,
+      "input": {
+       "dr": 0,
+       "e": 0,
+       "fl": 0,
+       "load": 6
+      }
+     },
+     {
+      "actual": 4,
+      "expected": 0,
+      "input": {
+       "dr": 0,
+       "e": 0,
+       "fl": 0,
+       "load": 7
+      }
+     },
+     {
+      "actual": 4,
+      "expected": 0,
+      "input": {
+       "dr": 0,
+       "e": 0,
+       "fl": 0,
+       "load": 8
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 4,
+      "input": {
+       "dr": 1,
+       "e": 0,
+       "fl": 0,
+       "load": 0
+      }
+     }
+    ],
+    "output_fingerprint": "3e094ffba9c5f37a"
+   },
+   "source": "def f(fl, dr, e, load):\n    if e == 1:\n        return fl * 3\n    if load > 8:\n        return fl * 3 + dr\n    if e == 0 and dr != 1:\n        if fl >= 4:\n            return 15\n        return (fl + 1) * 3 + 1\n    if e == 0 and dr == 2:\n        if fl <= 1:\n            return 0\n        return (fl - 1) * 3 + 2\n    if e == 2 and dr == 0 and (fl < 5):\n        return fl * 3 + 1\n    if e == 3 and dr == 0 and (fl > 0):\n        return fl * 3 + 2\n    return fl * 3 + dr\n"
+  },
+  {
+   "category": "branch",
+   "description": "negate branch condition",
+   "difficulty": "medium",
+   "mutant_id": "SM-07-cond_negate-0070",
+   "operator": "cond_negate",
+   "oracle": {
+    "counterexample": {
+     "actual": 1,
+     "expected": 0,
+     "input": {
+      "dr": 0,
+      "e": 0,
+      "fl": 0,
+      "load": 0
+     }
+    },
+    "domain_size": 720,
+    "label": "FAULTY",
+    "mismatch_count": 270,
+    "mismatches": [
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "dr": 0,
+       "e": 0,
+       "fl": 0,
+       "load": 0
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "dr": 0,
+       "e": 0,
+       "fl": 0,
+       "load": 1
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "dr": 0,
+       "e": 0,
+       "fl": 0,
+       "load": 2
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "dr": 0,
+       "e": 0,
+       "fl": 0,
+       "load": 3
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "dr": 0,
+       "e": 0,
+       "fl": 0,
+       "load": 4
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "dr": 0,
+       "e": 0,
+       "fl": 0,
+       "load": 5
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "dr": 0,
+       "e": 0,
+       "fl": 0,
+       "load": 6
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "dr": 0,
+       "e": 0,
+       "fl": 0,
+       "load": 7
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "dr": 0,
+       "e": 0,
+       "fl": 0,
+       "load": 8
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "dr": 0,
+       "e": 2,
+       "fl": 0,
+       "load": 0
+      }
+     }
+    ],
+    "output_fingerprint": "051601ec4146ab38"
+   },
+   "source": "def f(fl, dr, e, load):\n    if e == 1:\n        return fl * 3\n    if load > 8:\n        return fl * 3 + dr\n    if e == 0 and dr == 1:\n        if fl >= 4:\n            return 15\n        return (fl + 1) * 3 + 1\n    if e == 0 and dr == 2:\n        if fl <= 1:\n            return 0\n        return (fl - 1) * 3 + 2\n    if not (e == 2 and dr == 0 and (fl < 5)):\n        return fl * 3 + 1\n    if e == 3 and dr == 0 and (fl > 0):\n        return fl * 3 + 2\n    return fl * 3 + dr\n"
+  },
+  {
+   "category": "authorization_or_guard",
+   "description": "drop condition #1 of 3",
+   "difficulty": "medium",
+   "mutant_id": "SM-07-cond_remove-0260",
+   "operator": "cond_remove",
+   "oracle": {
+    "counterexample": {
+     "actual": 5,
+     "expected": 3,
+     "input": {
+      "dr": 0,
+      "e": 0,
+      "fl": 1,
+      "load": 0
+     }
+    },
+    "domain_size": 720,
+    "label": "FAULTY",
+    "mismatch_count": 54,
+    "mismatches": [
+     {
+      "actual": 5,
+      "expected": 3,
+      "input": {
+       "dr": 0,
+       "e": 0,
+       "fl": 1,
+       "load": 0
+      }
+     },
+     {
+      "actual": 5,
+      "expected": 3,
+      "input": {
+       "dr": 0,
+       "e": 0,
+       "fl": 1,
+       "load": 1
+      }
+     },
+     {
+      "actual": 5,
+      "expected": 3,
+      "input": {
+       "dr": 0,
+       "e": 0,
+       "fl": 1,
+       "load": 2
+      }
+     },
+     {
+      "actual": 5,
+      "expected": 3,
+      "input": {
+       "dr": 0,
+       "e": 0,
+       "fl": 1,
+       "load": 3
+      }
+     },
+     {
+      "actual": 5,
+      "expected": 3,
+      "input": {
+       "dr": 0,
+       "e": 0,
+       "fl": 1,
+       "load": 4
+      }
+     },
+     {
+      "actual": 5,
+      "expected": 3,
+      "input": {
+       "dr": 0,
+       "e": 0,
+       "fl": 1,
+       "load": 5
+      }
+     },
+     {
+      "actual": 5,
+      "expected": 3,
+      "input": {
+       "dr": 0,
+       "e": 0,
+       "fl": 1,
+       "load": 6
+      }
+     },
+     {
+      "actual": 5,
+      "expected": 3,
+      "input": {
+       "dr": 0,
+       "e": 0,
+       "fl": 1,
+       "load": 7
+      }
+     },
+     {
+      "actual": 5,
+      "expected": 3,
+      "input": {
+       "dr": 0,
+       "e": 0,
+       "fl": 1,
+       "load": 8
+      }
+     },
+     {
+      "actual": 8,
+      "expected": 6,
+      "input": {
+       "dr": 0,
+       "e": 0,
+       "fl": 2,
+       "load": 0
+      }
+     }
+    ],
+    "output_fingerprint": "334e65f2897de32c"
+   },
+   "source": "def f(fl, dr, e, load):\n    if e == 1:\n        return fl * 3\n    if load > 8:\n        return fl * 3 + dr\n    if e == 0 and dr == 1:\n        if fl >= 4:\n            return 15\n        return (fl + 1) * 3 + 1\n    if e == 0 and dr == 2:\n        if fl <= 1:\n            return 0\n        return (fl - 1) * 3 + 2\n    if e == 2 and dr == 0 and (fl < 5):\n        return fl * 3 + 1\n    if dr == 0 and fl > 0:\n        return fl * 3 + 2\n    return fl * 3 + dr\n"
+  }
+ ],
+ "task_id": "SM-07"
+}

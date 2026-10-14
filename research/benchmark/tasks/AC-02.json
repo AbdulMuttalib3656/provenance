@@ -1,0 +1,62 @@
+{
+ "bounds": {
+  "action": [
+   0,
+   3
+  ],
+  "level": [
+   0,
+   3
+  ],
+  "locked": [
+   0,
+   1
+  ],
+  "owner": [
+   0,
+   1
+  ],
+  "role": [
+   0,
+   3
+  ],
+  "shared": [
+   0,
+   1
+  ]
+ },
+ "correct_implementation": "def f(role, action, owner, locked, shared, level):\n    if locked == 1 and (action == 1 or action == 2) and role < 3:\n        return 0\n    if action == 0:\n        if shared == 1 or owner == 1 or role >= level:\n            return 1\n        return 0\n    if action == 1:\n        if owner == 1 or role >= 2:\n            return 1\n        return 0\n    if action == 2:\n        if (owner == 1 and role >= 1) or role == 3:\n            return 1\n        return 0\n    if (owner == 1 and role >= 1 and locked == 0) or role == 3:\n        return 1\n    return 0\n",
+ "domain": "access_control",
+ "domain_size": 512,
+ "gold_formalization": [
+  "result == If(And(locked == 1, Or(action == 1, action == 2), role < 3), 0, If(action == 0, If(Or(shared == 1, owner == 1, role >= level), 1, 0), If(action == 1, If(Or(owner == 1, role >= 2), 1, 0), If(action == 2, If(Or(And(owner == 1, role >= 1), role == 3), 1, 0), If(Or(And(owner == 1, role >= 1, locked == 0), role == 3), 1, 0)))))"
+ ],
+ "kind": "single",
+ "output_encoding": "",
+ "param_docs": {
+  "action": "",
+  "level": "",
+  "locked": "",
+  "owner": "",
+  "role": "",
+  "shared": ""
+ },
+ "properties": [
+  {
+   "description": "decision is 0 or 1",
+   "id": "binary"
+  },
+  {
+   "description": "guests can never delete",
+   "id": "guest_no_delete"
+  },
+  {
+   "description": "locked objects deny non-admin write/delete",
+   "id": "locked_blocks_write"
+  }
+ ],
+ "specification": "roles: 0=guest, 1=member, 2=editor, 3=admin. Actions: 0=read, 1=write, 2=delete, 3=share. `owner`=1 if the user owns the object, `locked`=1 if the object is locked, `shared`=1 if the object is shared with everyone, `level` (0..3) is the object's sensitivity. Locked objects deny write and delete to everyone except admins. Read: allowed if shared, owned, or role>=level. Write: owner or role>=2. Delete: (owner and role>=1) or admin. Share: (owner and role>=1 and not locked) or admin.",
+ "task_id": "AC-02",
+ "title": "Ownership, locking and sharing",
+ "version": "1.0"
+}

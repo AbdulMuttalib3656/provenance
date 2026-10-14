@@ -1,0 +1,70 @@
+{
+ "bounds": {
+  "c0": [
+   0,
+   3
+  ],
+  "e1": [
+   0,
+   3
+  ],
+  "e2": [
+   0,
+   3
+  ],
+  "e3": [
+   0,
+   3
+  ],
+  "e4": [
+   0,
+   3
+  ],
+  "s0": [
+   0,
+   2
+  ]
+ },
+ "correct_implementation": "def ns(s, c, e):\n    if e == 0 and s == 0:\n        return 1\n    if e == 1 and s == 1:\n        if c <= 1:\n            return 0\n        return 1\n    if e == 2:\n        return 2\n    if e == 3 and s == 2:\n        return 0\n    return s\n\n\ndef nc(s, c, e):\n    if e == 0:\n        return min(3, c + 1)\n    if e == 1 and s == 1:\n        return max(0, c - 1)\n    if e == 2:\n        return 0\n    return c\n\n\ndef f(s0, c0, e1, e2, e3, e4):\n    s1 = ns(s0, c0, e1)\n    c1 = nc(s0, c0, e1)\n    s2 = ns(s1, c1, e2)\n    c2 = nc(s1, c1, e2)\n    s3 = ns(s2, c2, e3)\n    c3 = nc(s2, c2, e3)\n    s4 = ns(s3, c3, e4)\n    c4 = nc(s3, c3, e4)\n    return s4 * 4 + c4\n",
+ "domain": "state_machine",
+ "domain_size": 3072,
+ "gold_formalization": [
+  "s1 = If(And(e1 == 0, s0 == 0), 1, If(And(e1 == 1, s0 == 1), If(c0 <= 1, 0, 1), If(e1 == 2, 2, If(And(e1 == 3, s0 == 2), 0, s0))))",
+  "c1 = If(e1 == 0, Min(3, c0 + 1), If(And(e1 == 1, s0 == 1), Max(0, c0 - 1), If(e1 == 2, 0, c0)))",
+  "s2 = If(And(e2 == 0, s1 == 0), 1, If(And(e2 == 1, s1 == 1), If(c1 <= 1, 0, 1), If(e2 == 2, 2, If(And(e2 == 3, s1 == 2), 0, s1))))",
+  "c2 = If(e2 == 0, Min(3, c1 + 1), If(And(e2 == 1, s1 == 1), Max(0, c1 - 1), If(e2 == 2, 0, c1)))",
+  "s3 = If(And(e3 == 0, s2 == 0), 1, If(And(e3 == 1, s2 == 1), If(c2 <= 1, 0, 1), If(e3 == 2, 2, If(And(e3 == 3, s2 == 2), 0, s2))))",
+  "c3 = If(e3 == 0, Min(3, c2 + 1), If(And(e3 == 1, s2 == 1), Max(0, c2 - 1), If(e3 == 2, 0, c2)))",
+  "s4 = If(And(e4 == 0, s3 == 0), 1, If(And(e4 == 1, s3 == 1), If(c3 <= 1, 0, 1), If(e4 == 2, 2, If(And(e4 == 3, s3 == 2), 0, s3))))",
+  "c4 = If(e4 == 0, Min(3, c3 + 1), If(And(e4 == 1, s3 == 1), Max(0, c3 - 1), If(e4 == 2, 0, c3)))",
+  "result == s4 * 4 + c4"
+ ],
+ "kind": "sequence",
+ "output_encoding": "final_state*4+final_credit",
+ "param_docs": {
+  "c0": "initial credit",
+  "e1": "event 1",
+  "e2": "event 2",
+  "e3": "event 3",
+  "e4": "event 4",
+  "s0": "initial state"
+ },
+ "properties": [
+  {
+   "description": "final state in 0..2 and credit in 0..3",
+   "id": "range"
+  },
+  {
+   "description": "BROKEN stays BROKEN without KICK-free REPAIR (only COIN/PUSH)",
+   "id": "broken_sticky"
+  },
+  {
+   "description": "a final KICK always yields BROKEN with zero credit",
+   "id": "kick_last"
+  }
+ ],
+ "specification": "A turnstile starts in state s0 (0=LOCKED, 1=UNLOCKED, 2=BROKEN) holding credit c0 (0..3) and processes the events e1..e4 in order. Events: 0=COIN, 1=PUSH, 2=KICK, 3=REPAIR. COIN adds one credit (max 3) and unlocks a LOCKED turnstile. PUSH on an UNLOCKED turnstile consumes one credit (min 0) and re-locks it when credit reaches 0; otherwise it does nothing. KICK sets BROKEN and clears credit. REPAIR moves BROKEN to LOCKED. Return final_state*4+final_credit.",
+ "task_id": "SM-09",
+ "title": "Coin turnstile, four-event sequence",
+ "version": "1.0"
+}

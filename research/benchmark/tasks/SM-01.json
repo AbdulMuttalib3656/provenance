@@ -1,0 +1,47 @@
+{
+ "bounds": {
+  "e": [
+   0,
+   2
+  ],
+  "s": [
+   0,
+   3
+  ],
+  "t": [
+   0,
+   24
+  ]
+ },
+ "correct_implementation": "def f(s, t, e):\n    if e == 1:\n        return 3\n    if e == 2:\n        if s == 3:\n            return 0\n        return s\n    if s == 0 and t >= 5:\n        return 1\n    if s == 1 and t >= 4:\n        return 2\n    if s == 2 and t >= 2:\n        return 0\n    return s\n",
+ "domain": "state_machine",
+ "domain_size": 300,
+ "gold_formalization": [
+  "result == If(e == 1, 3, If(e == 2, If(s == 3, 0, s), If(And(s == 0, t >= 5), 1, If(And(s == 1, t >= 4), 2, If(And(s == 2, t >= 2), 0, s)))))"
+ ],
+ "kind": "single",
+ "output_encoding": "next state",
+ "param_docs": {
+  "e": "event",
+  "s": "state",
+  "t": "ticks in state"
+ },
+ "properties": [
+  {
+   "description": "next state is in 0..3",
+   "id": "range"
+  },
+  {
+   "description": "FAULT always yields FLASHING",
+   "id": "fault"
+  },
+  {
+   "description": "TICK never leaves FLASHING",
+   "id": "flash_tick"
+  }
+ ],
+ "specification": "States: 0=RED, 1=GREEN, 2=YELLOW, 3=FLASHING. Events: 0=TICK, 1=FAULT, 2=RESET. `t` is the number of ticks spent in the current state. FAULT always moves to FLASHING. RESET moves FLASHING to RED and leaves any other state unchanged. TICK advances RED->GREEN once t>=5, GREEN->YELLOW once t>=4, YELLOW->RED once t>=2; otherwise (and in FLASHING) the state is unchanged. Return the next state.",
+ "task_id": "SM-01",
+ "title": "Traffic light controller",
+ "version": "1.0"
+}

@@ -1,0 +1,72 @@
+{
+ "bounds": {
+  "action": [
+   0,
+   3
+  ],
+  "ag": [
+   0,
+   1
+  ],
+  "ar": [
+   0,
+   1
+  ],
+  "au": [
+   0,
+   1
+  ],
+  "dg": [
+   0,
+   1
+  ],
+  "du": [
+   0,
+   1
+  ],
+  "role": [
+   0,
+   3
+  ],
+  "susp": [
+   0,
+   1
+  ]
+ },
+ "correct_implementation": "def f(au, ag, ar, du, dg, role, susp, action):\n    if susp == 1:\n        if role == 3 and action == 0:\n            return 1\n        return 0\n    if du == 1 or dg == 1:\n        return 0\n    if action == 3 and role < 2:\n        return 0\n    if au == 1 or ag == 1 or (ar == 1 and role >= 1):\n        return 1\n    return 0\n",
+ "domain": "access_control",
+ "domain_size": 1024,
+ "gold_formalization": [
+  "result == If(susp == 1, If(And(role == 3, action == 0), 1, 0), If(Or(du == 1, dg == 1), 0, If(And(action == 3, role < 2), 0, If(Or(au == 1, ag == 1, And(ar == 1, role >= 1)), 1, 0))))"
+ ],
+ "kind": "single",
+ "output_encoding": "",
+ "param_docs": {
+  "action": "",
+  "ag": "",
+  "ar": "",
+  "au": "",
+  "dg": "",
+  "du": "",
+  "role": "",
+  "susp": ""
+ },
+ "properties": [
+  {
+   "description": "decision is 0 or 1",
+   "id": "binary"
+  },
+  {
+   "description": "an explicit deny wins for active accounts",
+   "id": "deny_wins"
+  },
+  {
+   "description": "suspended non-admins are always denied",
+   "id": "suspended_denied"
+  }
+ ],
+ "specification": "roles: 0=guest, 1=member, 2=editor, 3=admin. Actions 0..3 (3=share). Flags: au/ag/ar = an allow rule matches for the user / the user's group / the user's role; du/dg = an explicit deny matches the user / the user's group; `susp`=1 if the account is suspended. A suspended account is denied everything except admin read (action 0). Otherwise any explicit deny wins. Otherwise share (action 3) needs role>=2. Otherwise allow if au or ag or (ar and role>=1). Default deny.",
+ "task_id": "AC-06",
+ "title": "Deny-overrides rule combination",
+ "version": "1.0"
+}

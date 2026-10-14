@@ -1,0 +1,35 @@
+version: "1"
+
+project:
+  id: clean-reference
+  name: "Clean Reference Service"
+  description: "A correctly implemented session service. Expected: zero violations."
+  version: "1"
+
+verification:
+  domain: state_machine
+  entrypoint:
+    module: src/session_service.py
+    class: SessionService
+
+invariants:
+  - id: revoked_sessions_cannot_be_used
+    description: "A revoked session cannot perform any actions"
+    expected: "use() returns False when session.status == REVOKED"
+
+  - id: revoked_sessions_cannot_be_refreshed
+    description: "A revoked session cannot be refreshed"
+    expected: "refresh() returns False when session.status == REVOKED"
+
+  - id: only_active_sessions_can_act
+    description: "Only ACTIVE sessions can perform actions"
+    expected: "use() returns False for EXPIRED or REVOKED sessions"
+
+oracle:
+  type: executable
+  module: verification/oracle.py
+
+notes: >
+  This project should produce ZERO violations. It validates that PROVENANCE
+  does not produce false alarms on correct implementations.
+  Expected verification result: VERIFIED — no violations within bounds.

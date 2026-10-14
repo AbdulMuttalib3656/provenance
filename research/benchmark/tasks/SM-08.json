@@ -1,0 +1,52 @@
+{
+ "bounds": {
+  "e": [
+   0,
+   4
+  ],
+  "fails": [
+   0,
+   3
+  ],
+  "idle": [
+   0,
+   29
+  ],
+  "s": [
+   0,
+   3
+  ]
+ },
+ "correct_implementation": "def f(s, idle, e, fails):\n    if s == 3:\n        return 3\n    if s == 1:\n        if e == 2 and idle >= 20:\n            return 2\n        if e == 3 and idle >= 19:\n            return 2\n        if e == 4:\n            return 0\n        return 1\n    if e == 0:\n        return 1\n    if e == 1 and fails >= 2:\n        return 3\n    return s\n",
+ "domain": "state_machine",
+ "domain_size": 2400,
+ "gold_formalization": [
+  "result == If(s == 3, 3, If(s == 1, If(And(e == 2, idle >= 20), 2, If(And(e == 3, idle >= 19), 2, If(e == 4, 0, 1))), If(e == 0, 1, If(And(e == 1, fails >= 2), 3, s))))"
+ ],
+ "kind": "single",
+ "output_encoding": "next state",
+ "param_docs": {
+  "e": "event",
+  "fails": "failed logins",
+  "idle": "idle seconds",
+  "s": "state"
+ },
+ "properties": [
+  {
+   "description": "next state in 0..3",
+   "id": "range"
+  },
+  {
+   "description": "LOCKED is absorbing",
+   "id": "locked_absorbing"
+  },
+  {
+   "description": "LOGOUT from ACTIVE returns to NONE",
+   "id": "logout"
+  }
+ ],
+ "specification": "States: 0=NONE, 1=ACTIVE, 2=EXPIRED, 3=LOCKED. Events: 0=LOGIN_OK, 1=LOGIN_FAIL, 2=ACTIVITY, 3=TICK, 4=LOGOUT. `idle` is idle seconds (0..29), `fails` (0..3) prior failed logins. LOCKED is absorbing. In ACTIVE: ACTIVITY expires the session if idle>=20 (else stays ACTIVE); TICK expires it if idle>=19; LOGOUT returns to NONE; otherwise ACTIVE. In NONE/EXPIRED: LOGIN_OK -> ACTIVE; LOGIN_FAIL -> LOCKED if fails+1>=3; otherwise unchanged. Return the next state.",
+ "task_id": "SM-08",
+ "title": "Web session lifecycle",
+ "version": "1.0"
+}

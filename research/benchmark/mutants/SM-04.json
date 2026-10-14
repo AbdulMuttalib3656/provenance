@@ -1,0 +1,518 @@
+{
+ "benchmark_version": "1.0",
+ "discard_report": {
+  "duplicate_behavior": 24,
+  "equivalent": 0,
+  "error": 0,
+  "generated": 125,
+  "selected": 4,
+  "validated_faulty": 101
+ },
+ "mutants": [
+  {
+   "category": "branch",
+   "description": "branch never taken",
+   "difficulty": "medium",
+   "mutant_id": "SM-04-branch_remove-0100",
+   "operator": "branch_remove",
+   "oracle": {
+    "counterexample": {
+     "actual": 4,
+     "expected": 5,
+     "input": {
+      "e": 4,
+      "ok": 0,
+      "r": 0,
+      "s": 4
+     }
+    },
+    "domain_size": 576,
+    "label": "FAULTY",
+    "mismatch_count": 16,
+    "mismatches": [
+     {
+      "actual": 4,
+      "expected": 5,
+      "input": {
+       "e": 4,
+       "ok": 0,
+       "r": 0,
+       "s": 4
+      }
+     },
+     {
+      "actual": 4,
+      "expected": 5,
+      "input": {
+       "e": 4,
+       "ok": 0,
+       "r": 1,
+       "s": 4
+      }
+     },
+     {
+      "actual": 4,
+      "expected": 5,
+      "input": {
+       "e": 4,
+       "ok": 0,
+       "r": 2,
+       "s": 4
+      }
+     },
+     {
+      "actual": 4,
+      "expected": 5,
+      "input": {
+       "e": 4,
+       "ok": 0,
+       "r": 3,
+       "s": 4
+      }
+     },
+     {
+      "actual": 4,
+      "expected": 5,
+      "input": {
+       "e": 4,
+       "ok": 0,
+       "r": 4,
+       "s": 4
+      }
+     },
+     {
+      "actual": 4,
+      "expected": 5,
+      "input": {
+       "e": 4,
+       "ok": 0,
+       "r": 5,
+       "s": 4
+      }
+     },
+     {
+      "actual": 4,
+      "expected": 5,
+      "input": {
+       "e": 4,
+       "ok": 0,
+       "r": 6,
+       "s": 4
+      }
+     },
+     {
+      "actual": 4,
+      "expected": 5,
+      "input": {
+       "e": 4,
+       "ok": 0,
+       "r": 7,
+       "s": 4
+      }
+     },
+     {
+      "actual": 4,
+      "expected": 5,
+      "input": {
+       "e": 4,
+       "ok": 1,
+       "r": 0,
+       "s": 4
+      }
+     },
+     {
+      "actual": 4,
+      "expected": 5,
+      "input": {
+       "e": 4,
+       "ok": 1,
+       "r": 1,
+       "s": 4
+      }
+     }
+    ],
+    "output_fingerprint": "21ca8a5b0ae85a5d"
+   },
+   "source": "def f(s, e, ok, r):\n    if s == 0 and e == 0:\n        return 1\n    if s == 1 and e == 1:\n        return 2\n    if s == 1 and e == 3:\n        return 0\n    if s == 2 and e == 2 and (ok == 1):\n        return 3\n    if s == 2 and e == 5 and (r >= 3):\n        return 0\n    if s == 3 and e == 3:\n        return 4\n    if s == 3 and e == 4:\n        return 5\n    if False:\n        return 5\n    if s == 5 and e == 5:\n        return 0\n    return s\n"
+  },
+  {
+   "category": "boundary",
+   "description": "comparison constant 4 -> 3",
+   "difficulty": "easy",
+   "mutant_id": "SM-04-cmp_const_shift-0681",
+   "operator": "cmp_const_shift",
+   "oracle": {
+    "counterexample": {
+     "actual": 5,
+     "expected": 4,
+     "input": {
+      "e": 3,
+      "ok": 0,
+      "r": 0,
+      "s": 4
+     }
+    },
+    "domain_size": 576,
+    "label": "FAULTY",
+    "mismatch_count": 32,
+    "mismatches": [
+     {
+      "actual": 5,
+      "expected": 4,
+      "input": {
+       "e": 3,
+       "ok": 0,
+       "r": 0,
+       "s": 4
+      }
+     },
+     {
+      "actual": 5,
+      "expected": 4,
+      "input": {
+       "e": 3,
+       "ok": 0,
+       "r": 1,
+       "s": 4
+      }
+     },
+     {
+      "actual": 5,
+      "expected": 4,
+      "input": {
+       "e": 3,
+       "ok": 0,
+       "r": 2,
+       "s": 4
+      }
+     },
+     {
+      "actual": 5,
+      "expected": 4,
+      "input": {
+       "e": 3,
+       "ok": 0,
+       "r": 3,
+       "s": 4
+      }
+     },
+     {
+      "actual": 5,
+      "expected": 4,
+      "input": {
+       "e": 3,
+       "ok": 0,
+       "r": 4,
+       "s": 4
+      }
+     },
+     {
+      "actual": 5,
+      "expected": 4,
+      "input": {
+       "e": 3,
+       "ok": 0,
+       "r": 5,
+       "s": 4
+      }
+     },
+     {
+      "actual": 5,
+      "expected": 4,
+      "input": {
+       "e": 3,
+       "ok": 0,
+       "r": 6,
+       "s": 4
+      }
+     },
+     {
+      "actual": 5,
+      "expected": 4,
+      "input": {
+       "e": 3,
+       "ok": 0,
+       "r": 7,
+       "s": 4
+      }
+     },
+     {
+      "actual": 5,
+      "expected": 4,
+      "input": {
+       "e": 3,
+       "ok": 1,
+       "r": 0,
+       "s": 4
+      }
+     },
+     {
+      "actual": 5,
+      "expected": 4,
+      "input": {
+       "e": 3,
+       "ok": 1,
+       "r": 1,
+       "s": 4
+      }
+     }
+    ],
+    "output_fingerprint": "0c129dc973748ca7"
+   },
+   "source": "def f(s, e, ok, r):\n    if s == 0 and e == 0:\n        return 1\n    if s == 1 and e == 1:\n        return 2\n    if s == 1 and e == 3:\n        return 0\n    if s == 2 and e == 2 and (ok == 1):\n        return 3\n    if s == 2 and e == 5 and (r >= 3):\n        return 0\n    if s == 3 and e == 3:\n        return 4\n    if s == 3 and e == 4:\n        return 5\n    if s == 4 and e == 3:\n        return 5\n    if s == 5 and e == 5:\n        return 0\n    return s\n"
+  },
+  {
+   "category": "branch",
+   "description": "negate branch condition",
+   "difficulty": "medium",
+   "mutant_id": "SM-04-cond_negate-0040",
+   "operator": "cond_negate",
+   "oracle": {
+    "counterexample": {
+     "actual": 2,
+     "expected": 0,
+     "input": {
+      "e": 1,
+      "ok": 0,
+      "r": 0,
+      "s": 0
+     }
+    },
+    "domain_size": 576,
+    "label": "FAULTY",
+    "mismatch_count": 482,
+    "mismatches": [
+     {
+      "actual": 2,
+      "expected": 0,
+      "input": {
+       "e": 1,
+       "ok": 0,
+       "r": 0,
+       "s": 0
+      }
+     },
+     {
+      "actual": 2,
+      "expected": 0,
+      "input": {
+       "e": 1,
+       "ok": 0,
+       "r": 1,
+       "s": 0
+      }
+     },
+     {
+      "actual": 2,
+      "expected": 0,
+      "input": {
+       "e": 1,
+       "ok": 0,
+       "r": 2,
+       "s": 0
+      }
+     },
+     {
+      "actual": 2,
+      "expected": 0,
+      "input": {
+       "e": 1,
+       "ok": 0,
+       "r": 3,
+       "s": 0
+      }
+     },
+     {
+      "actual": 2,
+      "expected": 0,
+      "input": {
+       "e": 1,
+       "ok": 0,
+       "r": 4,
+       "s": 0
+      }
+     },
+     {
+      "actual": 2,
+      "expected": 0,
+      "input": {
+       "e": 1,
+       "ok": 0,
+       "r": 5,
+       "s": 0
+      }
+     },
+     {
+      "actual": 2,
+      "expected": 0,
+      "input": {
+       "e": 1,
+       "ok": 0,
+       "r": 6,
+       "s": 0
+      }
+     },
+     {
+      "actual": 2,
+      "expected": 0,
+      "input": {
+       "e": 1,
+       "ok": 0,
+       "r": 7,
+       "s": 0
+      }
+     },
+     {
+      "actual": 2,
+      "expected": 0,
+      "input": {
+       "e": 1,
+       "ok": 1,
+       "r": 0,
+       "s": 0
+      }
+     },
+     {
+      "actual": 2,
+      "expected": 0,
+      "input": {
+       "e": 1,
+       "ok": 1,
+       "r": 1,
+       "s": 0
+      }
+     }
+    ],
+    "output_fingerprint": "c9b6ad5e63efa445"
+   },
+   "source": "def f(s, e, ok, r):\n    if s == 0 and e == 0:\n        return 1\n    if not (s == 1 and e == 1):\n        return 2\n    if s == 1 and e == 3:\n        return 0\n    if s == 2 and e == 2 and (ok == 1):\n        return 3\n    if s == 2 and e == 5 and (r >= 3):\n        return 0\n    if s == 3 and e == 3:\n        return 4\n    if s == 3 and e == 4:\n        return 5\n    if s == 4 and e == 4:\n        return 5\n    if s == 5 and e == 5:\n        return 0\n    return s\n"
+  },
+  {
+   "category": "wrong_return",
+   "description": "return 5 -> 4",
+   "difficulty": "medium",
+   "mutant_id": "SM-04-return_const-0301",
+   "operator": "return_const",
+   "oracle": {
+    "counterexample": {
+     "actual": 4,
+     "expected": 5,
+     "input": {
+      "e": 4,
+      "ok": 0,
+      "r": 0,
+      "s": 3
+     }
+    },
+    "domain_size": 576,
+    "label": "FAULTY",
+    "mismatch_count": 16,
+    "mismatches": [
+     {
+      "actual": 4,
+      "expected": 5,
+      "input": {
+       "e": 4,
+       "ok": 0,
+       "r": 0,
+       "s": 3
+      }
+     },
+     {
+      "actual": 4,
+      "expected": 5,
+      "input": {
+       "e": 4,
+       "ok": 0,
+       "r": 1,
+       "s": 3
+      }
+     },
+     {
+      "actual": 4,
+      "expected": 5,
+      "input": {
+       "e": 4,
+       "ok": 0,
+       "r": 2,
+       "s": 3
+      }
+     },
+     {
+      "actual": 4,
+      "expected": 5,
+      "input": {
+       "e": 4,
+       "ok": 0,
+       "r": 3,
+       "s": 3
+      }
+     },
+     {
+      "actual": 4,
+      "expected": 5,
+      "input": {
+       "e": 4,
+       "ok": 0,
+       "r": 4,
+       "s": 3
+      }
+     },
+     {
+      "actual": 4,
+      "expected": 5,
+      "input": {
+       "e": 4,
+       "ok": 0,
+       "r": 5,
+       "s": 3
+      }
+     },
+     {
+      "actual": 4,
+      "expected": 5,
+      "input": {
+       "e": 4,
+       "ok": 0,
+       "r": 6,
+       "s": 3
+      }
+     },
+     {
+      "actual": 4,
+      "expected": 5,
+      "input": {
+       "e": 4,
+       "ok": 0,
+       "r": 7,
+       "s": 3
+      }
+     },
+     {
+      "actual": 4,
+      "expected": 5,
+      "input": {
+       "e": 4,
+       "ok": 1,
+       "r": 0,
+       "s": 3
+      }
+     },
+     {
+      "actual": 4,
+      "expected": 5,
+      "input": {
+       "e": 4,
+       "ok": 1,
+       "r": 1,
+       "s": 3
+      }
+     }
+    ],
+    "output_fingerprint": "fe3db369dd8ddd01"
+   },
+   "source": "def f(s, e, ok, r):\n    if s == 0 and e == 0:\n        return 1\n    if s == 1 and e == 1:\n        return 2\n    if s == 1 and e == 3:\n        return 0\n    if s == 2 and e == 2 and (ok == 1):\n        return 3\n    if s == 2 and e == 5 and (r >= 3):\n        return 0\n    if s == 3 and e == 3:\n        return 4\n    if s == 3 and e == 4:\n        return 4\n    if s == 4 and e == 4:\n        return 5\n    if s == 5 and e == 5:\n        return 0\n    return s\n"
+  }
+ ],
+ "task_id": "SM-04"
+}

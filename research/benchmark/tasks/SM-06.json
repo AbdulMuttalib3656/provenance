@@ -1,0 +1,52 @@
+{
+ "bounds": {
+  "e": [
+   0,
+   5
+  ],
+  "r": [
+   0,
+   3
+  ],
+  "s": [
+   0,
+   4
+  ],
+  "u": [
+   0,
+   2
+  ]
+ },
+ "correct_implementation": "def f(s, r, e, u):\n    if s == 0 and e == 0:\n        return 4\n    if s == 1 and e == 1 and u >= 1:\n        m = min(3, r + 1)\n        if m >= 2:\n            return 8 + m\n        return 4 + m\n    if s == 1 and e == 2:\n        return 0\n    if s == 2 and e == 3 and u >= 1:\n        return 12 + r\n    if s == 3 and e == 4 and u == 2:\n        return 16 + r\n    if s == 2 and e == 5:\n        return 0\n    return s * 4 + r\n",
+ "domain": "state_machine",
+ "domain_size": 360,
+ "gold_formalization": [
+  "result == If(And(s == 0, e == 0), 4, If(And(s == 1, e == 1, u >= 1), If(Min(3, r + 1) >= 2, 8 + Min(3, r + 1), 4 + Min(3, r + 1)), If(And(s == 1, e == 2), 0, If(And(s == 2, e == 3, u >= 1), 12 + r, If(And(s == 3, e == 4, u == 2), 16 + r, If(And(s == 2, e == 5), 0, s * 4 + r))))))"
+ ],
+ "kind": "single",
+ "output_encoding": "state*4+approvals",
+ "param_docs": {
+  "e": "event",
+  "r": "approvals",
+  "s": "state",
+  "u": "actor level"
+ },
+ "properties": [
+  {
+   "description": "encoded result in 0..19",
+   "id": "range"
+  },
+  {
+   "description": "ARCHIVED is absorbing",
+   "id": "archived_absorbing"
+  },
+  {
+   "description": "authors (u=0) cannot publish",
+   "id": "author_cannot_publish"
+  }
+ ],
+ "specification": "States: 0=DRAFT, 1=REVIEW, 2=APPROVED, 3=PUBLISHED, 4=ARCHIVED. `r` (0..3) is the approval count. Events: 0=SUBMIT, 1=APPROVE, 2=REJECT, 3=PUBLISH, 4=ARCHIVE, 5=REVISE. `u` is the actor level: 0=author, 1=editor, 2=admin. SUBMIT moves DRAFT->REVIEW and clears r. APPROVE (u>=1) in REVIEW increments r (max 3) and moves to APPROVED once r>=2. REJECT in REVIEW returns to DRAFT and clears r. PUBLISH (u>=1) moves APPROVED->PUBLISHED. ARCHIVE (u=2) moves PUBLISHED->ARCHIVED. REVISE moves APPROVED->DRAFT and clears r. Anything else changes nothing. Return state*4+r.",
+ "task_id": "SM-06",
+ "title": "Document review workflow",
+ "version": "1.0"
+}

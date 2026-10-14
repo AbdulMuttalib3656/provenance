@@ -1,0 +1,67 @@
+{
+ "bounds": {
+  "action": [
+   0,
+   2
+  ],
+  "clear": [
+   0,
+   4
+  ],
+  "level": [
+   0,
+   4
+  ],
+  "rx": [
+   0,
+   1
+  ],
+  "ry": [
+   0,
+   1
+  ],
+  "ux": [
+   0,
+   1
+  ],
+  "uy": [
+   0,
+   1
+  ]
+ },
+ "correct_implementation": "def f(clear, level, action, ux, uy, rx, ry):\n    if action == 0:\n        if clear >= level and ux >= rx and uy >= ry:\n            return 1\n        return 0\n    if action == 1:\n        if clear <= level and ux <= rx and uy <= ry:\n            return 1\n        return 0\n    if clear <= level:\n        return 1\n    return 0\n",
+ "domain": "access_control",
+ "domain_size": 1200,
+ "gold_formalization": [
+  "result == If(action == 0, If(And(clear >= level, ux >= rx, uy >= ry), 1, 0), If(action == 1, If(And(clear <= level, ux <= rx, uy <= ry), 1, 0), If(clear <= level, 1, 0)))"
+ ],
+ "kind": "single",
+ "output_encoding": "",
+ "param_docs": {
+  "action": "",
+  "clear": "",
+  "level": "",
+  "rx": "",
+  "ry": "",
+  "ux": "",
+  "uy": ""
+ },
+ "properties": [
+  {
+   "description": "decision is 0 or 1",
+   "id": "binary"
+  },
+  {
+   "description": "no read up",
+   "id": "no_read_up"
+  },
+  {
+   "description": "no write down",
+   "id": "no_write_down"
+  }
+ ],
+ "specification": "Clearance `clear` and object `level` are 0..4. Compartments X and Y are flags: (ux,uy) for the user, (rx,ry) for the object. Actions: 0=read, 1=write, 2=append. Read is allowed only if clear>=level and the user holds every compartment the object has (ux>=rx and uy>=ry): no read up. Write is allowed only if clear<=level and the object's compartments include the user's (ux<=rx and uy<=ry): no write down. Append is allowed if clear<=level.",
+ "task_id": "AC-03",
+ "title": "Multilevel security with compartments",
+ "version": "1.0"
+}

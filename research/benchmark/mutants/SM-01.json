@@ -1,0 +1,393 @@
+{
+ "benchmark_version": "1.0",
+ "discard_report": {
+  "duplicate_behavior": 12,
+  "equivalent": 0,
+  "error": 0,
+  "generated": 58,
+  "selected": 4,
+  "validated_faulty": 46
+ },
+ "mutants": [
+  {
+   "category": "boundary",
+   "description": "GtE -> Gt",
+   "difficulty": "easy",
+   "mutant_id": "SM-01-cmp_boundary-0440",
+   "operator": "cmp_boundary",
+   "oracle": {
+    "counterexample": {
+     "actual": 2,
+     "expected": 0,
+     "input": {
+      "e": 0,
+      "s": 2,
+      "t": 2
+     }
+    },
+    "domain_size": 300,
+    "label": "FAULTY",
+    "mismatch_count": 1,
+    "mismatches": [
+     {
+      "actual": 2,
+      "expected": 0,
+      "input": {
+       "e": 0,
+       "s": 2,
+       "t": 2
+      }
+     }
+    ],
+    "output_fingerprint": "3915784d85237fea"
+   },
+   "source": "def f(s, t, e):\n    if e == 1:\n        return 3\n    if e == 2:\n        if s == 3:\n            return 0\n        return s\n    if s == 0 and t >= 5:\n        return 1\n    if s == 1 and t >= 4:\n        return 2\n    if s == 2 and t > 2:\n        return 0\n    return s\n"
+  },
+  {
+   "category": "boundary",
+   "description": "comparison constant 0 -> 1",
+   "difficulty": "easy",
+   "mutant_id": "SM-01-cmp_const_shift-0350",
+   "operator": "cmp_const_shift",
+   "oracle": {
+    "counterexample": {
+     "actual": 0,
+     "expected": 1,
+     "input": {
+      "e": 0,
+      "s": 0,
+      "t": 5
+     }
+    },
+    "domain_size": 300,
+    "label": "FAULTY",
+    "mismatch_count": 40,
+    "mismatches": [
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "e": 0,
+       "s": 0,
+       "t": 5
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "e": 0,
+       "s": 0,
+       "t": 6
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "e": 0,
+       "s": 0,
+       "t": 7
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "e": 0,
+       "s": 0,
+       "t": 8
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "e": 0,
+       "s": 0,
+       "t": 9
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "e": 0,
+       "s": 0,
+       "t": 10
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "e": 0,
+       "s": 0,
+       "t": 11
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "e": 0,
+       "s": 0,
+       "t": 12
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "e": 0,
+       "s": 0,
+       "t": 13
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "e": 0,
+       "s": 0,
+       "t": 14
+      }
+     }
+    ],
+    "output_fingerprint": "db517230aab11958"
+   },
+   "source": "def f(s, t, e):\n    if e == 1:\n        return 3\n    if e == 2:\n        if s == 3:\n            return 0\n        return s\n    if s == 1 and t >= 5:\n        return 1\n    if s == 1 and t >= 4:\n        return 2\n    if s == 2 and t >= 2:\n        return 0\n    return s\n"
+  },
+  {
+   "category": "logic",
+   "description": "Eq -> NotEq",
+   "difficulty": "medium",
+   "mutant_id": "SM-01-cmp_equality-0350",
+   "operator": "cmp_equality",
+   "oracle": {
+    "counterexample": {
+     "actual": 0,
+     "expected": 1,
+     "input": {
+      "e": 0,
+      "s": 0,
+      "t": 5
+     }
+    },
+    "domain_size": 300,
+    "label": "FAULTY",
+    "mismatch_count": 80,
+    "mismatches": [
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "e": 0,
+       "s": 0,
+       "t": 5
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "e": 0,
+       "s": 0,
+       "t": 6
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "e": 0,
+       "s": 0,
+       "t": 7
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "e": 0,
+       "s": 0,
+       "t": 8
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "e": 0,
+       "s": 0,
+       "t": 9
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "e": 0,
+       "s": 0,
+       "t": 10
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "e": 0,
+       "s": 0,
+       "t": 11
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "e": 0,
+       "s": 0,
+       "t": 12
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "e": 0,
+       "s": 0,
+       "t": 13
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "e": 0,
+       "s": 0,
+       "t": 14
+      }
+     }
+    ],
+    "output_fingerprint": "ef6e4262c70de69a"
+   },
+   "source": "def f(s, t, e):\n    if e == 1:\n        return 3\n    if e == 2:\n        if s == 3:\n            return 0\n        return s\n    if s != 0 and t >= 5:\n        return 1\n    if s == 1 and t >= 4:\n        return 2\n    if s == 2 and t >= 2:\n        return 0\n    return s\n"
+  },
+  {
+   "category": "wrong_return",
+   "description": "return 1 -> 2",
+   "difficulty": "medium",
+   "mutant_id": "SM-01-return_const-0180",
+   "operator": "return_const",
+   "oracle": {
+    "counterexample": {
+     "actual": 2,
+     "expected": 1,
+     "input": {
+      "e": 0,
+      "s": 0,
+      "t": 5
+     }
+    },
+    "domain_size": 300,
+    "label": "FAULTY",
+    "mismatch_count": 20,
+    "mismatches": [
+     {
+      "actual": 2,
+      "expected": 1,
+      "input": {
+       "e": 0,
+       "s": 0,
+       "t": 5
+      }
+     },
+     {
+      "actual": 2,
+      "expected": 1,
+      "input": {
+       "e": 0,
+       "s": 0,
+       "t": 6
+      }
+     },
+     {
+      "actual": 2,
+      "expected": 1,
+      "input": {
+       "e": 0,
+       "s": 0,
+       "t": 7
+      }
+     },
+     {
+      "actual": 2,
+      "expected": 1,
+      "input": {
+       "e": 0,
+       "s": 0,
+       "t": 8
+      }
+     },
+     {
+      "actual": 2,
+      "expected": 1,
+      "input": {
+       "e": 0,
+       "s": 0,
+       "t": 9
+      }
+     },
+     {
+      "actual": 2,
+      "expected": 1,
+      "input": {
+       "e": 0,
+       "s": 0,
+       "t": 10
+      }
+     },
+     {
+      "actual": 2,
+      "expected": 1,
+      "input": {
+       "e": 0,
+       "s": 0,
+       "t": 11
+      }
+     },
+     {
+      "actual": 2,
+      "expected": 1,
+      "input": {
+       "e": 0,
+       "s": 0,
+       "t": 12
+      }
+     },
+     {
+      "actual": 2,
+      "expected": 1,
+      "input": {
+       "e": 0,
+       "s": 0,
+       "t": 13
+      }
+     },
+     {
+      "actual": 2,
+      "expected": 1,
+      "input": {
+       "e": 0,
+       "s": 0,
+       "t": 14
+      }
+     }
+    ],
+    "output_fingerprint": "1c2e60cd30b74145"
+   },
+   "source": "def f(s, t, e):\n    if e == 1:\n        return 3\n    if e == 2:\n        if s == 3:\n            return 0\n        return s\n    if s == 0 and t >= 5:\n        return 2\n    if s == 1 and t >= 4:\n        return 2\n    if s == 2 and t >= 2:\n        return 0\n    return s\n"
+  }
+ ],
+ "task_id": "SM-01"
+}

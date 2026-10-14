@@ -1,0 +1,47 @@
+{
+ "bounds": {
+  "d": [
+   0,
+   29
+  ],
+  "e": [
+   0,
+   4
+  ],
+  "s": [
+   0,
+   5
+  ]
+ },
+ "correct_implementation": "def f(s, e, d):\n    if e == 0 and s == 0:\n        return 1\n    if e == 1 and s == 1:\n        return 2\n    if e == 2 and s == 2:\n        return 3\n    if e == 3 and (s == 0 or s == 1):\n        return 4\n    if e == 4 and s == 4:\n        return 5\n    if e == 4 and s == 3 and d <= 14:\n        return 5\n    return s\n",
+ "domain": "state_machine",
+ "domain_size": 900,
+ "gold_formalization": [
+  "result == If(And(e == 0, s == 0), 1, If(And(e == 1, s == 1), 2, If(And(e == 2, s == 2), 3, If(And(e == 3, Or(s == 0, s == 1)), 4, If(And(e == 4, Or(s == 4, And(s == 3, d <= 14))), 5, s)))))"
+ ],
+ "kind": "single",
+ "output_encoding": "next state",
+ "param_docs": {
+  "d": "days since delivery",
+  "e": "event",
+  "s": "state"
+ },
+ "properties": [
+  {
+   "description": "next state is in 0..5",
+   "id": "range"
+  },
+  {
+   "description": "REFUNDED is absorbing",
+   "id": "refunded_absorbing"
+  },
+  {
+   "description": "CANCEL never changes SHIPPED/DELIVERED",
+   "id": "no_cancel_after_ship"
+  }
+ ],
+ "specification": "States: 0=CREATED, 1=PAID, 2=SHIPPED, 3=DELIVERED, 4=CANCELLED, 5=REFUNDED. Events: 0=PAY, 1=SHIP, 2=DELIVER, 3=CANCEL, 4=REFUND. `d` is days since delivery. PAY moves CREATED->PAID, SHIP moves PAID->SHIPPED, DELIVER moves SHIPPED->DELIVERED. CANCEL moves CREATED or PAID to CANCELLED (never SHIPPED or later). REFUND moves CANCELLED to REFUNDED, and DELIVERED to REFUNDED only if d<=14. Any other combination leaves the state unchanged.",
+ "task_id": "SM-02",
+ "title": "Order lifecycle",
+ "version": "1.0"
+}

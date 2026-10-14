@@ -1,0 +1,378 @@
+{
+ "benchmark_version": "1.0",
+ "discard_report": {
+  "duplicate_behavior": 11,
+  "equivalent": 0,
+  "error": 0,
+  "generated": 102,
+  "selected": 4,
+  "validated_faulty": 91
+ },
+ "mutants": [
+  {
+   "category": "boolean",
+   "description": "and <-> or",
+   "difficulty": "medium",
+   "mutant_id": "SM-06-bool_swap-0220",
+   "operator": "bool_swap",
+   "oracle": {
+    "counterexample": {
+     "actual": 12,
+     "expected": 0,
+     "input": {
+      "e": 1,
+      "r": 0,
+      "s": 0,
+      "u": 1
+     }
+    },
+    "domain_size": 360,
+    "label": "FAULTY",
+    "mismatch_count": 200,
+    "mismatches": [
+     {
+      "actual": 12,
+      "expected": 0,
+      "input": {
+       "e": 1,
+       "r": 0,
+       "s": 0,
+       "u": 1
+      }
+     },
+     {
+      "actual": 12,
+      "expected": 0,
+      "input": {
+       "e": 1,
+       "r": 0,
+       "s": 0,
+       "u": 2
+      }
+     },
+     {
+      "actual": 12,
+      "expected": 0,
+      "input": {
+       "e": 2,
+       "r": 0,
+       "s": 0,
+       "u": 1
+      }
+     },
+     {
+      "actual": 12,
+      "expected": 0,
+      "input": {
+       "e": 2,
+       "r": 0,
+       "s": 0,
+       "u": 2
+      }
+     },
+     {
+      "actual": 12,
+      "expected": 0,
+      "input": {
+       "e": 3,
+       "r": 0,
+       "s": 0,
+       "u": 0
+      }
+     },
+     {
+      "actual": 12,
+      "expected": 0,
+      "input": {
+       "e": 3,
+       "r": 0,
+       "s": 0,
+       "u": 1
+      }
+     },
+     {
+      "actual": 12,
+      "expected": 0,
+      "input": {
+       "e": 3,
+       "r": 0,
+       "s": 0,
+       "u": 2
+      }
+     },
+     {
+      "actual": 12,
+      "expected": 0,
+      "input": {
+       "e": 4,
+       "r": 0,
+       "s": 0,
+       "u": 1
+      }
+     },
+     {
+      "actual": 12,
+      "expected": 0,
+      "input": {
+       "e": 4,
+       "r": 0,
+       "s": 0,
+       "u": 2
+      }
+     },
+     {
+      "actual": 12,
+      "expected": 0,
+      "input": {
+       "e": 5,
+       "r": 0,
+       "s": 0,
+       "u": 1
+      }
+     }
+    ],
+    "output_fingerprint": "f969b3819a511dc7"
+   },
+   "source": "def f(s, r, e, u):\n    if s == 0 and e == 0:\n        return 4\n    if s == 1 and e == 1 and (u >= 1):\n        m = min(3, r + 1)\n        if m >= 2:\n            return 8 + m\n        return 4 + m\n    if s == 1 and e == 2:\n        return 0\n    if s == 2 or e == 3 or u >= 1:\n        return 12 + r\n    if s == 3 and e == 4 and (u == 2):\n        return 16 + r\n    if s == 2 and e == 5:\n        return 0\n    return s * 4 + r\n"
+  },
+  {
+   "category": "boundary",
+   "description": "GtE -> Gt",
+   "difficulty": "easy",
+   "mutant_id": "SM-06-cmp_boundary-0360",
+   "operator": "cmp_boundary",
+   "oracle": {
+    "counterexample": {
+     "actual": 4,
+     "expected": 5,
+     "input": {
+      "e": 1,
+      "r": 0,
+      "s": 1,
+      "u": 1
+     }
+    },
+    "domain_size": 360,
+    "label": "FAULTY",
+    "mismatch_count": 4,
+    "mismatches": [
+     {
+      "actual": 4,
+      "expected": 5,
+      "input": {
+       "e": 1,
+       "r": 0,
+       "s": 1,
+       "u": 1
+      }
+     },
+     {
+      "actual": 5,
+      "expected": 10,
+      "input": {
+       "e": 1,
+       "r": 1,
+       "s": 1,
+       "u": 1
+      }
+     },
+     {
+      "actual": 6,
+      "expected": 11,
+      "input": {
+       "e": 1,
+       "r": 2,
+       "s": 1,
+       "u": 1
+      }
+     },
+     {
+      "actual": 7,
+      "expected": 11,
+      "input": {
+       "e": 1,
+       "r": 3,
+       "s": 1,
+       "u": 1
+      }
+     }
+    ],
+    "output_fingerprint": "5456d373e4dabe5b"
+   },
+   "source": "def f(s, r, e, u):\n    if s == 0 and e == 0:\n        return 4\n    if s == 1 and e == 1 and (u > 1):\n        m = min(3, r + 1)\n        if m >= 2:\n            return 8 + m\n        return 4 + m\n    if s == 1 and e == 2:\n        return 0\n    if s == 2 and e == 3 and (u >= 1):\n        return 12 + r\n    if s == 3 and e == 4 and (u == 2):\n        return 16 + r\n    if s == 2 and e == 5:\n        return 0\n    return s * 4 + r\n"
+  },
+  {
+   "category": "boundary",
+   "description": "comparison constant 2 -> 1",
+   "difficulty": "easy",
+   "mutant_id": "SM-06-cmp_const_shift-0391",
+   "operator": "cmp_const_shift",
+   "oracle": {
+    "counterexample": {
+     "actual": 9,
+     "expected": 5,
+     "input": {
+      "e": 1,
+      "r": 0,
+      "s": 1,
+      "u": 1
+     }
+    },
+    "domain_size": 360,
+    "label": "FAULTY",
+    "mismatch_count": 2,
+    "mismatches": [
+     {
+      "actual": 9,
+      "expected": 5,
+      "input": {
+       "e": 1,
+       "r": 0,
+       "s": 1,
+       "u": 1
+      }
+     },
+     {
+      "actual": 9,
+      "expected": 5,
+      "input": {
+       "e": 1,
+       "r": 0,
+       "s": 1,
+       "u": 2
+      }
+     }
+    ],
+    "output_fingerprint": "91d971e1b1f4cd71"
+   },
+   "source": "def f(s, r, e, u):\n    if s == 0 and e == 0:\n        return 4\n    if s == 1 and e == 1 and (u >= 1):\n        m = min(3, r + 1)\n        if m >= 1:\n            return 8 + m\n        return 4 + m\n    if s == 1 and e == 2:\n        return 0\n    if s == 2 and e == 3 and (u >= 1):\n        return 12 + r\n    if s == 3 and e == 4 and (u == 2):\n        return 16 + r\n    if s == 2 and e == 5:\n        return 0\n    return s * 4 + r\n"
+  },
+  {
+   "category": "authorization_or_guard",
+   "description": "drop condition #2 of 3",
+   "difficulty": "medium",
+   "mutant_id": "SM-06-cond_remove-0161",
+   "operator": "cond_remove",
+   "oracle": {
+    "counterexample": {
+     "actual": 5,
+     "expected": 4,
+     "input": {
+      "e": 0,
+      "r": 0,
+      "s": 1,
+      "u": 1
+     }
+    },
+    "domain_size": 360,
+    "label": "FAULTY",
+    "mismatch_count": 40,
+    "mismatches": [
+     {
+      "actual": 5,
+      "expected": 4,
+      "input": {
+       "e": 0,
+       "r": 0,
+       "s": 1,
+       "u": 1
+      }
+     },
+     {
+      "actual": 5,
+      "expected": 4,
+      "input": {
+       "e": 0,
+       "r": 0,
+       "s": 1,
+       "u": 2
+      }
+     },
+     {
+      "actual": 5,
+      "expected": 0,
+      "input": {
+       "e": 2,
+       "r": 0,
+       "s": 1,
+       "u": 1
+      }
+     },
+     {
+      "actual": 5,
+      "expected": 0,
+      "input": {
+       "e": 2,
+       "r": 0,
+       "s": 1,
+       "u": 2
+      }
+     },
+     {
+      "actual": 5,
+      "expected": 4,
+      "input": {
+       "e": 3,
+       "r": 0,
+       "s": 1,
+       "u": 1
+      }
+     },
+     {
+      "actual": 5,
+      "expected": 4,
+      "input": {
+       "e": 3,
+       "r": 0,
+       "s": 1,
+       "u": 2
+      }
+     },
+     {
+      "actual": 5,
+      "expected": 4,
+      "input": {
+       "e": 4,
+       "r": 0,
+       "s": 1,
+       "u": 1
+      }
+     },
+     {
+      "actual": 5,
+      "expected": 4,
+      "input": {
+       "e": 4,
+       "r": 0,
+       "s": 1,
+       "u": 2
+      }
+     },
+     {
+      "actual": 5,
+      "expected": 4,
+      "input": {
+       "e": 5,
+       "r": 0,
+       "s": 1,
+       "u": 1
+      }
+     },
+     {
+      "actual": 5,
+      "expected": 4,
+      "input": {
+       "e": 5,
+       "r": 0,
+       "s": 1,
+       "u": 2
+      }
+     }
+    ],
+    "output_fingerprint": "b69f79d012117f4c"
+   },
+   "source": "def f(s, r, e, u):\n    if s == 0 and e == 0:\n        return 4\n    if s == 1 and u >= 1:\n        m = min(3, r + 1)\n        if m >= 2:\n            return 8 + m\n        return 4 + m\n    if s == 1 and e == 2:\n        return 0\n    if s == 2 and e == 3 and (u >= 1):\n        return 12 + r\n    if s == 3 and e == 4 and (u == 2):\n        return 16 + r\n    if s == 2 and e == 5:\n        return 0\n    return s * 4 + r\n"
+  }
+ ],
+ "task_id": "SM-06"
+}

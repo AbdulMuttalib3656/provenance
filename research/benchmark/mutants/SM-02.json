@@ -1,0 +1,474 @@
+{
+ "benchmark_version": "1.0",
+ "discard_report": {
+  "duplicate_behavior": 16,
+  "equivalent": 0,
+  "error": 0,
+  "generated": 86,
+  "selected": 4,
+  "validated_faulty": 70
+ },
+ "mutants": [
+  {
+   "category": "branch",
+   "description": "branch never taken",
+   "difficulty": "medium",
+   "mutant_id": "SM-02-branch_remove-0080",
+   "operator": "branch_remove",
+   "oracle": {
+    "counterexample": {
+     "actual": 3,
+     "expected": 5,
+     "input": {
+      "d": 0,
+      "e": 4,
+      "s": 3
+     }
+    },
+    "domain_size": 900,
+    "label": "FAULTY",
+    "mismatch_count": 15,
+    "mismatches": [
+     {
+      "actual": 3,
+      "expected": 5,
+      "input": {
+       "d": 0,
+       "e": 4,
+       "s": 3
+      }
+     },
+     {
+      "actual": 3,
+      "expected": 5,
+      "input": {
+       "d": 1,
+       "e": 4,
+       "s": 3
+      }
+     },
+     {
+      "actual": 3,
+      "expected": 5,
+      "input": {
+       "d": 2,
+       "e": 4,
+       "s": 3
+      }
+     },
+     {
+      "actual": 3,
+      "expected": 5,
+      "input": {
+       "d": 3,
+       "e": 4,
+       "s": 3
+      }
+     },
+     {
+      "actual": 3,
+      "expected": 5,
+      "input": {
+       "d": 4,
+       "e": 4,
+       "s": 3
+      }
+     },
+     {
+      "actual": 3,
+      "expected": 5,
+      "input": {
+       "d": 5,
+       "e": 4,
+       "s": 3
+      }
+     },
+     {
+      "actual": 3,
+      "expected": 5,
+      "input": {
+       "d": 6,
+       "e": 4,
+       "s": 3
+      }
+     },
+     {
+      "actual": 3,
+      "expected": 5,
+      "input": {
+       "d": 7,
+       "e": 4,
+       "s": 3
+      }
+     },
+     {
+      "actual": 3,
+      "expected": 5,
+      "input": {
+       "d": 8,
+       "e": 4,
+       "s": 3
+      }
+     },
+     {
+      "actual": 3,
+      "expected": 5,
+      "input": {
+       "d": 9,
+       "e": 4,
+       "s": 3
+      }
+     }
+    ],
+    "output_fingerprint": "157dcaa4a16e32c9"
+   },
+   "source": "def f(s, e, d):\n    if e == 0 and s == 0:\n        return 1\n    if e == 1 and s == 1:\n        return 2\n    if e == 2 and s == 2:\n        return 3\n    if e == 3 and (s == 0 or s == 1):\n        return 4\n    if e == 4 and s == 4:\n        return 5\n    if False:\n        return 5\n    return s\n"
+  },
+  {
+   "category": "boundary",
+   "description": "comparison constant 3 -> 2",
+   "difficulty": "easy",
+   "mutant_id": "SM-02-cmp_const_shift-0391",
+   "operator": "cmp_const_shift",
+   "oracle": {
+    "counterexample": {
+     "actual": 4,
+     "expected": 0,
+     "input": {
+      "d": 0,
+      "e": 2,
+      "s": 0
+     }
+    },
+    "domain_size": 900,
+    "label": "FAULTY",
+    "mismatch_count": 120,
+    "mismatches": [
+     {
+      "actual": 4,
+      "expected": 0,
+      "input": {
+       "d": 0,
+       "e": 2,
+       "s": 0
+      }
+     },
+     {
+      "actual": 4,
+      "expected": 0,
+      "input": {
+       "d": 1,
+       "e": 2,
+       "s": 0
+      }
+     },
+     {
+      "actual": 4,
+      "expected": 0,
+      "input": {
+       "d": 2,
+       "e": 2,
+       "s": 0
+      }
+     },
+     {
+      "actual": 4,
+      "expected": 0,
+      "input": {
+       "d": 3,
+       "e": 2,
+       "s": 0
+      }
+     },
+     {
+      "actual": 4,
+      "expected": 0,
+      "input": {
+       "d": 4,
+       "e": 2,
+       "s": 0
+      }
+     },
+     {
+      "actual": 4,
+      "expected": 0,
+      "input": {
+       "d": 5,
+       "e": 2,
+       "s": 0
+      }
+     },
+     {
+      "actual": 4,
+      "expected": 0,
+      "input": {
+       "d": 6,
+       "e": 2,
+       "s": 0
+      }
+     },
+     {
+      "actual": 4,
+      "expected": 0,
+      "input": {
+       "d": 7,
+       "e": 2,
+       "s": 0
+      }
+     },
+     {
+      "actual": 4,
+      "expected": 0,
+      "input": {
+       "d": 8,
+       "e": 2,
+       "s": 0
+      }
+     },
+     {
+      "actual": 4,
+      "expected": 0,
+      "input": {
+       "d": 9,
+       "e": 2,
+       "s": 0
+      }
+     }
+    ],
+    "output_fingerprint": "971272092e53d1f6"
+   },
+   "source": "def f(s, e, d):\n    if e == 0 and s == 0:\n        return 1\n    if e == 1 and s == 1:\n        return 2\n    if e == 2 and s == 2:\n        return 3\n    if e == 2 and (s == 0 or s == 1):\n        return 4\n    if e == 4 and s == 4:\n        return 5\n    if e == 4 and s == 3 and (d <= 14):\n        return 5\n    return s\n"
+  },
+  {
+   "category": "logic",
+   "description": "Eq -> NotEq",
+   "difficulty": "medium",
+   "mutant_id": "SM-02-cmp_equality-0430",
+   "operator": "cmp_equality",
+   "oracle": {
+    "counterexample": {
+     "actual": 5,
+     "expected": 4,
+     "input": {
+      "d": 0,
+      "e": 0,
+      "s": 4
+     }
+    },
+    "domain_size": 900,
+    "label": "FAULTY",
+    "mismatch_count": 150,
+    "mismatches": [
+     {
+      "actual": 5,
+      "expected": 4,
+      "input": {
+       "d": 0,
+       "e": 0,
+       "s": 4
+      }
+     },
+     {
+      "actual": 5,
+      "expected": 4,
+      "input": {
+       "d": 1,
+       "e": 0,
+       "s": 4
+      }
+     },
+     {
+      "actual": 5,
+      "expected": 4,
+      "input": {
+       "d": 2,
+       "e": 0,
+       "s": 4
+      }
+     },
+     {
+      "actual": 5,
+      "expected": 4,
+      "input": {
+       "d": 3,
+       "e": 0,
+       "s": 4
+      }
+     },
+     {
+      "actual": 5,
+      "expected": 4,
+      "input": {
+       "d": 4,
+       "e": 0,
+       "s": 4
+      }
+     },
+     {
+      "actual": 5,
+      "expected": 4,
+      "input": {
+       "d": 5,
+       "e": 0,
+       "s": 4
+      }
+     },
+     {
+      "actual": 5,
+      "expected": 4,
+      "input": {
+       "d": 6,
+       "e": 0,
+       "s": 4
+      }
+     },
+     {
+      "actual": 5,
+      "expected": 4,
+      "input": {
+       "d": 7,
+       "e": 0,
+       "s": 4
+      }
+     },
+     {
+      "actual": 5,
+      "expected": 4,
+      "input": {
+       "d": 8,
+       "e": 0,
+       "s": 4
+      }
+     },
+     {
+      "actual": 5,
+      "expected": 4,
+      "input": {
+       "d": 9,
+       "e": 0,
+       "s": 4
+      }
+     }
+    ],
+    "output_fingerprint": "3d0f7af1fca0c67c"
+   },
+   "source": "def f(s, e, d):\n    if e == 0 and s == 0:\n        return 1\n    if e == 1 and s == 1:\n        return 2\n    if e == 2 and s == 2:\n        return 3\n    if e == 3 and (s == 0 or s == 1):\n        return 4\n    if e != 4 and s == 4:\n        return 5\n    if e == 4 and s == 3 and (d <= 14):\n        return 5\n    return s\n"
+  },
+  {
+   "category": "branch",
+   "description": "negate branch condition",
+   "difficulty": "medium",
+   "mutant_id": "SM-02-cond_negate-0040",
+   "operator": "cond_negate",
+   "oracle": {
+    "counterexample": {
+     "actual": 2,
+     "expected": 0,
+     "input": {
+      "d": 0,
+      "e": 1,
+      "s": 0
+     }
+    },
+    "domain_size": 900,
+    "label": "FAULTY",
+    "mismatch_count": 750,
+    "mismatches": [
+     {
+      "actual": 2,
+      "expected": 0,
+      "input": {
+       "d": 0,
+       "e": 1,
+       "s": 0
+      }
+     },
+     {
+      "actual": 2,
+      "expected": 0,
+      "input": {
+       "d": 1,
+       "e": 1,
+       "s": 0
+      }
+     },
+     {
+      "actual": 2,
+      "expected": 0,
+      "input": {
+       "d": 2,
+       "e": 1,
+       "s": 0
+      }
+     },
+     {
+      "actual": 2,
+      "expected": 0,
+      "input": {
+       "d": 3,
+       "e": 1,
+       "s": 0
+      }
+     },
+     {
+      "actual": 2,
+      "expected": 0,
+      "input": {
+       "d": 4,
+       "e": 1,
+       "s": 0
+      }
+     },
+     {
+      "actual": 2,
+      "expected": 0,
+      "input": {
+       "d": 5,
+       "e": 1,
+       "s": 0
+      }
+     },
+     {
+      "actual": 2,
+      "expected": 0,
+      "input": {
+       "d": 6,
+       "e": 1,
+       "s": 0
+      }
+     },
+     {
+      "actual": 2,
+      "expected": 0,
+      "input": {
+       "d": 7,
+       "e": 1,
+       "s": 0
+      }
+     },
+     {
+      "actual": 2,
+      "expected": 0,
+      "input": {
+       "d": 8,
+       "e": 1,
+       "s": 0
+      }
+     },
+     {
+      "actual": 2,
+      "expected": 0,
+      "input": {
+       "d": 9,
+       "e": 1,
+       "s": 0
+      }
+     }
+    ],
+    "output_fingerprint": "61a2b9c22e0f79c8"
+   },
+   "source": "def f(s, e, d):\n    if e == 0 and s == 0:\n        return 1\n    if not (e == 1 and s == 1):\n        return 2\n    if e == 2 and s == 2:\n        return 3\n    if e == 3 and (s == 0 or s == 1):\n        return 4\n    if e == 4 and s == 4:\n        return 5\n    if e == 4 and s == 3 and (d <= 14):\n        return 5\n    return s\n"
+  }
+ ],
+ "task_id": "SM-02"
+}

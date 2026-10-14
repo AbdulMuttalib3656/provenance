@@ -1,0 +1,52 @@
+{
+ "bounds": {
+  "dr": [
+   0,
+   2
+  ],
+  "e": [
+   0,
+   3
+  ],
+  "fl": [
+   0,
+   5
+  ],
+  "load": [
+   0,
+   9
+  ]
+ },
+ "correct_implementation": "def f(fl, dr, e, load):\n    if e == 1:\n        return fl * 3\n    if load > 8:\n        return fl * 3 + dr\n    if e == 0 and dr == 1:\n        if fl >= 4:\n            return 15\n        return (fl + 1) * 3 + 1\n    if e == 0 and dr == 2:\n        if fl <= 1:\n            return 0\n        return (fl - 1) * 3 + 2\n    if e == 2 and dr == 0 and fl < 5:\n        return fl * 3 + 1\n    if e == 3 and dr == 0 and fl > 0:\n        return fl * 3 + 2\n    return fl * 3 + dr\n",
+ "domain": "state_machine",
+ "domain_size": 720,
+ "gold_formalization": [
+  "result == If(e == 1, fl * 3, If(load > 8, fl * 3 + dr, If(And(e == 0, dr == 1), If(fl >= 4, 15, (fl + 1) * 3 + 1), If(And(e == 0, dr == 2), If(fl <= 1, 0, (fl - 1) * 3 + 2), If(And(e == 2, dr == 0, fl < 5), fl * 3 + 1, If(And(e == 3, dr == 0, fl > 0), fl * 3 + 2, fl * 3 + dr))))))"
+ ],
+ "kind": "single",
+ "output_encoding": "floor*3+direction",
+ "param_docs": {
+  "dr": "direction",
+  "e": "event",
+  "fl": "floor",
+  "load": "cabin load"
+ },
+ "properties": [
+  {
+   "description": "floor stays in 0..5",
+   "id": "floor_range"
+  },
+  {
+   "description": "load>8 freezes everything except STOP",
+   "id": "overload_freezes"
+  },
+  {
+   "description": "floor changes by at most one",
+   "id": "one_floor_at_a_time"
+  }
+ ],
+ "specification": "Floors 0..5, direction `dr`: 0=IDLE, 1=UP, 2=DOWN. Events: 0=STEP, 1=STOP, 2=REQ_TOP, 3=REQ_GROUND. `load` (0..9) is the cabin load. STOP always sets direction IDLE at the same floor. If load>8 and the event is not STOP, nothing changes. STEP moves one floor in the current direction and becomes IDLE on arriving at floor 5 (going up) or floor 0 (going down); STEP while IDLE or at an end floor moves nowhere and leaves the direction IDLE at the end floor. REQ_TOP from IDLE below floor 5 sets direction UP; REQ_GROUND from IDLE above floor 0 sets direction DOWN. Return floor*3+direction.",
+ "task_id": "SM-07",
+ "title": "Elevator controller",
+ "version": "1.0"
+}

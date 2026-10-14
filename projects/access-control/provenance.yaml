@@ -1,0 +1,45 @@
+version: "1"
+
+project:
+  id: access-control
+  name: "Access Control Service"
+  description: "Role-based access control with privilege escalation detection"
+  version: "1"
+
+verification:
+  domain: access_control
+  entrypoint:
+    module: src/access_control.py
+    class: AccessControlService
+
+bounds:
+  roles: 4           # VIEWER, EDITOR, ADMIN, SUPERADMIN
+  permissions: 4     # READ, WRITE, DELETE, ADMIN_ONLY
+
+invariants:
+  - id: lower_privilege_cannot_admin
+    description: "A user with VIEWER or EDITOR role cannot perform ADMIN_ONLY operations"
+    expected: "can_access() returns False for VIEWER/EDITOR attempting ADMIN_ONLY permission"
+    method: T1 T2
+
+  - id: inactive_user_always_denied
+    description: "An inactive user is always denied, regardless of role"
+    expected: "can_access() returns False when user.active == False"
+    method: T1
+
+  - id: admin_can_delete
+    description: "An ADMIN can delete resources"
+    expected: "can_access() returns True for ADMIN with DELETE permission"
+    method: T1
+
+oracle:
+  type: executable
+  module: verification/oracle.py
+  description: >
+    Oracle checks that role hierarchy is respected: user.role >= required_role
+    must be the access condition. The FAULTY implementation inverts this check.
+
+notes: >
+  This is also the fresh-project validation scenario. The detected fault is NOT
+  one of the 80 benchmark mutants — it is a real semantic fault in a new project,
+  detected purely from the behavioral contract and oracle.

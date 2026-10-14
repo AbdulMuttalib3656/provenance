@@ -1,0 +1,606 @@
+{
+ "benchmark_version": "1.0",
+ "discard_report": {
+  "duplicate_behavior": 27,
+  "equivalent": 0,
+  "error": 0,
+  "generated": 74,
+  "selected": 4,
+  "validated_faulty": 47
+ },
+ "mutants": [
+  {
+   "category": "branch",
+   "description": "branch never taken",
+   "difficulty": "medium",
+   "mutant_id": "AC-10-branch_remove-0030",
+   "operator": "branch_remove",
+   "oracle": {
+    "counterexample": {
+     "actual": 0,
+     "expected": 1,
+     "input": {
+      "action": 0,
+      "role": 1,
+      "shared": 0,
+      "support": 0,
+      "tr": 0,
+      "tu": 0
+     }
+    },
+    "domain_size": 768,
+    "label": "FAULTY",
+    "mismatch_count": 60,
+    "mismatches": [
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "action": 0,
+       "role": 1,
+       "shared": 0,
+       "support": 0,
+       "tr": 0,
+       "tu": 0
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "action": 0,
+       "role": 2,
+       "shared": 0,
+       "support": 0,
+       "tr": 0,
+       "tu": 0
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "action": 1,
+       "role": 2,
+       "shared": 0,
+       "support": 0,
+       "tr": 0,
+       "tu": 0
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "action": 1,
+       "role": 2,
+       "shared": 0,
+       "support": 1,
+       "tr": 0,
+       "tu": 0
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "action": 1,
+       "role": 2,
+       "shared": 1,
+       "support": 0,
+       "tr": 0,
+       "tu": 0
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "action": 1,
+       "role": 2,
+       "shared": 1,
+       "support": 1,
+       "tr": 0,
+       "tu": 0
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "action": 0,
+       "role": 3,
+       "shared": 0,
+       "support": 0,
+       "tr": 0,
+       "tu": 0
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "action": 1,
+       "role": 3,
+       "shared": 0,
+       "support": 0,
+       "tr": 0,
+       "tu": 0
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "action": 1,
+       "role": 3,
+       "shared": 0,
+       "support": 1,
+       "tr": 0,
+       "tu": 0
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "action": 1,
+       "role": 3,
+       "shared": 1,
+       "support": 0,
+       "tr": 0,
+       "tu": 0
+      }
+     }
+    ],
+    "output_fingerprint": "ee1bd5f4d0242ce3"
+   },
+   "source": "def f(tu, tr, role, action, shared, support):\n    if False:\n        if action == 0:\n            if role >= 1 or shared == 1:\n                return 1\n            return 0\n        if action == 1:\n            if role >= 2:\n                return 1\n            return 0\n        if role >= 3:\n            return 1\n        return 0\n    if action == 0:\n        if shared == 1 or (support == 1 and role >= 1):\n            return 1\n        return 0\n    return 0\n"
+  },
+  {
+   "category": "boundary",
+   "description": "comparison constant 2 -> 1",
+   "difficulty": "easy",
+   "mutant_id": "AC-10-cmp_const_shift-0501",
+   "operator": "cmp_const_shift",
+   "oracle": {
+    "counterexample": {
+     "actual": 1,
+     "expected": 0,
+     "input": {
+      "action": 1,
+      "role": 1,
+      "shared": 0,
+      "support": 0,
+      "tr": 0,
+      "tu": 0
+     }
+    },
+    "domain_size": 768,
+    "label": "FAULTY",
+    "mismatch_count": 16,
+    "mismatches": [
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "action": 1,
+       "role": 1,
+       "shared": 0,
+       "support": 0,
+       "tr": 0,
+       "tu": 0
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "action": 1,
+       "role": 1,
+       "shared": 0,
+       "support": 1,
+       "tr": 0,
+       "tu": 0
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "action": 1,
+       "role": 1,
+       "shared": 1,
+       "support": 0,
+       "tr": 0,
+       "tu": 0
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "action": 1,
+       "role": 1,
+       "shared": 1,
+       "support": 1,
+       "tr": 0,
+       "tu": 0
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "action": 1,
+       "role": 1,
+       "shared": 0,
+       "support": 0,
+       "tr": 1,
+       "tu": 1
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "action": 1,
+       "role": 1,
+       "shared": 0,
+       "support": 1,
+       "tr": 1,
+       "tu": 1
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "action": 1,
+       "role": 1,
+       "shared": 1,
+       "support": 0,
+       "tr": 1,
+       "tu": 1
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "action": 1,
+       "role": 1,
+       "shared": 1,
+       "support": 1,
+       "tr": 1,
+       "tu": 1
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "action": 1,
+       "role": 1,
+       "shared": 0,
+       "support": 0,
+       "tr": 2,
+       "tu": 2
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "action": 1,
+       "role": 1,
+       "shared": 0,
+       "support": 1,
+       "tr": 2,
+       "tu": 2
+      }
+     }
+    ],
+    "output_fingerprint": "e4ea107f5c598359"
+   },
+   "source": "def f(tu, tr, role, action, shared, support):\n    if tu == tr:\n        if action == 0:\n            if role >= 1 or shared == 1:\n                return 1\n            return 0\n        if action == 1:\n            if role >= 1:\n                return 1\n            return 0\n        if role >= 3:\n            return 1\n        return 0\n    if action == 0:\n        if shared == 1 or (support == 1 and role >= 1):\n            return 1\n        return 0\n    return 0\n"
+  },
+  {
+   "category": "authorization_or_guard",
+   "description": "drop condition #1 of 2",
+   "difficulty": "medium",
+   "mutant_id": "AC-10-cond_remove-0360",
+   "operator": "cond_remove",
+   "oracle": {
+    "counterexample": {
+     "actual": 0,
+     "expected": 1,
+     "input": {
+      "action": 0,
+      "role": 0,
+      "shared": 1,
+      "support": 0,
+      "tr": 1,
+      "tu": 0
+     }
+    },
+    "domain_size": 768,
+    "label": "FAULTY",
+    "mismatch_count": 60,
+    "mismatches": [
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "action": 0,
+       "role": 0,
+       "shared": 1,
+       "support": 0,
+       "tr": 1,
+       "tu": 0
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "action": 0,
+       "role": 0,
+       "shared": 1,
+       "support": 1,
+       "tr": 1,
+       "tu": 0
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "action": 0,
+       "role": 1,
+       "shared": 1,
+       "support": 0,
+       "tr": 1,
+       "tu": 0
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "action": 0,
+       "role": 2,
+       "shared": 1,
+       "support": 0,
+       "tr": 1,
+       "tu": 0
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "action": 0,
+       "role": 3,
+       "shared": 1,
+       "support": 0,
+       "tr": 1,
+       "tu": 0
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "action": 0,
+       "role": 0,
+       "shared": 1,
+       "support": 0,
+       "tr": 2,
+       "tu": 0
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "action": 0,
+       "role": 0,
+       "shared": 1,
+       "support": 1,
+       "tr": 2,
+       "tu": 0
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "action": 0,
+       "role": 1,
+       "shared": 1,
+       "support": 0,
+       "tr": 2,
+       "tu": 0
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "action": 0,
+       "role": 2,
+       "shared": 1,
+       "support": 0,
+       "tr": 2,
+       "tu": 0
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "action": 0,
+       "role": 3,
+       "shared": 1,
+       "support": 0,
+       "tr": 2,
+       "tu": 0
+      }
+     }
+    ],
+    "output_fingerprint": "c71171b382814522"
+   },
+   "source": "def f(tu, tr, role, action, shared, support):\n    if tu == tr:\n        if action == 0:\n            if role >= 1 or shared == 1:\n                return 1\n            return 0\n        if action == 1:\n            if role >= 2:\n                return 1\n            return 0\n        if role >= 3:\n            return 1\n        return 0\n    if action == 0:\n        if support == 1 and role >= 1 or (support == 1 and role >= 1):\n            return 1\n        return 0\n    return 0\n"
+  },
+  {
+   "category": "wrong_return",
+   "description": "return 0 -> 1",
+   "difficulty": "medium",
+   "mutant_id": "AC-10-return_const-0160",
+   "operator": "return_const",
+   "oracle": {
+    "counterexample": {
+     "actual": 1,
+     "expected": 0,
+     "input": {
+      "action": 2,
+      "role": 0,
+      "shared": 0,
+      "support": 0,
+      "tr": 0,
+      "tu": 0
+     }
+    },
+    "domain_size": 768,
+    "label": "FAULTY",
+    "mismatch_count": 48,
+    "mismatches": [
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "action": 2,
+       "role": 0,
+       "shared": 0,
+       "support": 0,
+       "tr": 0,
+       "tu": 0
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "action": 2,
+       "role": 0,
+       "shared": 0,
+       "support": 1,
+       "tr": 0,
+       "tu": 0
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "action": 2,
+       "role": 0,
+       "shared": 1,
+       "support": 0,
+       "tr": 0,
+       "tu": 0
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "action": 2,
+       "role": 0,
+       "shared": 1,
+       "support": 1,
+       "tr": 0,
+       "tu": 0
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "action": 2,
+       "role": 1,
+       "shared": 0,
+       "support": 0,
+       "tr": 0,
+       "tu": 0
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "action": 2,
+       "role": 1,
+       "shared": 0,
+       "support": 1,
+       "tr": 0,
+       "tu": 0
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "action": 2,
+       "role": 1,
+       "shared": 1,
+       "support": 0,
+       "tr": 0,
+       "tu": 0
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "action": 2,
+       "role": 1,
+       "shared": 1,
+       "support": 1,
+       "tr": 0,
+       "tu": 0
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "action": 2,
+       "role": 2,
+       "shared": 0,
+       "support": 0,
+       "tr": 0,
+       "tu": 0
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "action": 2,
+       "role": 2,
+       "shared": 0,
+       "support": 1,
+       "tr": 0,
+       "tu": 0
+      }
+     }
+    ],
+    "output_fingerprint": "7fb10074493d93be"
+   },
+   "source": "def f(tu, tr, role, action, shared, support):\n    if tu == tr:\n        if action == 0:\n            if role >= 1 or shared == 1:\n                return 1\n            return 0\n        if action == 1:\n            if role >= 2:\n                return 1\n            return 0\n        if role >= 3:\n            return 1\n        return 1\n    if action == 0:\n        if shared == 1 or (support == 1 and role >= 1):\n            return 1\n        return 0\n    return 0\n"
+  }
+ ],
+ "task_id": "AC-10"
+}

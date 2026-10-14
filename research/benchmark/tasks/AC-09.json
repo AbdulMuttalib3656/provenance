@@ -1,0 +1,58 @@
+{
+ "bounds": {
+  "action": [
+   0,
+   2
+  ],
+  "prem": [
+   0,
+   1
+  ],
+  "role": [
+   0,
+   3
+  ],
+  "size": [
+   0,
+   9
+  ],
+  "used": [
+   0,
+   19
+  ]
+ },
+ "correct_implementation": "def f(role, used, size, prem, action):\n    quota = 0\n    if role == 1:\n        quota = 8\n    elif role == 2:\n        quota = 15\n    elif role == 3:\n        quota = 40\n    if prem == 1:\n        quota = quota + 5\n    if action == 0:\n        if role >= 1 and used + size <= quota:\n            return 1\n        return 0\n    if action == 1:\n        if role >= 1 or size <= 2:\n            return 1\n        return 0\n    if role >= 1 and used > 0:\n        return 1\n    return 0\n",
+ "domain": "access_control",
+ "domain_size": 4800,
+ "gold_formalization": [
+  "quota = If(role == 1, 8, If(role == 2, 15, If(role == 3, 40, 0))) + If(prem == 1, 5, 0)",
+  "result == If(action == 0, If(And(role >= 1, used + size <= quota), 1, 0), If(action == 1, If(Or(role >= 1, size <= 2), 1, 0), If(And(role >= 1, used > 0), 1, 0)))"
+ ],
+ "kind": "single",
+ "output_encoding": "",
+ "param_docs": {
+  "action": "",
+  "prem": "",
+  "role": "",
+  "size": "",
+  "used": ""
+ },
+ "properties": [
+  {
+   "description": "decision is 0 or 1",
+   "id": "binary"
+  },
+  {
+   "description": "guests cannot upload",
+   "id": "guest_no_upload"
+  },
+  {
+   "description": "non-premium members cannot exceed 8 units",
+   "id": "member_quota"
+  }
+ ],
+ "specification": "roles: 0=guest, 1=member, 2=editor, 3=admin. Actions: 0=upload, 1=download, 2=delete. `used` (0..19) is storage used and `size` (0..9) the object size; `prem`=1 for premium accounts. Quota by role: guest 0, member 8, editor 15, admin 40; premium adds 5. Upload is allowed if role>=1 and used+size<=quota. Download is allowed if role>=1, or for guests only when size<=2. Delete is allowed if role>=1 and used>0.",
+ "task_id": "AC-09",
+ "title": "Storage quota enforcement",
+ "version": "1.0"
+}

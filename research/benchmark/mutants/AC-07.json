@@ -1,0 +1,606 @@
+{
+ "benchmark_version": "1.0",
+ "discard_report": {
+  "duplicate_behavior": 12,
+  "equivalent": 0,
+  "error": 0,
+  "generated": 47,
+  "selected": 4,
+  "validated_faulty": 35
+ },
+ "mutants": [
+  {
+   "category": "boolean",
+   "description": "and <-> or",
+   "difficulty": "hard",
+   "mutant_id": "AC-07-bool_swap-0240",
+   "operator": "bool_swap",
+   "oracle": {
+    "counterexample": {
+     "actual": 1,
+     "expected": 0,
+     "input": {
+      "a1": 0,
+      "a2": 0,
+      "a3": 0,
+      "age": 0,
+      "mfa": 0,
+      "role": 0
+     }
+    },
+    "domain_size": 5120,
+    "label": "FAULTY",
+    "mismatch_count": 4424,
+    "mismatches": [
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "a1": 0,
+       "a2": 0,
+       "a3": 0,
+       "age": 0,
+       "mfa": 0,
+       "role": 0
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "a1": 0,
+       "a2": 0,
+       "a3": 1,
+       "age": 0,
+       "mfa": 0,
+       "role": 0
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "a1": 0,
+       "a2": 0,
+       "a3": 2,
+       "age": 0,
+       "mfa": 0,
+       "role": 0
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "a1": 0,
+       "a2": 0,
+       "a3": 3,
+       "age": 0,
+       "mfa": 0,
+       "role": 0
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "a1": 0,
+       "a2": 1,
+       "a3": 0,
+       "age": 0,
+       "mfa": 0,
+       "role": 0
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "a1": 0,
+       "a2": 1,
+       "a3": 1,
+       "age": 0,
+       "mfa": 0,
+       "role": 0
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "a1": 0,
+       "a2": 1,
+       "a3": 2,
+       "age": 0,
+       "mfa": 0,
+       "role": 0
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "a1": 0,
+       "a2": 1,
+       "a3": 3,
+       "age": 0,
+       "mfa": 0,
+       "role": 0
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "a1": 0,
+       "a2": 2,
+       "a3": 0,
+       "age": 0,
+       "mfa": 0,
+       "role": 0
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "a1": 0,
+       "a2": 2,
+       "a3": 1,
+       "age": 0,
+       "mfa": 0,
+       "role": 0
+      }
+     }
+    ],
+    "output_fingerprint": "57a8c76b4f7b62af"
+   },
+   "source": "def ne(el, a, role, mfa, age):\n    if a == 0 or mfa == 1 or role >= 1 or (age < 8):\n        return 1\n    if a == 2:\n        return 0\n    return el\n\ndef nc(el, cnt, a, role):\n    if a == 1 and el == 1 and (role >= 2):\n        return cnt + 1\n    return cnt\n\ndef f(role, mfa, age, a1, a2, a3):\n    e1 = ne(0, a1, role, mfa, age)\n    c1 = nc(0, 0, a1, role)\n    e2 = ne(e1, a2, role, mfa, age)\n    c2 = nc(e1, c1, a2, role)\n    e3 = ne(e2, a3, role, mfa, age)\n    c3 = nc(e2, c2, a3, role)\n    return c3 * 2 + e3\n"
+  },
+  {
+   "category": "boundary",
+   "description": "Lt -> LtE",
+   "difficulty": "hard",
+   "mutant_id": "AC-07-cmp_boundary-0590",
+   "operator": "cmp_boundary",
+   "oracle": {
+    "counterexample": {
+     "actual": 1,
+     "expected": 0,
+     "input": {
+      "a1": 0,
+      "a2": 0,
+      "a3": 0,
+      "age": 8,
+      "mfa": 1,
+      "role": 1
+     }
+    },
+    "domain_size": 5120,
+    "label": "FAULTY",
+    "mismatch_count": 86,
+    "mismatches": [
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "a1": 0,
+       "a2": 0,
+       "a3": 0,
+       "age": 8,
+       "mfa": 1,
+       "role": 1
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "a1": 0,
+       "a2": 0,
+       "a3": 1,
+       "age": 8,
+       "mfa": 1,
+       "role": 1
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "a1": 0,
+       "a2": 0,
+       "a3": 3,
+       "age": 8,
+       "mfa": 1,
+       "role": 1
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "a1": 0,
+       "a2": 1,
+       "a3": 0,
+       "age": 8,
+       "mfa": 1,
+       "role": 1
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "a1": 0,
+       "a2": 1,
+       "a3": 1,
+       "age": 8,
+       "mfa": 1,
+       "role": 1
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "a1": 0,
+       "a2": 1,
+       "a3": 3,
+       "age": 8,
+       "mfa": 1,
+       "role": 1
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "a1": 0,
+       "a2": 2,
+       "a3": 0,
+       "age": 8,
+       "mfa": 1,
+       "role": 1
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "a1": 0,
+       "a2": 3,
+       "a3": 0,
+       "age": 8,
+       "mfa": 1,
+       "role": 1
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "a1": 0,
+       "a2": 3,
+       "a3": 1,
+       "age": 8,
+       "mfa": 1,
+       "role": 1
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "a1": 0,
+       "a2": 3,
+       "a3": 3,
+       "age": 8,
+       "mfa": 1,
+       "role": 1
+      }
+     }
+    ],
+    "output_fingerprint": "b5ead4465a9151d9"
+   },
+   "source": "def ne(el, a, role, mfa, age):\n    if a == 0 and mfa == 1 and (role >= 1) and (age <= 8):\n        return 1\n    if a == 2:\n        return 0\n    return el\n\ndef nc(el, cnt, a, role):\n    if a == 1 and el == 1 and (role >= 2):\n        return cnt + 1\n    return cnt\n\ndef f(role, mfa, age, a1, a2, a3):\n    e1 = ne(0, a1, role, mfa, age)\n    c1 = nc(0, 0, a1, role)\n    e2 = ne(e1, a2, role, mfa, age)\n    c2 = nc(e1, c1, a2, role)\n    e3 = ne(e2, a3, role, mfa, age)\n    c3 = nc(e2, c2, a3, role)\n    return c3 * 2 + e3\n"
+  },
+  {
+   "category": "logic",
+   "description": "Eq -> NotEq",
+   "difficulty": "hard",
+   "mutant_id": "AC-07-cmp_equality-0560",
+   "operator": "cmp_equality",
+   "oracle": {
+    "counterexample": {
+     "actual": 0,
+     "expected": 1,
+     "input": {
+      "a1": 0,
+      "a2": 0,
+      "a3": 0,
+      "age": 0,
+      "mfa": 1,
+      "role": 1
+     }
+    },
+    "domain_size": 5120,
+    "label": "FAULTY",
+    "mismatch_count": 1000,
+    "mismatches": [
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "a1": 0,
+       "a2": 0,
+       "a3": 0,
+       "age": 0,
+       "mfa": 1,
+       "role": 1
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "a1": 0,
+       "a2": 0,
+       "a3": 2,
+       "age": 0,
+       "mfa": 1,
+       "role": 1
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "a1": 0,
+       "a2": 1,
+       "a3": 2,
+       "age": 0,
+       "mfa": 1,
+       "role": 1
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "a1": 0,
+       "a2": 2,
+       "a3": 1,
+       "age": 0,
+       "mfa": 1,
+       "role": 1
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "a1": 0,
+       "a2": 2,
+       "a3": 2,
+       "age": 0,
+       "mfa": 1,
+       "role": 1
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "a1": 0,
+       "a2": 2,
+       "a3": 3,
+       "age": 0,
+       "mfa": 1,
+       "role": 1
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "a1": 0,
+       "a2": 3,
+       "a3": 2,
+       "age": 0,
+       "mfa": 1,
+       "role": 1
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "a1": 1,
+       "a2": 0,
+       "a3": 2,
+       "age": 0,
+       "mfa": 1,
+       "role": 1
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "a1": 1,
+       "a2": 1,
+       "a3": 1,
+       "age": 0,
+       "mfa": 1,
+       "role": 1
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "a1": 1,
+       "a2": 1,
+       "a3": 2,
+       "age": 0,
+       "mfa": 1,
+       "role": 1
+      }
+     }
+    ],
+    "output_fingerprint": "988f1dbc484b4567"
+   },
+   "source": "def ne(el, a, role, mfa, age):\n    if a != 0 and mfa == 1 and (role >= 1) and (age < 8):\n        return 1\n    if a == 2:\n        return 0\n    return el\n\ndef nc(el, cnt, a, role):\n    if a == 1 and el == 1 and (role >= 2):\n        return cnt + 1\n    return cnt\n\ndef f(role, mfa, age, a1, a2, a3):\n    e1 = ne(0, a1, role, mfa, age)\n    c1 = nc(0, 0, a1, role)\n    e2 = ne(e1, a2, role, mfa, age)\n    c2 = nc(e1, c1, a2, role)\n    e3 = ne(e2, a3, role, mfa, age)\n    c3 = nc(e2, c2, a3, role)\n    return c3 * 2 + e3\n"
+  },
+  {
+   "category": "authorization_or_guard",
+   "description": "drop condition #3 of 4",
+   "difficulty": "hard",
+   "mutant_id": "AC-07-cond_remove-0242",
+   "operator": "cond_remove",
+   "oracle": {
+    "counterexample": {
+     "actual": 1,
+     "expected": 0,
+     "input": {
+      "a1": 0,
+      "a2": 0,
+      "a3": 0,
+      "age": 0,
+      "mfa": 1,
+      "role": 0
+     }
+    },
+    "domain_size": 5120,
+    "label": "FAULTY",
+    "mismatch_count": 224,
+    "mismatches": [
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "a1": 0,
+       "a2": 0,
+       "a3": 0,
+       "age": 0,
+       "mfa": 1,
+       "role": 0
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "a1": 0,
+       "a2": 0,
+       "a3": 1,
+       "age": 0,
+       "mfa": 1,
+       "role": 0
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "a1": 0,
+       "a2": 0,
+       "a3": 3,
+       "age": 0,
+       "mfa": 1,
+       "role": 0
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "a1": 0,
+       "a2": 1,
+       "a3": 0,
+       "age": 0,
+       "mfa": 1,
+       "role": 0
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "a1": 0,
+       "a2": 1,
+       "a3": 1,
+       "age": 0,
+       "mfa": 1,
+       "role": 0
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "a1": 0,
+       "a2": 1,
+       "a3": 3,
+       "age": 0,
+       "mfa": 1,
+       "role": 0
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "a1": 0,
+       "a2": 2,
+       "a3": 0,
+       "age": 0,
+       "mfa": 1,
+       "role": 0
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "a1": 0,
+       "a2": 3,
+       "a3": 0,
+       "age": 0,
+       "mfa": 1,
+       "role": 0
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "a1": 0,
+       "a2": 3,
+       "a3": 1,
+       "age": 0,
+       "mfa": 1,
+       "role": 0
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "a1": 0,
+       "a2": 3,
+       "a3": 3,
+       "age": 0,
+       "mfa": 1,
+       "role": 0
+      }
+     }
+    ],
+    "output_fingerprint": "b06c9890308c2788"
+   },
+   "source": "def ne(el, a, role, mfa, age):\n    if a == 0 and mfa == 1 and (age < 8):\n        return 1\n    if a == 2:\n        return 0\n    return el\n\ndef nc(el, cnt, a, role):\n    if a == 1 and el == 1 and (role >= 2):\n        return cnt + 1\n    return cnt\n\ndef f(role, mfa, age, a1, a2, a3):\n    e1 = ne(0, a1, role, mfa, age)\n    c1 = nc(0, 0, a1, role)\n    e2 = ne(e1, a2, role, mfa, age)\n    c2 = nc(e1, c1, a2, role)\n    e3 = ne(e2, a3, role, mfa, age)\n    c3 = nc(e2, c2, a3, role)\n    return c3 * 2 + e3\n"
+  }
+ ],
+ "task_id": "AC-07"
+}

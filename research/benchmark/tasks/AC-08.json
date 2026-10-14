@@ -1,0 +1,62 @@
+{
+ "bounds": {
+  "amount": [
+   0,
+   9
+  ],
+  "ap": [
+   0,
+   3
+  ],
+  "dual": [
+   0,
+   1
+  ],
+  "rq": [
+   0,
+   3
+  ],
+  "same": [
+   0,
+   1
+  ],
+  "xdept": [
+   0,
+   1
+  ]
+ },
+ "correct_implementation": "def f(rq, ap, same, amount, dual, xdept):\n    if same == 1:\n        return 0\n    if ap == 0:\n        return 0\n    if xdept == 1 and ap != 3:\n        return 0\n    if amount <= 3:\n        return 1\n    if amount <= 6:\n        if ap >= 2:\n            return 1\n        return 0\n    if rq == 3:\n        if dual == 1 and ap >= 2:\n            return 1\n        return 0\n    if ap == 3 or (ap == 2 and dual == 1):\n        return 1\n    return 0\n",
+ "domain": "access_control",
+ "domain_size": 1280,
+ "gold_formalization": [
+  "result == If(same == 1, 0, If(ap == 0, 0, If(And(xdept == 1, ap != 3), 0, If(amount <= 3, 1, If(amount <= 6, If(ap >= 2, 1, 0), If(rq == 3, If(And(dual == 1, ap >= 2), 1, 0), If(Or(ap == 3, And(ap == 2, dual == 1)), 1, 0)))))))"
+ ],
+ "kind": "single",
+ "output_encoding": "",
+ "param_docs": {
+  "amount": "",
+  "ap": "",
+  "dual": "",
+  "rq": "",
+  "same": "",
+  "xdept": ""
+ },
+ "properties": [
+  {
+   "description": "decision is 0 or 1",
+   "id": "binary"
+  },
+  {
+   "description": "self-approval is always denied",
+   "id": "no_self_approval"
+  },
+  {
+   "description": "guest approvers are always denied",
+   "id": "guest_approver"
+  }
+ ],
+ "specification": "roles: 0=guest, 1=member, 2=editor, 3=admin. `rq` is the requester's role, `ap` the approver's role, `same`=1 if requester and approver are the same person, `amount` (0..9, in units of 100), `dual`=1 if a second approver co-signs, `xdept`=1 if the approver is in a different department. Deny if same person; deny guest approvers; cross-department approvals require an admin approver. Amount<=3: any remaining approver is enough. Amount 4..6: approver role>=2. Amount>=7: if the requester is an admin, a co-signed approval (dual=1) by role>=2 is required; otherwise an admin approver, or an editor approver with dual=1.",
+ "task_id": "AC-08",
+ "title": "Separation of duties for approvals",
+ "version": "1.0"
+}

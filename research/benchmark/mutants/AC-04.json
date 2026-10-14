@@ -1,0 +1,474 @@
+{
+ "benchmark_version": "1.0",
+ "discard_report": {
+  "duplicate_behavior": 35,
+  "equivalent": 0,
+  "error": 0,
+  "generated": 104,
+  "selected": 4,
+  "validated_faulty": 69
+ },
+ "mutants": [
+  {
+   "category": "branch",
+   "description": "branch never taken",
+   "difficulty": "medium",
+   "mutant_id": "AC-04-branch_remove-0060",
+   "operator": "branch_remove",
+   "oracle": {
+    "counterexample": {
+     "actual": 0,
+     "expected": 1,
+     "input": {
+      "action": 1,
+      "emergency": 1,
+      "hour": 0,
+      "role": 1,
+      "weekend": 0
+     }
+    },
+    "domain_size": 1152,
+    "label": "FAULTY",
+    "mismatch_count": 96,
+    "mismatches": [
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "action": 1,
+       "emergency": 1,
+       "hour": 0,
+       "role": 1,
+       "weekend": 0
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "action": 1,
+       "emergency": 1,
+       "hour": 0,
+       "role": 1,
+       "weekend": 1
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "action": 1,
+       "emergency": 1,
+       "hour": 1,
+       "role": 1,
+       "weekend": 0
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "action": 1,
+       "emergency": 1,
+       "hour": 1,
+       "role": 1,
+       "weekend": 1
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "action": 1,
+       "emergency": 1,
+       "hour": 2,
+       "role": 1,
+       "weekend": 0
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "action": 1,
+       "emergency": 1,
+       "hour": 2,
+       "role": 1,
+       "weekend": 1
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "action": 1,
+       "emergency": 1,
+       "hour": 3,
+       "role": 1,
+       "weekend": 0
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "action": 1,
+       "emergency": 1,
+       "hour": 3,
+       "role": 1,
+       "weekend": 1
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "action": 1,
+       "emergency": 1,
+       "hour": 4,
+       "role": 1,
+       "weekend": 0
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "action": 1,
+       "emergency": 1,
+       "hour": 4,
+       "role": 1,
+       "weekend": 1
+      }
+     }
+    ],
+    "output_fingerprint": "55b1f1e8b3173681"
+   },
+   "source": "def f(role, action, hour, weekend, emergency):\n    business = 0\n    if hour >= 8 and hour < 18 and (weekend == 0):\n        business = 1\n    if action == 0:\n        if role >= 1:\n            return 1\n        if hour >= 9 and hour < 17 and (weekend == 0):\n            return 1\n        return 0\n    if False:\n        if role >= 2:\n            return 1\n        if role == 1 and (business == 1 or emergency == 1):\n            return 1\n        return 0\n    if role >= 2 and (business == 1 or emergency == 1 or role == 3):\n        return 1\n    return 0\n"
+  },
+  {
+   "category": "boundary",
+   "description": "comparison constant 18 -> 17",
+   "difficulty": "easy",
+   "mutant_id": "AC-04-cmp_const_shift-0321",
+   "operator": "cmp_const_shift",
+   "oracle": {
+    "counterexample": {
+     "actual": 0,
+     "expected": 1,
+     "input": {
+      "action": 1,
+      "emergency": 0,
+      "hour": 17,
+      "role": 1,
+      "weekend": 0
+     }
+    },
+    "domain_size": 1152,
+    "label": "FAULTY",
+    "mismatch_count": 2,
+    "mismatches": [
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "action": 1,
+       "emergency": 0,
+       "hour": 17,
+       "role": 1,
+       "weekend": 0
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "action": 2,
+       "emergency": 0,
+       "hour": 17,
+       "role": 2,
+       "weekend": 0
+      }
+     }
+    ],
+    "output_fingerprint": "bcfda1e5a88a03c6"
+   },
+   "source": "def f(role, action, hour, weekend, emergency):\n    business = 0\n    if hour >= 8 and hour < 17 and (weekend == 0):\n        business = 1\n    if action == 0:\n        if role >= 1:\n            return 1\n        if hour >= 9 and hour < 17 and (weekend == 0):\n            return 1\n        return 0\n    if action == 1:\n        if role >= 2:\n            return 1\n        if role == 1 and (business == 1 or emergency == 1):\n            return 1\n        return 0\n    if role >= 2 and (business == 1 or emergency == 1 or role == 3):\n        return 1\n    return 0\n"
+  },
+  {
+   "category": "logic",
+   "description": "Eq -> NotEq",
+   "difficulty": "medium",
+   "mutant_id": "AC-04-cmp_equality-1110",
+   "operator": "cmp_equality",
+   "oracle": {
+    "counterexample": {
+     "actual": 1,
+     "expected": 0,
+     "input": {
+      "action": 1,
+      "emergency": 0,
+      "hour": 0,
+      "role": 1,
+      "weekend": 0
+     }
+    },
+    "domain_size": 1152,
+    "label": "FAULTY",
+    "mismatch_count": 76,
+    "mismatches": [
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "action": 1,
+       "emergency": 0,
+       "hour": 0,
+       "role": 1,
+       "weekend": 0
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "action": 1,
+       "emergency": 1,
+       "hour": 0,
+       "role": 1,
+       "weekend": 0
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "action": 1,
+       "emergency": 0,
+       "hour": 0,
+       "role": 1,
+       "weekend": 1
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "action": 1,
+       "emergency": 1,
+       "hour": 0,
+       "role": 1,
+       "weekend": 1
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "action": 1,
+       "emergency": 0,
+       "hour": 1,
+       "role": 1,
+       "weekend": 0
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "action": 1,
+       "emergency": 1,
+       "hour": 1,
+       "role": 1,
+       "weekend": 0
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "action": 1,
+       "emergency": 0,
+       "hour": 1,
+       "role": 1,
+       "weekend": 1
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "action": 1,
+       "emergency": 1,
+       "hour": 1,
+       "role": 1,
+       "weekend": 1
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "action": 1,
+       "emergency": 0,
+       "hour": 2,
+       "role": 1,
+       "weekend": 0
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "action": 1,
+       "emergency": 1,
+       "hour": 2,
+       "role": 1,
+       "weekend": 0
+      }
+     }
+    ],
+    "output_fingerprint": "18449b63621168ef"
+   },
+   "source": "def f(role, action, hour, weekend, emergency):\n    business = 0\n    if hour >= 8 and hour < 18 and (weekend == 0):\n        business = 1\n    if action == 0:\n        if role >= 1:\n            return 1\n        if hour >= 9 and hour < 17 and (weekend == 0):\n            return 1\n        return 0\n    if action == 1:\n        if role >= 2:\n            return 1\n        if role == 1 and (business == 1 or emergency != 1):\n            return 1\n        return 0\n    if role >= 2 and (business == 1 or emergency == 1 or role == 3):\n        return 1\n    return 0\n"
+  },
+  {
+   "category": "authorization_or_guard",
+   "description": "drop condition #1 of 3",
+   "difficulty": "medium",
+   "mutant_id": "AC-04-cond_remove-0410",
+   "operator": "cond_remove",
+   "oracle": {
+    "counterexample": {
+     "actual": 1,
+     "expected": 0,
+     "input": {
+      "action": 0,
+      "emergency": 0,
+      "hour": 0,
+      "role": 0,
+      "weekend": 0
+     }
+    },
+    "domain_size": 1152,
+    "label": "FAULTY",
+    "mismatch_count": 18,
+    "mismatches": [
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "action": 0,
+       "emergency": 0,
+       "hour": 0,
+       "role": 0,
+       "weekend": 0
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "action": 0,
+       "emergency": 1,
+       "hour": 0,
+       "role": 0,
+       "weekend": 0
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "action": 0,
+       "emergency": 0,
+       "hour": 1,
+       "role": 0,
+       "weekend": 0
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "action": 0,
+       "emergency": 1,
+       "hour": 1,
+       "role": 0,
+       "weekend": 0
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "action": 0,
+       "emergency": 0,
+       "hour": 2,
+       "role": 0,
+       "weekend": 0
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "action": 0,
+       "emergency": 1,
+       "hour": 2,
+       "role": 0,
+       "weekend": 0
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "action": 0,
+       "emergency": 0,
+       "hour": 3,
+       "role": 0,
+       "weekend": 0
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "action": 0,
+       "emergency": 1,
+       "hour": 3,
+       "role": 0,
+       "weekend": 0
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "action": 0,
+       "emergency": 0,
+       "hour": 4,
+       "role": 0,
+       "weekend": 0
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "action": 0,
+       "emergency": 1,
+       "hour": 4,
+       "role": 0,
+       "weekend": 0
+      }
+     }
+    ],
+    "output_fingerprint": "3f90bb190eb1c629"
+   },
+   "source": "def f(role, action, hour, weekend, emergency):\n    business = 0\n    if hour >= 8 and hour < 18 and (weekend == 0):\n        business = 1\n    if action == 0:\n        if role >= 1:\n            return 1\n        if hour < 17 and weekend == 0:\n            return 1\n        return 0\n    if action == 1:\n        if role >= 2:\n            return 1\n        if role == 1 and (business == 1 or emergency == 1):\n            return 1\n        return 0\n    if role >= 2 and (business == 1 or emergency == 1 or role == 3):\n        return 1\n    return 0\n"
+  }
+ ],
+ "task_id": "AC-04"
+}

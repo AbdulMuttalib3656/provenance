@@ -1,0 +1,52 @@
+{
+ "bounds": {
+  "c": [
+   0,
+   9
+  ],
+  "e": [
+   0,
+   3
+  ],
+  "k": [
+   0,
+   3
+  ],
+  "pr": [
+   2,
+   6
+  ]
+ },
+ "correct_implementation": "def f(c, e, pr, k):\n    out = 0\n    if e == 0:\n        c = min(9, c + 1)\n    elif e == 1:\n        c = min(9, c + 5)\n    elif e == 2:\n        if k > 0 and c >= pr:\n            c = c - pr\n            out = 1\n    else:\n        c = 0\n    return c * 2 + out\n",
+ "domain": "state_machine",
+ "domain_size": 800,
+ "gold_formalization": [
+  "result == If(e == 0, Min(9, c + 1) * 2, If(e == 1, Min(9, c + 5) * 2, If(e == 2, If(And(k > 0, c >= pr), (c - pr) * 2 + 1, c * 2), 0)))"
+ ],
+ "kind": "single",
+ "output_encoding": "credit*2+dispensed",
+ "param_docs": {
+  "c": "credit",
+  "e": "event",
+  "k": "stock",
+  "pr": "price"
+ },
+ "properties": [
+  {
+   "description": "credit after the event never exceeds 9",
+   "id": "credit_cap"
+  },
+  {
+   "description": "REFUND leaves zero credit",
+   "id": "refund_zero"
+  },
+  {
+   "description": "coins never decrease credit",
+   "id": "coin_monotone"
+  }
+ ],
+ "specification": "`c` (0..9) is the stored credit, `pr` (2..6) the item price, `k` (0..3) the stock. Events: 0=COIN1 adds 1 credit, 1=COIN5 adds 5 credits (credit saturates at 9), 2=SELECT dispenses one item and subtracts pr only if k>0 and c>=pr, 3=REFUND sets credit to 0. Return credit*2+dispensed where dispensed is 1 if an item was dispensed, else 0.",
+ "task_id": "SM-05",
+ "title": "Vending machine credit handling",
+ "version": "1.0"
+}

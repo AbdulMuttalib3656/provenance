@@ -1,0 +1,62 @@
+{
+ "bounds": {
+  "action": [
+   0,
+   2
+  ],
+  "role": [
+   0,
+   3
+  ],
+  "shared": [
+   0,
+   1
+  ],
+  "support": [
+   0,
+   1
+  ],
+  "tr": [
+   0,
+   3
+  ],
+  "tu": [
+   0,
+   3
+  ]
+ },
+ "correct_implementation": "def f(tu, tr, role, action, shared, support):\n    if tu == tr:\n        if action == 0:\n            if role >= 1 or shared == 1:\n                return 1\n            return 0\n        if action == 1:\n            if role >= 2:\n                return 1\n            return 0\n        if role >= 3:\n            return 1\n        return 0\n    if action == 0:\n        if shared == 1 or (support == 1 and role >= 1):\n            return 1\n        return 0\n    return 0\n",
+ "domain": "access_control",
+ "domain_size": 768,
+ "gold_formalization": [
+  "result == If(tu == tr, If(action == 0, If(Or(role >= 1, shared == 1), 1, 0), If(action == 1, If(role >= 2, 1, 0), If(role >= 3, 1, 0))), If(action == 0, If(Or(shared == 1, And(support == 1, role >= 1)), 1, 0), 0))"
+ ],
+ "kind": "single",
+ "output_encoding": "",
+ "param_docs": {
+  "action": "",
+  "role": "",
+  "shared": "",
+  "support": "",
+  "tr": "",
+  "tu": ""
+ },
+ "properties": [
+  {
+   "description": "decision is 0 or 1",
+   "id": "binary"
+  },
+  {
+   "description": "cross-tenant write/delete is always denied",
+   "id": "cross_tenant_mutation"
+  },
+  {
+   "description": "guests cannot delete in their own tenant",
+   "id": "same_tenant_guest_delete"
+  }
+ ],
+ "specification": "roles: 0=guest, 1=member, 2=editor, 3=admin. `tu` is the user's tenant and `tr` the resource's tenant (0..3). Actions: 0=read, 1=write, 2=delete. `shared`=1 if the resource is published to all tenants and `support`=1 for platform support staff. Same tenant: read needs role>=1 or shared; write needs role>=2; delete needs role>=3. Different tenant: write and delete are always denied; read is allowed only if shared, or the user is support staff with role>=1.",
+ "task_id": "AC-10",
+ "title": "Multi-tenant isolation",
+ "version": "1.0"
+}

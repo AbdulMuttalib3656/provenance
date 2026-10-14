@@ -1,0 +1,58 @@
+{
+ "bounds": {
+  "action": [
+   0,
+   2
+  ],
+  "emergency": [
+   0,
+   1
+  ],
+  "hour": [
+   0,
+   23
+  ],
+  "role": [
+   0,
+   3
+  ],
+  "weekend": [
+   0,
+   1
+  ]
+ },
+ "correct_implementation": "def f(role, action, hour, weekend, emergency):\n    business = 0\n    if hour >= 8 and hour < 18 and weekend == 0:\n        business = 1\n    if action == 0:\n        if role >= 1:\n            return 1\n        if hour >= 9 and hour < 17 and weekend == 0:\n            return 1\n        return 0\n    if action == 1:\n        if role >= 2:\n            return 1\n        if role == 1 and (business == 1 or emergency == 1):\n            return 1\n        return 0\n    if role >= 2 and (business == 1 or emergency == 1 or role == 3):\n        return 1\n    return 0\n",
+ "domain": "access_control",
+ "domain_size": 1152,
+ "gold_formalization": [
+  "biz = If(And(hour >= 8, hour < 18, weekend == 0), 1, 0)",
+  "result == If(action == 0, If(Or(role >= 1, And(hour >= 9, hour < 17, weekend == 0)), 1, 0), If(action == 1, If(Or(role >= 2, And(role == 1, Or(biz == 1, emergency == 1))), 1, 0), If(And(role >= 2, Or(biz == 1, emergency == 1, role == 3)), 1, 0)))"
+ ],
+ "kind": "single",
+ "output_encoding": "",
+ "param_docs": {
+  "action": "",
+  "emergency": "",
+  "hour": "",
+  "role": "",
+  "weekend": ""
+ },
+ "properties": [
+  {
+   "description": "decision is 0 or 1",
+   "id": "binary"
+  },
+  {
+   "description": "guests never write or delete",
+   "id": "guest_no_mutation"
+  },
+  {
+   "description": "admins may always delete",
+   "id": "admin_delete"
+  }
+ ],
+ "specification": "roles: 0=guest, 1=member, 2=editor, 3=admin. Actions: 0=read, 1=write, 2=delete. `hour` is 0..23, `weekend`=1 on weekends, `emergency`=1 during a declared emergency. Business hours are 8<=hour<18 on weekdays. Read: members and above always; guests only 9<=hour<17 on weekdays. Write: editors and admins always; members only in business hours or during an emergency; guests never. Delete: role>=2 and (business hours or emergency or admin); guests and members never.",
+ "task_id": "AC-04",
+ "title": "Business-hours policy with emergency override",
+ "version": "1.0"
+}

@@ -1,0 +1,72 @@
+{
+ "bounds": {
+  "e1": [
+   0,
+   3
+  ],
+  "e2": [
+   0,
+   3
+  ],
+  "e3": [
+   0,
+   3
+  ],
+  "e4": [
+   0,
+   3
+  ],
+  "e5": [
+   0,
+   3
+  ],
+  "lim": [
+   2,
+   3
+  ]
+ },
+ "correct_implementation": "def np(p, a, e, lim):\n    if p == 3:\n        return 3\n    if e == 0 and p == 0:\n        return 1\n    if e == 1 and p == 1:\n        return 0\n    if (e == 2 or e == 3) and p == 1:\n        return 2\n    if e == 3 and p == 2:\n        if a < lim:\n            return 1\n        return 3\n    return p\n\n\ndef na(p, a, e, lim):\n    if p == 3:\n        return a\n    if e == 0 and p == 0:\n        return a + 1\n    if e == 1 and p == 1:\n        return 0\n    if e == 3 and p == 2 and a < lim:\n        return a + 1\n    return a\n\n\ndef f(lim, e1, e2, e3, e4, e5):\n    p1 = np(0, 0, e1, lim)\n    a1 = na(0, 0, e1, lim)\n    p2 = np(p1, a1, e2, lim)\n    a2 = na(p1, a1, e2, lim)\n    p3 = np(p2, a2, e3, lim)\n    a3 = na(p2, a2, e3, lim)\n    p4 = np(p3, a3, e4, lim)\n    a4 = na(p3, a3, e4, lim)\n    p5 = np(p4, a4, e5, lim)\n    a5 = na(p4, a4, e5, lim)\n    return p5 * 4 + a5\n",
+ "domain": "state_machine",
+ "domain_size": 2048,
+ "gold_formalization": [
+  "p1 = If(0 == 3, 3, If(And(e1 == 0, 0 == 0), 1, If(And(e1 == 1, 0 == 1), 0, If(And(Or(e1 == 2, e1 == 3), 0 == 1), 2, If(And(e1 == 3, 0 == 2), If(0 < lim, 1, 3), 0)))))",
+  "a1 = If(0 == 3, 0, If(And(e1 == 0, 0 == 0), 0 + 1, If(And(e1 == 1, 0 == 1), 0, If(And(e1 == 3, 0 == 2, 0 < lim), 0 + 1, 0))))",
+  "p2 = If(p1 == 3, 3, If(And(e2 == 0, p1 == 0), 1, If(And(e2 == 1, p1 == 1), 0, If(And(Or(e2 == 2, e2 == 3), p1 == 1), 2, If(And(e2 == 3, p1 == 2), If(a1 < lim, 1, 3), p1)))))",
+  "a2 = If(p1 == 3, a1, If(And(e2 == 0, p1 == 0), a1 + 1, If(And(e2 == 1, p1 == 1), 0, If(And(e2 == 3, p1 == 2, a1 < lim), a1 + 1, a1))))",
+  "p3 = If(p2 == 3, 3, If(And(e3 == 0, p2 == 0), 1, If(And(e3 == 1, p2 == 1), 0, If(And(Or(e3 == 2, e3 == 3), p2 == 1), 2, If(And(e3 == 3, p2 == 2), If(a2 < lim, 1, 3), p2)))))",
+  "a3 = If(p2 == 3, a2, If(And(e3 == 0, p2 == 0), a2 + 1, If(And(e3 == 1, p2 == 1), 0, If(And(e3 == 3, p2 == 2, a2 < lim), a2 + 1, a2))))",
+  "p4 = If(p3 == 3, 3, If(And(e4 == 0, p3 == 0), 1, If(And(e4 == 1, p3 == 1), 0, If(And(Or(e4 == 2, e4 == 3), p3 == 1), 2, If(And(e4 == 3, p3 == 2), If(a3 < lim, 1, 3), p3)))))",
+  "a4 = If(p3 == 3, a3, If(And(e4 == 0, p3 == 0), a3 + 1, If(And(e4 == 1, p3 == 1), 0, If(And(e4 == 3, p3 == 2, a3 < lim), a3 + 1, a3))))",
+  "p5 = If(p4 == 3, 3, If(And(e5 == 0, p4 == 0), 1, If(And(e5 == 1, p4 == 1), 0, If(And(Or(e5 == 2, e5 == 3), p4 == 1), 2, If(And(e5 == 3, p4 == 2), If(a4 < lim, 1, 3), p4)))))",
+  "a5 = If(p4 == 3, a4, If(And(e5 == 0, p4 == 0), a4 + 1, If(And(e5 == 1, p4 == 1), 0, If(And(e5 == 3, p4 == 2, a4 < lim), a4 + 1, a4))))",
+  "result == p5 * 4 + a5"
+ ],
+ "kind": "sequence",
+ "output_encoding": "phase*4+attempts",
+ "param_docs": {
+  "e1": "event 1",
+  "e2": "event 2",
+  "e3": "event 3",
+  "e4": "event 4",
+  "e5": "event 5",
+  "lim": "retry limit"
+ },
+ "properties": [
+  {
+   "description": "phase in 0..3",
+   "id": "range"
+  },
+  {
+   "description": "attempt count never exceeds lim",
+   "id": "attempts_bounded"
+  },
+  {
+   "description": "a sequence of only ACKs ends IDLE with a=0",
+   "id": "all_ack"
+  }
+ ],
+ "specification": "A sender starts IDLE (phase 0) with attempt count a=0 and processes events e1..e5. Phases: 0=IDLE, 1=SENDING, 2=WAITING, 3=FAILED. Events: 0=SEND, 1=ACK, 2=NACK, 3=TIMEOUT. `lim` (2..3) is the maximum number of retries. SEND in IDLE enters SENDING and increments a. ACK in SENDING returns to IDLE with a=0. NACK or TIMEOUT in SENDING enters WAITING. TIMEOUT in WAITING re-enters SENDING with a+1 if a<lim, otherwise FAILED. FAILED is absorbing; all other combinations change nothing. Return phase*4+a.",
+ "task_id": "SM-10",
+ "title": "Retry protocol with attempt limit, five-event sequence",
+ "version": "1.0"
+}

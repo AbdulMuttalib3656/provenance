@@ -1,0 +1,518 @@
+{
+ "benchmark_version": "1.0",
+ "discard_report": {
+  "duplicate_behavior": 9,
+  "equivalent": 0,
+  "error": 0,
+  "generated": 66,
+  "selected": 4,
+  "validated_faulty": 57
+ },
+ "mutants": [
+  {
+   "category": "boolean",
+   "description": "and <-> or",
+   "difficulty": "medium",
+   "mutant_id": "SM-03-bool_swap-0200",
+   "operator": "bool_swap",
+   "oracle": {
+    "counterexample": {
+     "actual": 0,
+     "expected": 1,
+     "input": {
+      "e": 2,
+      "n": 1,
+      "s": 0,
+      "t": 0
+     }
+    },
+    "domain_size": 540,
+    "label": "FAULTY",
+    "mismatch_count": 210,
+    "mismatches": [
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "e": 2,
+       "n": 1,
+       "s": 0,
+       "t": 0
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "e": 2,
+       "n": 1,
+       "s": 0,
+       "t": 1
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "e": 2,
+       "n": 1,
+       "s": 0,
+       "t": 2
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "e": 2,
+       "n": 1,
+       "s": 0,
+       "t": 3
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "e": 2,
+       "n": 1,
+       "s": 0,
+       "t": 4
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "e": 2,
+       "n": 1,
+       "s": 0,
+       "t": 5
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "e": 2,
+       "n": 1,
+       "s": 0,
+       "t": 6
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "e": 2,
+       "n": 1,
+       "s": 0,
+       "t": 7
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "e": 2,
+       "n": 1,
+       "s": 0,
+       "t": 8
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 1,
+      "input": {
+       "e": 2,
+       "n": 1,
+       "s": 0,
+       "t": 9
+      }
+     }
+    ],
+    "output_fingerprint": "3ec10e805fc864dd"
+   },
+   "source": "def f(s, n, e, t):\n    if e == 0 and s == 0:\n        return 3\n    if e == 1 and s == 0:\n        base = n\n        if t >= 10:\n            base = 0\n        m = base + 1\n        if m >= 3:\n            return 6\n        return m\n    if e == 2 or s == 1:\n        return 0\n    if e == 3 and s == 2:\n        return 0\n    return s * 3 + n\n"
+  },
+  {
+   "category": "boundary",
+   "description": "comparison constant 0 -> 1",
+   "difficulty": "easy",
+   "mutant_id": "SM-03-cmp_const_shift-0260",
+   "operator": "cmp_const_shift",
+   "oracle": {
+    "counterexample": {
+     "actual": 0,
+     "expected": 3,
+     "input": {
+      "e": 0,
+      "n": 0,
+      "s": 0,
+      "t": 0
+     }
+    },
+    "domain_size": 540,
+    "label": "FAULTY",
+    "mismatch_count": 90,
+    "mismatches": [
+     {
+      "actual": 0,
+      "expected": 3,
+      "input": {
+       "e": 0,
+       "n": 0,
+       "s": 0,
+       "t": 0
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 3,
+      "input": {
+       "e": 0,
+       "n": 0,
+       "s": 0,
+       "t": 1
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 3,
+      "input": {
+       "e": 0,
+       "n": 0,
+       "s": 0,
+       "t": 2
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 3,
+      "input": {
+       "e": 0,
+       "n": 0,
+       "s": 0,
+       "t": 3
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 3,
+      "input": {
+       "e": 0,
+       "n": 0,
+       "s": 0,
+       "t": 4
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 3,
+      "input": {
+       "e": 0,
+       "n": 0,
+       "s": 0,
+       "t": 5
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 3,
+      "input": {
+       "e": 0,
+       "n": 0,
+       "s": 0,
+       "t": 6
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 3,
+      "input": {
+       "e": 0,
+       "n": 0,
+       "s": 0,
+       "t": 7
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 3,
+      "input": {
+       "e": 0,
+       "n": 0,
+       "s": 0,
+       "t": 8
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 3,
+      "input": {
+       "e": 0,
+       "n": 0,
+       "s": 0,
+       "t": 9
+      }
+     }
+    ],
+    "output_fingerprint": "9510bdf4b50ad377"
+   },
+   "source": "def f(s, n, e, t):\n    if e == 1 and s == 0:\n        return 3\n    if e == 1 and s == 0:\n        base = n\n        if t >= 10:\n            base = 0\n        m = base + 1\n        if m >= 3:\n            return 6\n        return m\n    if e == 2 and s == 1:\n        return 0\n    if e == 3 and s == 2:\n        return 0\n    return s * 3 + n\n"
+  },
+  {
+   "category": "authorization_or_guard",
+   "description": "drop condition #1 of 2",
+   "difficulty": "medium",
+   "mutant_id": "SM-03-cond_remove-0140",
+   "operator": "cond_remove",
+   "oracle": {
+    "counterexample": {
+     "actual": 1,
+     "expected": 0,
+     "input": {
+      "e": 2,
+      "n": 0,
+      "s": 0,
+      "t": 0
+     }
+    },
+    "domain_size": 540,
+    "label": "FAULTY",
+    "mismatch_count": 80,
+    "mismatches": [
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "e": 2,
+       "n": 0,
+       "s": 0,
+       "t": 0
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "e": 2,
+       "n": 0,
+       "s": 0,
+       "t": 1
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "e": 2,
+       "n": 0,
+       "s": 0,
+       "t": 2
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "e": 2,
+       "n": 0,
+       "s": 0,
+       "t": 3
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "e": 2,
+       "n": 0,
+       "s": 0,
+       "t": 4
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "e": 2,
+       "n": 0,
+       "s": 0,
+       "t": 5
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "e": 2,
+       "n": 0,
+       "s": 0,
+       "t": 6
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "e": 2,
+       "n": 0,
+       "s": 0,
+       "t": 7
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "e": 2,
+       "n": 0,
+       "s": 0,
+       "t": 8
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 0,
+      "input": {
+       "e": 2,
+       "n": 0,
+       "s": 0,
+       "t": 9
+      }
+     }
+    ],
+    "output_fingerprint": "ef870c878d29952b"
+   },
+   "source": "def f(s, n, e, t):\n    if e == 0 and s == 0:\n        return 3\n    if s == 0 and s == 0:\n        base = n\n        if t >= 10:\n            base = 0\n        m = base + 1\n        if m >= 3:\n            return 6\n        return m\n    if e == 2 and s == 1:\n        return 0\n    if e == 3 and s == 2:\n        return 0\n    return s * 3 + n\n"
+  },
+  {
+   "category": "wrong_return",
+   "description": "return 3 -> 4",
+   "difficulty": "medium",
+   "mutant_id": "SM-03-return_const-0130",
+   "operator": "return_const",
+   "oracle": {
+    "counterexample": {
+     "actual": 4,
+     "expected": 3,
+     "input": {
+      "e": 0,
+      "n": 0,
+      "s": 0,
+      "t": 0
+     }
+    },
+    "domain_size": 540,
+    "label": "FAULTY",
+    "mismatch_count": 45,
+    "mismatches": [
+     {
+      "actual": 4,
+      "expected": 3,
+      "input": {
+       "e": 0,
+       "n": 0,
+       "s": 0,
+       "t": 0
+      }
+     },
+     {
+      "actual": 4,
+      "expected": 3,
+      "input": {
+       "e": 0,
+       "n": 0,
+       "s": 0,
+       "t": 1
+      }
+     },
+     {
+      "actual": 4,
+      "expected": 3,
+      "input": {
+       "e": 0,
+       "n": 0,
+       "s": 0,
+       "t": 2
+      }
+     },
+     {
+      "actual": 4,
+      "expected": 3,
+      "input": {
+       "e": 0,
+       "n": 0,
+       "s": 0,
+       "t": 3
+      }
+     },
+     {
+      "actual": 4,
+      "expected": 3,
+      "input": {
+       "e": 0,
+       "n": 0,
+       "s": 0,
+       "t": 4
+      }
+     },
+     {
+      "actual": 4,
+      "expected": 3,
+      "input": {
+       "e": 0,
+       "n": 0,
+       "s": 0,
+       "t": 5
+      }
+     },
+     {
+      "actual": 4,
+      "expected": 3,
+      "input": {
+       "e": 0,
+       "n": 0,
+       "s": 0,
+       "t": 6
+      }
+     },
+     {
+      "actual": 4,
+      "expected": 3,
+      "input": {
+       "e": 0,
+       "n": 0,
+       "s": 0,
+       "t": 7
+      }
+     },
+     {
+      "actual": 4,
+      "expected": 3,
+      "input": {
+       "e": 0,
+       "n": 0,
+       "s": 0,
+       "t": 8
+      }
+     },
+     {
+      "actual": 4,
+      "expected": 3,
+      "input": {
+       "e": 0,
+       "n": 0,
+       "s": 0,
+       "t": 9
+      }
+     }
+    ],
+    "output_fingerprint": "0328b0ec27dcf78b"
+   },
+   "source": "def f(s, n, e, t):\n    if e == 0 and s == 0:\n        return 4\n    if e == 1 and s == 0:\n        base = n\n        if t >= 10:\n            base = 0\n        m = base + 1\n        if m >= 3:\n            return 6\n        return m\n    if e == 2 and s == 1:\n        return 0\n    if e == 3 and s == 2:\n        return 0\n    return s * 3 + n\n"
+  }
+ ],
+ "task_id": "SM-03"
+}

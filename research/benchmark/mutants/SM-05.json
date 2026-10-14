@@ -1,0 +1,518 @@
+{
+ "benchmark_version": "1.0",
+ "discard_report": {
+  "duplicate_behavior": 9,
+  "equivalent": 0,
+  "error": 0,
+  "generated": 33,
+  "selected": 4,
+  "validated_faulty": 24
+ },
+ "mutants": [
+  {
+   "category": "boolean",
+   "description": "and <-> or",
+   "difficulty": "medium",
+   "mutant_id": "SM-05-bool_swap-0570",
+   "operator": "bool_swap",
+   "oracle": {
+    "counterexample": {
+     "actual": -3,
+     "expected": 0,
+     "input": {
+      "c": 0,
+      "e": 2,
+      "k": 1,
+      "pr": 2
+     }
+    },
+    "domain_size": 800,
+    "label": "FAULTY",
+    "mismatch_count": 90,
+    "mismatches": [
+     {
+      "actual": -3,
+      "expected": 0,
+      "input": {
+       "c": 0,
+       "e": 2,
+       "k": 1,
+       "pr": 2
+      }
+     },
+     {
+      "actual": -3,
+      "expected": 0,
+      "input": {
+       "c": 0,
+       "e": 2,
+       "k": 2,
+       "pr": 2
+      }
+     },
+     {
+      "actual": -3,
+      "expected": 0,
+      "input": {
+       "c": 0,
+       "e": 2,
+       "k": 3,
+       "pr": 2
+      }
+     },
+     {
+      "actual": -5,
+      "expected": 0,
+      "input": {
+       "c": 0,
+       "e": 2,
+       "k": 1,
+       "pr": 3
+      }
+     },
+     {
+      "actual": -5,
+      "expected": 0,
+      "input": {
+       "c": 0,
+       "e": 2,
+       "k": 2,
+       "pr": 3
+      }
+     },
+     {
+      "actual": -5,
+      "expected": 0,
+      "input": {
+       "c": 0,
+       "e": 2,
+       "k": 3,
+       "pr": 3
+      }
+     },
+     {
+      "actual": -7,
+      "expected": 0,
+      "input": {
+       "c": 0,
+       "e": 2,
+       "k": 1,
+       "pr": 4
+      }
+     },
+     {
+      "actual": -7,
+      "expected": 0,
+      "input": {
+       "c": 0,
+       "e": 2,
+       "k": 2,
+       "pr": 4
+      }
+     },
+     {
+      "actual": -7,
+      "expected": 0,
+      "input": {
+       "c": 0,
+       "e": 2,
+       "k": 3,
+       "pr": 4
+      }
+     },
+     {
+      "actual": -9,
+      "expected": 0,
+      "input": {
+       "c": 0,
+       "e": 2,
+       "k": 1,
+       "pr": 5
+      }
+     }
+    ],
+    "output_fingerprint": "17f11b644d0e9392"
+   },
+   "source": "def f(c, e, pr, k):\n    out = 0\n    if e == 0:\n        c = min(9, c + 1)\n    elif e == 1:\n        c = min(9, c + 5)\n    elif e == 2:\n        if k > 0 or c >= pr:\n            c = c - pr\n            out = 1\n    else:\n        c = 0\n    return c * 2 + out\n"
+  },
+  {
+   "category": "boundary",
+   "description": "comparison constant 0 -> 1",
+   "difficulty": "easy",
+   "mutant_id": "SM-05-cmp_const_shift-0700",
+   "operator": "cmp_const_shift",
+   "oracle": {
+    "counterexample": {
+     "actual": 4,
+     "expected": 1,
+     "input": {
+      "c": 2,
+      "e": 2,
+      "k": 1,
+      "pr": 2
+     }
+    },
+    "domain_size": 800,
+    "label": "FAULTY",
+    "mismatch_count": 30,
+    "mismatches": [
+     {
+      "actual": 4,
+      "expected": 1,
+      "input": {
+       "c": 2,
+       "e": 2,
+       "k": 1,
+       "pr": 2
+      }
+     },
+     {
+      "actual": 6,
+      "expected": 3,
+      "input": {
+       "c": 3,
+       "e": 2,
+       "k": 1,
+       "pr": 2
+      }
+     },
+     {
+      "actual": 6,
+      "expected": 1,
+      "input": {
+       "c": 3,
+       "e": 2,
+       "k": 1,
+       "pr": 3
+      }
+     },
+     {
+      "actual": 8,
+      "expected": 5,
+      "input": {
+       "c": 4,
+       "e": 2,
+       "k": 1,
+       "pr": 2
+      }
+     },
+     {
+      "actual": 8,
+      "expected": 3,
+      "input": {
+       "c": 4,
+       "e": 2,
+       "k": 1,
+       "pr": 3
+      }
+     },
+     {
+      "actual": 8,
+      "expected": 1,
+      "input": {
+       "c": 4,
+       "e": 2,
+       "k": 1,
+       "pr": 4
+      }
+     },
+     {
+      "actual": 10,
+      "expected": 7,
+      "input": {
+       "c": 5,
+       "e": 2,
+       "k": 1,
+       "pr": 2
+      }
+     },
+     {
+      "actual": 10,
+      "expected": 5,
+      "input": {
+       "c": 5,
+       "e": 2,
+       "k": 1,
+       "pr": 3
+      }
+     },
+     {
+      "actual": 10,
+      "expected": 3,
+      "input": {
+       "c": 5,
+       "e": 2,
+       "k": 1,
+       "pr": 4
+      }
+     },
+     {
+      "actual": 10,
+      "expected": 1,
+      "input": {
+       "c": 5,
+       "e": 2,
+       "k": 1,
+       "pr": 5
+      }
+     }
+    ],
+    "output_fingerprint": "7ae87d4c2f1874c9"
+   },
+   "source": "def f(c, e, pr, k):\n    out = 0\n    if e == 0:\n        c = min(9, c + 1)\n    elif e == 1:\n        c = min(9, c + 5)\n    elif e == 2:\n        if k > 1 and c >= pr:\n            c = c - pr\n            out = 1\n    else:\n        c = 0\n    return c * 2 + out\n"
+  },
+  {
+   "category": "branch",
+   "description": "negate branch condition",
+   "difficulty": "medium",
+   "mutant_id": "SM-05-cond_negate-0040",
+   "operator": "cond_negate",
+   "oracle": {
+    "counterexample": {
+     "actual": 0,
+     "expected": 2,
+     "input": {
+      "c": 0,
+      "e": 0,
+      "k": 0,
+      "pr": 2
+     }
+    },
+    "domain_size": 800,
+    "label": "FAULTY",
+    "mismatch_count": 755,
+    "mismatches": [
+     {
+      "actual": 0,
+      "expected": 2,
+      "input": {
+       "c": 0,
+       "e": 0,
+       "k": 0,
+       "pr": 2
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 2,
+      "input": {
+       "c": 0,
+       "e": 0,
+       "k": 1,
+       "pr": 2
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 2,
+      "input": {
+       "c": 0,
+       "e": 0,
+       "k": 2,
+       "pr": 2
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 2,
+      "input": {
+       "c": 0,
+       "e": 0,
+       "k": 3,
+       "pr": 2
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 2,
+      "input": {
+       "c": 0,
+       "e": 0,
+       "k": 0,
+       "pr": 3
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 2,
+      "input": {
+       "c": 0,
+       "e": 0,
+       "k": 1,
+       "pr": 3
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 2,
+      "input": {
+       "c": 0,
+       "e": 0,
+       "k": 2,
+       "pr": 3
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 2,
+      "input": {
+       "c": 0,
+       "e": 0,
+       "k": 3,
+       "pr": 3
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 2,
+      "input": {
+       "c": 0,
+       "e": 0,
+       "k": 0,
+       "pr": 4
+      }
+     },
+     {
+      "actual": 0,
+      "expected": 2,
+      "input": {
+       "c": 0,
+       "e": 0,
+       "k": 1,
+       "pr": 4
+      }
+     }
+    ],
+    "output_fingerprint": "2cff5a3da4fe3a2b"
+   },
+   "source": "def f(c, e, pr, k):\n    out = 0\n    if not e == 0:\n        c = min(9, c + 1)\n    elif e == 1:\n        c = min(9, c + 5)\n    elif e == 2:\n        if k > 0 and c >= pr:\n            c = c - pr\n            out = 1\n    else:\n        c = 0\n    return c * 2 + out\n"
+  },
+  {
+   "category": "authorization_or_guard",
+   "description": "drop condition #1 of 2",
+   "difficulty": "medium",
+   "mutant_id": "SM-05-cond_remove-0570",
+   "operator": "cond_remove",
+   "oracle": {
+    "counterexample": {
+     "actual": 1,
+     "expected": 4,
+     "input": {
+      "c": 2,
+      "e": 2,
+      "k": 0,
+      "pr": 2
+     }
+    },
+    "domain_size": 800,
+    "label": "FAULTY",
+    "mismatch_count": 30,
+    "mismatches": [
+     {
+      "actual": 1,
+      "expected": 4,
+      "input": {
+       "c": 2,
+       "e": 2,
+       "k": 0,
+       "pr": 2
+      }
+     },
+     {
+      "actual": 3,
+      "expected": 6,
+      "input": {
+       "c": 3,
+       "e": 2,
+       "k": 0,
+       "pr": 2
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 6,
+      "input": {
+       "c": 3,
+       "e": 2,
+       "k": 0,
+       "pr": 3
+      }
+     },
+     {
+      "actual": 5,
+      "expected": 8,
+      "input": {
+       "c": 4,
+       "e": 2,
+       "k": 0,
+       "pr": 2
+      }
+     },
+     {
+      "actual": 3,
+      "expected": 8,
+      "input": {
+       "c": 4,
+       "e": 2,
+       "k": 0,
+       "pr": 3
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 8,
+      "input": {
+       "c": 4,
+       "e": 2,
+       "k": 0,
+       "pr": 4
+      }
+     },
+     {
+      "actual": 7,
+      "expected": 10,
+      "input": {
+       "c": 5,
+       "e": 2,
+       "k": 0,
+       "pr": 2
+      }
+     },
+     {
+      "actual": 5,
+      "expected": 10,
+      "input": {
+       "c": 5,
+       "e": 2,
+       "k": 0,
+       "pr": 3
+      }
+     },
+     {
+      "actual": 3,
+      "expected": 10,
+      "input": {
+       "c": 5,
+       "e": 2,
+       "k": 0,
+       "pr": 4
+      }
+     },
+     {
+      "actual": 1,
+      "expected": 10,
+      "input": {
+       "c": 5,
+       "e": 2,
+       "k": 0,
+       "pr": 5
+      }
+     }
+    ],
+    "output_fingerprint": "bf618e33f8607752"
+   },
+   "source": "def f(c, e, pr, k):\n    out = 0\n    if e == 0:\n        c = min(9, c + 1)\n    elif e == 1:\n        c = min(9, c + 5)\n    elif e == 2:\n        if c >= pr and c >= pr:\n            c = c - pr\n            out = 1\n    else:\n        c = 0\n    return c * 2 + out\n"
+  }
+ ],
+ "task_id": "SM-05"
+}

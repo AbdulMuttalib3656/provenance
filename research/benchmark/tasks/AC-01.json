@@ -1,0 +1,58 @@
+{
+ "bounds": {
+  "action": [
+   0,
+   3
+  ],
+  "dept": [
+   0,
+   3
+  ],
+  "rdept": [
+   0,
+   3
+  ],
+  "res": [
+   0,
+   4
+  ],
+  "role": [
+   0,
+   3
+  ]
+ },
+ "correct_implementation": "def need(a, r):\n    if a == 0:\n        if r == 0:\n            return 0\n        if r == 1:\n            return 1\n        if r == 4:\n            return 3\n        return 2\n    if a == 1:\n        if r <= 1:\n            return 1\n        if r == 4:\n            return 3\n        return 2\n    if a == 2:\n        if r <= 1:\n            return 2\n        return 3\n    if r <= 1:\n        return 2\n    return 9\n\n\ndef f(role, action, res, dept, rdept):\n    if role < need(action, res):\n        return 0\n    if (res == 2 or res == 3) and role != 3 and dept != rdept:\n        return 0\n    return 1\n",
+ "domain": "access_control",
+ "domain_size": 1280,
+ "gold_formalization": [
+  "need = If(action == 0, If(res == 0, 0, If(res == 1, 1, If(res == 4, 3, 2))), If(action == 1, If(res <= 1, 1, If(res == 4, 3, 2)), If(action == 2, If(res <= 1, 2, 3), If(res <= 1, 2, 9))))",
+  "result == If(role < need, 0, If(And(Or(res == 2, res == 3), role != 3, dept != rdept), 0, 1))"
+ ],
+ "kind": "single",
+ "output_encoding": "1=allow, 0=deny",
+ "param_docs": {
+  "action": "action",
+  "dept": "user department",
+  "rdept": "resource department",
+  "res": "resource class",
+  "role": "role"
+ },
+ "properties": [
+  {
+   "description": "decision is 0 or 1",
+   "id": "binary"
+  },
+  {
+   "description": "guests can never write, delete or share",
+   "id": "guest_no_mutation"
+  },
+  {
+   "description": "admins can read every resource",
+   "id": "admin_read"
+  }
+ ],
+ "specification": "roles: 0=guest, 1=member, 2=editor, 3=admin. Actions: 0=read, 1=write, 2=delete, 3=share. Resources: 0=public, 1=internal, 2=finance, 3=hr, 4=system. Minimum role per action and resource (9 means never allowed): read [0,1,2,2,3]; write [1,1,2,2,3]; delete [2,2,3,3,3]; share [2,2,9,9,9]. In addition, finance and hr resources require the user's department `dept` to equal the resource department `rdept`, unless the user is an admin. Return 1 to allow, 0 to deny.",
+ "task_id": "AC-01",
+ "title": "Role matrix with department scoping",
+ "version": "1.0"
+}
