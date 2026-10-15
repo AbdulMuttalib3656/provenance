@@ -1,4 +1,5 @@
-import { api } from './api.js';
+﻿import { api } from './api.js';
+import { HomeView } from './views/home.js';
 import { WorkstationView } from './views/workstation.js';
 import { ProjectsView } from './views/projects.js';
 import { ResearchLabView } from './views/research.js';
@@ -21,7 +22,7 @@ class App {
     if (!container) return;
 
     const toast = document.createElement('div');
-    toast.className = `toast toast-${type}`;
+    toast.className = `toast-msg ${type === 'error' ? 'error' : (type === 'success' ? 'success' : '')}`;
     toast.textContent = message;
 
     container.appendChild(toast);
@@ -89,6 +90,7 @@ class App {
     };
 
     this.views = {
+      'home': new HomeView(document.getElementById('view-home'), navigateTo),
       'workstation': new WorkstationView(document.getElementById('view-workstation'), showToast, openModal),
       'projects': new ProjectsView(document.getElementById('view-projects'), showToast, openModal, navigateTo),
       'research-lab': new ResearchLabView(document.getElementById('view-research-lab'), showToast, openModal),
@@ -100,8 +102,8 @@ class App {
 
   initRouter() {
     const handleRoute = () => {
-      const hash = window.location.hash.replace('#', '') || 'workstation';
-      const targetView = this.views[hash] ? hash : 'workstation';
+      const hash = window.location.hash.replace('#', '') || 'home';
+      const targetView = this.views[hash] ? hash : 'home';
       this.switchView(targetView);
     };
 
@@ -113,13 +115,13 @@ class App {
     this.currentView = viewName;
 
     // Update navigation sidebar active state
-    document.querySelectorAll('.nav-item').forEach(el => {
+    document.querySelectorAll('.nav-link').forEach(el => {
       const isTarget = el.getAttribute('data-view') === viewName;
       el.classList.toggle('active', isTarget);
     });
 
     // Toggle view containers
-    document.querySelectorAll('.view-panel').forEach(panel => {
+    document.querySelectorAll('.view-container').forEach(panel => {
       panel.style.display = 'none';
     });
 
@@ -133,20 +135,20 @@ class App {
   }
 
   async checkHealth() {
-    const healthEl = document.getElementById('header-health');
-    const labelEl = document.getElementById('header-health-label');
+    const statusEl = document.getElementById('sidebar-backend-status');
+    const labelEl = document.getElementById('sidebar-status-text');
     try {
       const health = await api.getHealth();
       if (health.status === 'healthy') {
-        healthEl.className = 'status-indicator live';
-        labelEl.textContent = 'Engine Online';
+        if (statusEl) statusEl.className = 'backend-status live';
+        if (labelEl) labelEl.textContent = 'Backend Online';
       } else {
-        healthEl.className = 'status-indicator neutral';
-        labelEl.textContent = 'Degraded';
+        if (statusEl) statusEl.className = 'backend-status';
+        if (labelEl) labelEl.textContent = 'Degraded';
       }
     } catch (_) {
-      healthEl.className = 'status-indicator neutral';
-      labelEl.textContent = 'Disconnected';
+      if (statusEl) statusEl.className = 'backend-status';
+      if (labelEl) labelEl.textContent = 'Offline';
     }
   }
 }

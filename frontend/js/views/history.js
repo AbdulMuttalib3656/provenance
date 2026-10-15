@@ -6,50 +6,55 @@ export class HistoryView {
     this.showToast = showToast;
     this.openModal = openModal;
     this.runs = [];
-    this.filterProject = '';
+    this.selectedProject = '';
   }
 
   async render() {
     this.container.innerHTML = `
-      <div class="view-header">
-        <div class="view-title-row">
-          <h1 class="view-title">Verification History</h1>
-          <span class="badge badge-neutral" id="runs-count-badge">Loading...</span>
+      <!-- Header -->
+      <div class="page-top-bar">
+        <div class="page-title-group">
+          <h1 class="page-heading">VERIFICATION HISTORY</h1>
+          <span class="page-subheading">Audit trail of real persisted verification runs, execution times, and detected invariant violations</span>
         </div>
-        <p class="view-subtitle">Immutable audit trail of all executed candidate verification runs and diagnostic findings.</p>
       </div>
 
-      <div class="card" style="margin-bottom: 16px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;">
-        <div class="control-group">
-          <label class="control-label" for="history-filter-project">Filter by Project:</label>
-          <select id="history-filter-project" class="select-input">
+      <!-- Controls Bar -->
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <select id="hist-project-filter" class="select-compact" style="font-weight: 600;">
             <option value="">All Projects</option>
-            <option value="order-service">Order Service</option>
-            <option value="access-control">Access Control</option>
-            <option value="clean-reference">Clean Reference</option>
+            <option value="order-service">Order & Payment Service</option>
+            <option value="access-control">Access Control Service</option>
+            <option value="clean-reference">Clean Reference Service</option>
           </select>
+          <span id="hist-total-badge" class="badge badge-neutral">Loading...</span>
         </div>
-        <button id="refresh-history-btn" class="btn btn-secondary">Refresh History</button>
+
+        <div class="page-actions-group">
+          <button id="hist-compare-diff-btn" class="btn btn-secondary">Compare V1 vs V2 Diff</button>
+          <button id="hist-refresh-btn" class="btn btn-secondary">Refresh</button>
+        </div>
       </div>
 
-      <div class="table-responsive">
+      <!-- History Table Card -->
+      <div class="table-card">
         <table class="data-table">
           <thead>
             <tr>
-              <th>Run ID</th>
-              <th>Timestamp</th>
-              <th>Project</th>
-              <th>Candidate</th>
-              <th>Methods</th>
-              <th>Status</th>
-              <th>Faults</th>
-              <th>Duration</th>
-              <th>Actions</th>
+              <th style="width: 14%;">RUN ID</th>
+              <th style="width: 18%;">PROJECT</th>
+              <th style="width: 8%;">VERSION</th>
+              <th style="width: 16%;">METHODS</th>
+              <th style="width: 16%;">STATUS & RESULT</th>
+              <th style="width: 9%;">RUNTIME</th>
+              <th style="width: 12%;">RECORDED</th>
+              <th style="width: 7%; text-align: right;">ACTIONS</th>
             </tr>
           </thead>
-          <tbody id="runs-table-body">
+          <tbody id="hist-table-body">
             <tr>
-              <td colspan="9" style="text-align: center; padding: 30px;">Loading verification history...</td>
+              <td colspan="8" style="text-align: center; padding: 24px;">Loading persisted verification runs...</td>
             </tr>
           </tbody>
         </table>
@@ -61,11 +66,12 @@ export class HistoryView {
   }
 
   bindEvents() {
-    const filterSelect = this.container.querySelector('#history-filter-project');
-    const refreshBtn = this.container.querySelector('#refresh-history-btn');
+    const filterSelect = this.container.querySelector('#hist-project-filter');
+    const refreshBtn = this.container.querySelector('#hist-refresh-btn');
+    const compareBtn = this.container.querySelector('#hist-compare-diff-btn');
 
     filterSelect.addEventListener('change', async (e) => {
-      this.filterProject = e.target.value;
+      this.selectedProject = e.target.value;
       await this.loadRuns();
     });
 
@@ -73,20 +79,29 @@ export class HistoryView {
       await this.loadRuns();
       this.showToast('Verification history refreshed.', 'info');
     });
+
+    compareBtn.addEventListener('click', async () => {
+      try {
+        const diffData = await api.getRepairDiff('order-service');
+        this.openModal('Unified Diff: V1 (Candidate Faulty) ? V2 (Corrected)', `<pre class="diff-code-panel">${escapeHtml(diffData.diff)}</pre>`);
+      } catch (err) {
+        this.showToast(`Unable to load diff: ${err.message}`, 'error');
+      }
+    });
   }
 
   async loadRuns() {
     try {
-      this.runs = await api.getRuns(this.filterProject || null);
-      const countBadge = this.container.querySelector('#runs-count-badge');
-      countBadge.textContent = `${this.runs.length} Runs Recorded`;
+      this.runs = await api.getRuns(this.selectedProject || null);
+      const totalBadge = this.container.querySelector('#hist-total-badge');
+      totalBadge.textContent = `${this.runs.length} runs recorded`;
 
-      const tbody = this.container.querySelector('#runs-table-body');
+      const tbody = this.container.querySelector('#hist-table-body');
       if (this.runs.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="9" style="text-align: center; padding: 30px; color: var(--text-secondary);">
-              No verification runs recorded for this selection.
+            <td colspan="8" style="text-align: center; padding: 24px; color: var(--text-secondary);">
+              No verification runs recorded.
             </td>
           </tr>
         `;
@@ -95,65 +110,99 @@ export class HistoryView {
 
       tbody.innerHTML = this.runs.map(r => this.renderRunRow(r)).join('');
 
-      tbody.querySelectorAll('.view-run-btn').forEach(btn => {
+      tbody.querySelectorAll('.inspect-evidence-btn').forEach(btn => {
         btn.addEventListener('click', (e) => {
           const runId = e.currentTarget.dataset.runId;
-          const runData = this.runs.find(x => x.run_id === runId);
-          if (runData) this.showRunDetails(runData);
+          const run = this.runs.find(x => x.run_id === runId);
+          if (run) {
+            this.openModal(`Verification Run: ${run.run_id}`, `<pre class="diff-code-panel">${escapeHtml(JSON.stringify(run, null, 2))}</pre>`);
+          }
+        });
+      });
+
+      tbody.querySelectorAll('.go-workspace-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          window.location.hash = '#workstation';
         });
       });
     } catch (err) {
-      this.showToast(`Error loading history: ${err.message}`, 'error');
+      this.showToast(`Error reading history: ${err.message}`, 'error');
     }
   }
 
   renderRunRow(run) {
-    const isPass = run.status === 'passed';
-    const stBadge = isPass ? 'badge-pass' : 'badge-fail';
-    const methods = run.methods_evaluated || (run.methods ? Object.keys(run.methods) : []);
+    const rawTime = run.created_at || run.timestamp;
+    let formattedTime = 'Unavailable';
+    if (rawTime) {
+      try {
+        formattedTime = new Date(rawTime).toLocaleString();
+      } catch (_) {
+        formattedTime = String(rawTime).replace('T', ' ').substring(0, 19);
+      }
+    }
+
+    // Determine status badge
+    let statusBadge = '';
+    const st = String(run.status).toLowerCase();
+    const faults = typeof run.fault_count === 'number' ? run.fault_count : (run.summary?.total_faults_detected || 0);
+
+    if (st === 'passed') {
+      statusBadge = '<span class="badge badge-pass">verified within bounds</span>';
+    } else if (st === 'failed' && faults > 0) {
+      statusBadge = `<span class="badge badge-fail">${faults} fault(s) detected</span>`;
+    } else if (st === 'failed') {
+      statusBadge = '<span class="badge badge-fail">execution failed</span>';
+    } else if (st === 'completed_with_notices') {
+      statusBadge = '<span class="badge badge-warn">completed with notices</span>';
+    } else if (st === 'error') {
+      statusBadge = '<span class="badge badge-fail">error</span>';
+    } else if (st === 'timeout') {
+      statusBadge = '<span class="badge badge-fail">timeout</span>';
+    } else {
+      statusBadge = `<span class="badge badge-neutral">${escapeHtml(st)}</span>`;
+    }
+
+    // Methods parsing
+    let methodsArray = [];
+    if (Array.isArray(run.methods)) {
+      methodsArray = run.methods;
+    } else if (run.methods && typeof run.methods === 'object') {
+      methodsArray = Object.keys(run.methods);
+    }
+    const methodsDisplay = methodsArray.length > 0 ? methodsArray.join(', ') : 'none';
+
+    // Duration formatting
+    const durationVal = run.duration_s !== undefined ? run.duration_s : (run.summary?.pipeline_duration_s || 0.0);
+    const durationText = typeof durationVal === 'number' ? `${durationVal.toFixed(3)}s` : 'Unavailable';
+
+    const shortId = run.run_id ? run.run_id.substring(0, 18) : 'Unavailable';
+    const projectName = {
+      'order-service': 'Order & Payment Service',
+      'access-control': 'Access Control Service',
+      'clean-reference': 'Clean Reference Service'
+    }[run.project_id] || run.project_id || 'Unknown';
+
+    const versionText = `V${run.version || run.candidate_version || '1'}`;
 
     return `
       <tr>
-        <td><code>${escapeHtml(run.run_id.substring(0, 16))}...</code></td>
-        <td style="color: var(--text-secondary);">${escapeHtml(run.timestamp ? run.timestamp.replace('T', ' ').substring(0, 19) : '?')}</td>
-        <td><strong>${escapeHtml(run.project_id)}</strong></td>
-        <td><span class="badge badge-neutral">v${escapeHtml(run.candidate_version || run.version || '1')}</span></td>
-        <td>${methods.map(m => `<code style="margin-right: 4px;">${escapeHtml(m)}</code>`).join('')}</td>
-        <td><span class="badge ${stBadge}">${escapeHtml(run.status.toUpperCase())}</span></td>
-        <td><strong>${run.total_faults || 0}</strong></td>
-        <td style="color: var(--text-secondary);">${run.total_duration_s ? run.total_duration_s.toFixed(2) + 's' : '?'}</td>
-        <td>
-          <button class="btn btn-secondary view-run-btn" data-run-id="${escapeHtml(run.run_id)}" style="padding: 3px 8px; font-size: 11px;">
-            View
+        <td><code title="${escapeHtml(run.run_id)}">${escapeHtml(shortId)}</code></td>
+        <td><strong>${escapeHtml(projectName)}</strong></td>
+        <td><span class="badge badge-neutral" style="font-size: 10px;">${versionText}</span></td>
+        <td><code style="font-size: 11px;">${escapeHtml(methodsDisplay)}</code></td>
+        <td>${statusBadge}</td>
+        <td style="color: var(--text-secondary);">${escapeHtml(durationText)}</td>
+        <td style="color: var(--text-secondary); font-size: 11px;">${escapeHtml(formattedTime)}</td>
+        <td style="text-align: right; white-space: nowrap;">
+          <button class="btn btn-secondary inspect-evidence-btn" data-run-id="${escapeHtml(run.run_id)}" style="padding: 2px 6px; font-size: 10px; margin-right: 4px;">
+            Inspect
+          </button>
+          <button class="btn btn-secondary go-workspace-btn" style="padding: 2px 6px; font-size: 10px;">
+            Workspace
           </button>
         </td>
       </tr>
     `;
-  }
-
-  showRunDetails(run) {
-    const content = `
-      <div style="display: flex; flex-direction: column; gap: 12px;">
-        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-light); padding-bottom: 8px;">
-          <div>
-            <strong>Run ID:</strong> <code>${escapeHtml(run.run_id)}</code>
-          </div>
-          <span class="badge ${run.status === 'passed' ? 'badge-pass' : 'badge-fail'}">${escapeHtml(run.status.toUpperCase())}</span>
-        </div>
-
-        <div style="font-size: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-          <div><strong>Project:</strong> ${escapeHtml(run.project_id)}</div>
-          <div><strong>Candidate:</strong> v${escapeHtml(run.candidate_version || run.version || '1')}</div>
-          <div><strong>Timestamp:</strong> ${escapeHtml(run.timestamp)}</div>
-          <div><strong>Duration:</strong> ${run.total_duration_s ? run.total_duration_s.toFixed(2) + 's' : '?'}</div>
-        </div>
-
-        <h4 style="font-size: 12px; font-weight: 700; margin-top: 6px; text-transform: uppercase;">Recorded Result Payload</h4>
-        <pre class="code-container" style="max-height: 300px;">${escapeHtml(JSON.stringify(run, null, 2))}</pre>
-      </div>
-    `;
-
-    this.openModal(`Verification Run: ${run.run_id}`, content);
   }
 }
 

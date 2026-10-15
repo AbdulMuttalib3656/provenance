@@ -39,6 +39,13 @@ def get_project(project_id: str) -> dict | None:
     if not p_dir.is_dir():
         return None
     contract = load_contract(p_dir / "provenance.yaml")
+
+    files = []
+    for f in p_dir.rglob("*"):
+        if f.is_file() and not any(part.startswith((".", "__pycache__")) for part in f.parts):
+            files.append(str(f.relative_to(p_dir)).replace("\\", "/"))
+    files.sort()
+
     return {
         "project_id": project_id,
         "name": meta["name"],
@@ -47,6 +54,7 @@ def get_project(project_id: str) -> dict | None:
         "default_file": meta["default_file"],
         "versions": meta["versions"],
         "contract": contract.model_dump() if contract else None,
+        "files": files,
     }
 
 def list_projects() -> list[dict]:

@@ -89,15 +89,20 @@ def get_run(run_id: str, path: Path | None = None) -> dict | None:
         row = cursor.fetchone()
         if not row:
             return None
+        summary = json.loads(row["summary_json"])
+        duration = summary.get("pipeline_duration_s") or summary.get("total_duration_s") or summary.get("duration_s", 0.0)
         return {
             "run_id": row["run_id"],
             "project_id": row["project_id"],
             "version": row["version"],
+            "candidate_version": row["version"],
             "status": row["status"],
             "methods": json.loads(row["methods_json"]),
             "fault_count": row["fault_count"],
-            "summary": json.loads(row["summary_json"]),
+            "duration_s": round(float(duration), 3) if duration else 0.0,
+            "summary": summary,
             "created_at": row["created_at"],
+            "timestamp": row["created_at"],
         }
 
 def list_runs(project_id: str | None = None, path: Path | None = None) -> list[dict]:
@@ -110,19 +115,24 @@ def list_runs(project_id: str | None = None, path: Path | None = None) -> list[d
         else:
             cursor = conn.execute("SELECT * FROM verification_runs ORDER BY created_at DESC")
         rows = cursor.fetchall()
-        return [
-            {
+        runs = []
+        for r in rows:
+            summary = json.loads(r["summary_json"])
+            duration = summary.get("pipeline_duration_s") or summary.get("total_duration_s") or summary.get("duration_s", 0.0)
+            runs.append({
                 "run_id": r["run_id"],
                 "project_id": r["project_id"],
                 "version": r["version"],
+                "candidate_version": r["version"],
                 "status": r["status"],
                 "methods": json.loads(r["methods_json"]),
                 "fault_count": r["fault_count"],
-                "summary": json.loads(r["summary_json"]),
+                "duration_s": round(float(duration), 3) if duration else 0.0,
+                "summary": summary,
                 "created_at": r["created_at"],
-            }
-            for r in rows
-        ]
+                "timestamp": r["created_at"],
+            })
+        return runs
 
 def record_experiment(
     experiment_id: str,
@@ -150,12 +160,14 @@ def get_experiment(experiment_id: str, path: Path | None = None) -> dict | None:
             return None
         return {
             "experiment_id": row["experiment_id"],
+            "id": row["experiment_id"],
             "name": row["name"],
             "config": json.loads(row["config_json"]),
             "results": json.loads(row["results_json"]),
             "metrics": json.loads(row["metrics_json"]),
             "status": row["status"],
             "created_at": row["created_at"],
+            "timestamp": row["created_at"],
         }
 
 def list_experiments(path: Path | None = None) -> list[dict]:
@@ -165,10 +177,12 @@ def list_experiments(path: Path | None = None) -> list[dict]:
         return [
             {
                 "experiment_id": r["experiment_id"],
+                "id": r["experiment_id"],
                 "name": r["name"],
                 "status": r["status"],
                 "metrics": json.loads(r["metrics_json"]),
                 "created_at": r["created_at"],
+                "timestamp": r["created_at"],
             }
             for r in rows
         ]
