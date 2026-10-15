@@ -173,8 +173,7 @@ export class WorkstationView {
       const queryPart = hash.includes('?') ? hash.split('?')[1] : '';
       const params = new URLSearchParams(queryPart);
       const initialProjectId = params.get('project');
-      const autoRun = params.get('autorun') === 'true';
-
+      
       this.projects = await api.getProjects();
       const projectSelect = this.container.querySelector('#ws-project-select');
       projectSelect.innerHTML = this.projects.map(p =>
@@ -193,11 +192,7 @@ export class WorkstationView {
         await this.loadCurrentFile();
         this.renderSpecPanel();
 
-        if (autoRun) {
-          setTimeout(() => {
-            this.runVerification();
-          }, 350);
-        }
+        // Neutral initial state: Verification is never executed automatically upon opening.
       }
     } catch (err) {
       this.showToast(`Failed loading projects: ${err.message}`, 'error');
@@ -335,11 +330,17 @@ export class WorkstationView {
     this.lastVerificationResult = null;
     const badge = this.container.querySelector('#ws-fault-badge');
     badge.className = 'badge badge-neutral';
-    badge.textContent = 'Not Run';
 
     const banner = this.container.querySelector('#ws-results-banner');
     banner.className = 'faults-summary-banner';
-    banner.textContent = 'Verification suite not yet executed. Click "Run Verification".';
+
+    if (this.selectedProject && this.selectedProject.verification_supported === false) {
+      badge.textContent = 'Inspection Only';
+      banner.textContent = 'Custom imported workspace: File and contract inspection active. Automated solver synthesis for custom projects is in development.';
+    } else {
+      badge.textContent = 'Not Run';
+      banner.textContent = 'Verification suite not yet executed. Click "Run Verification".';
+    }
 
     ['t1', 't2', 't3-g', 't3-l'].forEach(m => {
       const el = this.container.querySelector(`#m-status-${m}`);
@@ -352,6 +353,15 @@ export class WorkstationView {
 
   async runVerification() {
     if (this.isVerifying) return;
+
+    if (this.selectedProject && this.selectedProject.verification_supported === false) {
+      this.showToast('Custom project verification harness is in development. Source inspection active.', 'info');
+      const banner = this.container.querySelector('#ws-results-banner');
+      banner.className = 'faults-summary-banner';
+      banner.textContent = 'Verification harness pending: automated solver and contract synthesis for custom projects is currently in development.';
+      return;
+    }
+
     this.isVerifying = true;
 
     const verifyBtn = this.container.querySelector('#ws-run-verify-btn');
@@ -547,7 +557,7 @@ export class WorkstationView {
           Inspect Evidence
         </button>
         <button class="btn btn-primary" id="ws-btn-open-repair" style="padding: 4px 10px; font-size: 11px;">
-          Inspect Repair Diff
+          Correct Code / Inspect Repair
         </button>
       </div>
     `;

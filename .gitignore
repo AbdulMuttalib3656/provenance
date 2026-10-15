@@ -19,3 +19,5 @@ results/*.db
 results/*.sqlite3
 results/product_runs/custom-*
 backups/
+
+projects/imported/custom-*

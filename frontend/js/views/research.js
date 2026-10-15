@@ -76,6 +76,9 @@ export class ResearchLabView {
   }
 
   renderCurrentTab() {
+    this.container.querySelectorAll('.subtab-pill').forEach(p => {
+      p.classList.toggle('active', p.dataset.tab === this.activeTab);
+    });
     const container = this.container.querySelector('#res-tab-content');
     if (!container) return;
 

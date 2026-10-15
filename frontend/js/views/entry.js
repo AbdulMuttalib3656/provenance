@@ -1,4 +1,4 @@
-﻿import { api } from '../api.js';
+import { api } from '../api.js';
 
 export class ProjectEntryView {
   constructor(container, showToast, openModal, navigateTo) {
@@ -48,7 +48,7 @@ export class ProjectEntryView {
               Choose a ZIP archive or drag & drop here
             </div>
             <div style="font-size: 11px; color: var(--text-muted);">
-              Max archive size: 10 MB ? Max extracted size: 50 MB ? Max 150 files
+              Max archive size: 10 MB &bull; Max extracted size: 50 MB &bull; Max 150 files
             </div>
             <input type="file" id="zip-file-input" accept=".zip" style="display: none;" />
             <div id="zip-file-name" style="margin-top: 10px; font-size: 12px; font-weight: 600; color: var(--accent-primary); display: none;"></div>
@@ -103,11 +103,11 @@ export class ProjectEntryView {
               <div>
                 <div style="font-size: 13px; font-weight: 700; color: var(--text-primary);">Order & Payment Service (Flagship)</div>
                 <div style="font-size: 11px; color: var(--text-secondary); margin-top: 2px;">
-                  State machine lifecycle, payment verification, and automated V1 ? V2 repair flow.
+                  State machine lifecycle, payment verification, and candidate repair workflow.
                 </div>
-                <div style="margin-top: 6px;">
-                  <span class="badge badge-fail" style="font-size: 10px;">V1 &rarr; 7 Faults</span>
-                  <span class="badge badge-pass" style="font-size: 10px; margin-left: 4px;">V2 &rarr; UNSAT Proof</span>
+                <div style="margin-top: 6px; display: flex; gap: 6px; align-items: center;">
+                  <span class="badge badge-neutral" style="font-size: 10px;">Candidates: V1, V2</span>
+                  <span class="badge badge-neutral" style="font-size: 10px;">Awaiting Verification</span>
                 </div>
               </div>
               <button class="btn btn-primary" id="btn-demo-order" style="padding: 6px 14px; font-size: 11.5px;">
@@ -120,10 +120,11 @@ export class ProjectEntryView {
               <div>
                 <div style="font-size: 13px; font-weight: 700; color: var(--text-primary);">Access Control Service</div>
                 <div style="font-size: 11px; color: var(--text-secondary); margin-top: 2px;">
-                  Role-based privilege escalation detection and permission inheritance invariants.
+                  Role-based privilege escalation invariants and permission inheritance contracts.
                 </div>
-                <div style="margin-top: 6px;">
-                  <span class="badge badge-fail" style="font-size: 10px;">V1 &rarr; Privilege Escalation</span>
+                <div style="margin-top: 6px; display: flex; gap: 6px; align-items: center;">
+                  <span class="badge badge-neutral" style="font-size: 10px;">Candidate: V1</span>
+                  <span class="badge badge-neutral" style="font-size: 10px;">Awaiting Verification</span>
                 </div>
               </div>
               <button class="btn btn-secondary" id="btn-demo-access" style="padding: 6px 14px; font-size: 11.5px;">
@@ -136,10 +137,11 @@ export class ProjectEntryView {
               <div>
                 <div style="font-size: 13px; font-weight: 700; color: var(--text-primary);">Clean Reference Service</div>
                 <div style="font-size: 11px; color: var(--text-secondary); margin-top: 2px;">
-                  Correctly implemented session management passing all formal contracts (0 faults).
+                  Reference session management candidate implementation with explicit invariants.
                 </div>
-                <div style="margin-top: 6px;">
-                  <span class="badge badge-pass" style="font-size: 10px;">0 Violations (Clean)</span>
+                <div style="margin-top: 6px; display: flex; gap: 6px; align-items: center;">
+                  <span class="badge badge-neutral" style="font-size: 10px;">Candidate: V1</span>
+                  <span class="badge badge-neutral" style="font-size: 10px;">Awaiting Verification</span>
                 </div>
               </div>
               <button class="btn btn-secondary" id="btn-demo-clean" style="padding: 6px 14px; font-size: 11.5px;">
@@ -198,41 +200,55 @@ export class ProjectEntryView {
       resultBox.style.display = 'none';
 
       try {
-        const customName = projectNameInput.value.trim() || null;
-        const res = await api.importProjectZip(this.selectedFile, customName);
+        const projectName = projectNameInput.value.trim() || null;
+        const res = await api.importProjectZip(this.selectedFile, projectName);
 
         resultBox.style.display = 'block';
+        resultBox.style.background = 'var(--status-pass-bg)';
+        resultBox.style.border = '1px solid var(--status-pass-border)';
+        resultBox.style.color = 'var(--status-pass)';
+        resultBox.style.padding = '12px 14px';
+        resultBox.style.borderRadius = 'var(--radius-sm)';
+        resultBox.style.fontSize = '12px';
         resultBox.innerHTML = `
-          <div style="padding: 14px; background: var(--status-pass-bg); border: 1px solid var(--status-pass-border); border-radius: var(--radius-sm);">
-            <div style="font-weight: 700; color: var(--status-pass); font-size: 13px; margin-bottom: 4px;">
-              &#10003; Package Extracted & Validated Successfully
-            </div>
-            <div style="font-size: 12px; color: var(--text-primary); margin-bottom: 8px;">
-              Project ID: <code>${escapeHtml(res.project_id)}</code> (${res.file_count} files extracted safely).
-            </div>
-            <div style="font-size: 11.5px; color: var(--text-secondary); line-height: 1.45; margin-bottom: 12px;">
-              ${escapeHtml(res.support_notice)}
-            </div>
-            <button class="btn btn-primary" id="btn-open-imported" style="font-size: 12px; padding: 6px 14px;">
-              Inspect in Workstation &rarr;
+          <strong>&#10003; Project Archive Ingested Successfully!</strong>
+          <div style="margin-top: 4px; color: var(--text-secondary);">
+            Workspace <code>${escapeHtml(res.project_id)}</code> registered (${res.file_count || 0} files extracted).
+          </div>
+          <div style="margin-top: 10px;">
+            <button class="btn btn-primary" id="open-imported-workspace-btn" style="padding: 4px 12px; font-size: 11.5px;">
+              Open in Workstation
+            </button>
+            <button class="btn btn-secondary" id="view-in-projects-btn" style="padding: 4px 12px; font-size: 11.5px; margin-left: 8px;">
+              View in Directory
             </button>
           </div>
         `;
 
-        this.showToast(`Project '${res.name}' imported successfully.`, 'success');
-
-        resultBox.querySelector('#btn-open-imported').addEventListener('click', () => {
-          window.location.hash = `#workstation?project=${encodeURIComponent(res.project_id)}`;
+        this.container.querySelector('#open-imported-workspace-btn')?.addEventListener('click', () => {
+          window.location.hash = '#workstation?project=' + encodeURIComponent(res.project_id);
         });
 
+        this.container.querySelector('#view-in-projects-btn')?.addEventListener('click', () => {
+          window.location.hash = '#projects';
+        });
+
+        this.showToast('Project ZIP archive extracted and registered in isolated workspace.', 'success');
       } catch (err) {
         resultBox.style.display = 'block';
+        resultBox.style.background = 'var(--status-fail-bg)';
+        resultBox.style.border = '1px solid var(--status-fail-border)';
+        resultBox.style.color = 'var(--status-fail)';
+        resultBox.style.padding = '12px 14px';
+        resultBox.style.borderRadius = 'var(--radius-sm)';
+        resultBox.style.fontSize = '12px';
         resultBox.innerHTML = `
-          <div style="padding: 12px; background: var(--status-fail-bg); border: 1px solid var(--status-fail-border); border-radius: var(--radius-sm); font-size: 12px; color: var(--status-fail);">
-            <strong>Validation Error:</strong> ${escapeHtml(err.message)}
+          <strong>&#10007; Ingestion Rejected</strong>
+          <div style="margin-top: 4px; line-height: 1.4;">
+            ${escapeHtml(err.message)}
           </div>
         `;
-        this.showToast(`Import failed: ${err.message}`, 'error');
+        this.showToast(`Import rejected: ${err.message}`, 'error');
       } finally {
         this.isUploading = false;
         uploadBtn.disabled = false;
@@ -241,30 +257,31 @@ export class ProjectEntryView {
     });
 
     // Demo Launch Buttons
-    this.container.querySelector('#btn-demo-order').addEventListener('click', () => {
+    this.container.querySelector('#btn-demo-order')?.addEventListener('click', () => {
       window.location.hash = '#workstation?project=order-service';
     });
 
-    this.container.querySelector('#btn-demo-access').addEventListener('click', () => {
+    this.container.querySelector('#btn-demo-access')?.addEventListener('click', () => {
       window.location.hash = '#workstation?project=access-control';
     });
 
-    this.container.querySelector('#btn-demo-clean').addEventListener('click', () => {
+    this.container.querySelector('#btn-demo-clean')?.addEventListener('click', () => {
       window.location.hash = '#workstation?project=clean-reference';
     });
   }
 
-  handleFileSelected(file, nameEl, btnEl, nameInput) {
+  handleFileSelected(file, nameEl, btnEl, projectNameInput) {
     if (!file.name.toLowerCase().endsWith('.zip')) {
-      this.showToast('Please select a valid .zip file archive.', 'error');
+      this.showToast('Please select a valid .zip archive file.', 'error');
       return;
     }
     this.selectedFile = file;
     nameEl.textContent = `Selected: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
     nameEl.style.display = 'block';
     btnEl.disabled = false;
-    if (!nameInput.value) {
-      nameInput.value = file.name.replace(/\.zip$/i, '');
+
+    if (!projectNameInput.value.trim()) {
+      projectNameInput.value = file.name.replace(/\.zip$/i, '').replace(/[^a-zA-Z0-9_-]/g, '-').toLowerCase();
     }
   }
 }
@@ -276,5 +293,5 @@ function escapeHtml(str) {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
+    .replace(/\'/g, '&#039;');
 }

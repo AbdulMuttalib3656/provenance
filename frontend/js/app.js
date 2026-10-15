@@ -23,7 +23,7 @@ class App {
     if (!container) return;
 
     const toast = document.createElement('div');
-    toast.className = 	oast-msg ;
+    toast.className = `toast-msg ${type}`;
     toast.textContent = message;
 
     container.appendChild(toast);

@@ -69,8 +69,8 @@ export class SettingsView {
             </div>
           </div>
 
-          <div style="padding: 8px 12px; background: var(--bg-surface-alt); border-radius: var(--radius-sm); font-size: 11.5px; color: var(--text-secondary);">
-            <strong>Subprocess Isolation:</strong> Candidate tests execute in dedicated subprocesses with isolated temporary working directories and sanitized environments.
+          <div style="padding: 8px 12px; background: var(--bg-surface-alt); border-radius: var(--radius-sm); font-size: 11.5px; color: var(--text-secondary); line-height: 1.45;">
+            <strong>Subprocess Execution Boundary & Limitations:</strong> Candidate tests execute in dedicated subprocesses with execution timeouts and sanitized environment variables. On Windows host environments, subprocess execution does not provide kernel-level containerization or a hostile-code sandbox. Uploaded code must be trusted.
           </div>
         </div>
 

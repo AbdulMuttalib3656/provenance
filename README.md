@@ -12,4 +12,3 @@ Independent software verification platform for AI-generated software.
 - **T3-G Bounded SMT Verification**: Uses Z3 SMT solver over bounded transition models (N=6).
 - **T3-L LLM-Assisted Formalization**: Exploratory natural-language-to-Z3 translator.
 
-[research-only note: T2-Enhanced Differential Testing is an offline research experiment and is excluded from active Workstation methods.]
