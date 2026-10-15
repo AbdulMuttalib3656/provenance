@@ -18,6 +18,15 @@ CREATE TABLE IF NOT EXISTS verification_runs (
     summary_json TEXT NOT NULL,
     created_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS research_experiments (
+    experiment_id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    config_json TEXT NOT NULL,
+    results_json TEXT NOT NULL,
+    metrics_json TEXT NOT NULL,
+    status TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
 """
 
 def db_path() -> Path:
@@ -110,6 +119,55 @@ def list_runs(project_id: str | None = None, path: Path | None = None) -> list[d
                 "methods": json.loads(r["methods_json"]),
                 "fault_count": r["fault_count"],
                 "summary": json.loads(r["summary_json"]),
+                "created_at": r["created_at"],
+            }
+            for r in rows
+        ]
+
+def record_experiment(
+    experiment_id: str,
+    name: str,
+    config: dict,
+    results: list[dict],
+    metrics: dict,
+    status: str = "completed",
+    path: Path | None = None
+) -> None:
+    now = datetime.now(timezone.utc).isoformat()
+    with connect(path) as conn:
+        conn.execute(
+            """INSERT INTO research_experiments 
+               (experiment_id, name, config_json, results_json, metrics_json, status, created_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?)""",
+            (experiment_id, name, json.dumps(config), json.dumps(results), json.dumps(metrics), status, now)
+        )
+
+def get_experiment(experiment_id: str, path: Path | None = None) -> dict | None:
+    with connect(path) as conn:
+        cursor = conn.execute("SELECT * FROM research_experiments WHERE experiment_id = ?", (experiment_id,))
+        row = cursor.fetchone()
+        if not row:
+            return None
+        return {
+            "experiment_id": row["experiment_id"],
+            "name": row["name"],
+            "config": json.loads(row["config_json"]),
+            "results": json.loads(row["results_json"]),
+            "metrics": json.loads(row["metrics_json"]),
+            "status": row["status"],
+            "created_at": row["created_at"],
+        }
+
+def list_experiments(path: Path | None = None) -> list[dict]:
+    with connect(path) as conn:
+        cursor = conn.execute("SELECT experiment_id, name, status, metrics_json, created_at FROM research_experiments ORDER BY created_at DESC")
+        rows = cursor.fetchall()
+        return [
+            {
+                "experiment_id": r["experiment_id"],
+                "name": r["name"],
+                "status": r["status"],
+                "metrics": json.loads(r["metrics_json"]),
                 "created_at": r["created_at"],
             }
             for r in rows
