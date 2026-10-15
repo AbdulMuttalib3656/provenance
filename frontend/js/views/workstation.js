@@ -342,7 +342,7 @@ export class WorkstationView {
     container.innerHTML = lines.map((line, idx) => {
       const lineNum = idx + 1;
       const isHighlighted = highlightLines.includes(lineNum);
-      return '<div class="code-line ' + (isHighlighted ? 'fault-highlight' : '') + " id="code-line-"><span class="code-line-num"></span><span class="code-line-text"></span></div>;
+      return '<div class="code-line ' + (isHighlighted ? 'fault-highlight' : '') + '" id="code-line-' + lineNum + '"><span class="code-line-num">' + lineNum + '</span><span class="code-line-text">' + escapeHtml(line) + '</span></div>';
     }).join('');
   }
 
