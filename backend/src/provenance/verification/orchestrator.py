@@ -1,0 +1,147 @@
+from __future__ import annotations
+import uuid
+import time
+from datetime import datetime, timezone
+from typing import Any
+from ..core.projects import DEMO_PROJECTS, get_project
+from ..storage.db import record_run
+from . import ACTIVE_METHODS, is_active_method
+from .runners import (
+    MethodResult,
+    VerificationStatus,
+    run_t1_verification,
+    run_t2_verification,
+    run_t3_g_verification,
+    run_t3_l_verification,
+)
+
+class VerificationRequestError(ValueError):
+    pass
+
+def execute_verification_pipeline(
+    project_id: str,
+    version: str = "1",
+    methods: list[str] | None = None,
+    timeout_s: int = 30,
+    db_path: Any = None,
+) -> dict[str, Any]:
+    # 1. Validate project existence
+    project = get_project(project_id)
+    if not project:
+        raise VerificationRequestError(f"Project '{project_id}' does not exist")
+
+    # 2. Validate candidate version
+    valid_versions = project.get("versions", ["1"])
+    if str(version) not in [str(v) for v in valid_versions]:
+        raise VerificationRequestError(
+            f"Invalid version '{version}' for project '{project_id}'. Supported versions: {valid_versions}"
+        )
+
+    # 3. Validate methods
+    if not methods:
+        methods = ["t1"]
+    
+    clean_methods = []
+    for m in methods:
+        m_clean = m.strip().lower()
+        if not is_active_method(m_clean):
+            raise VerificationRequestError(
+                f"Verification method '{m}' is not an active method. Active methods are: {ACTIVE_METHODS}"
+            )
+        if m_clean not in clean_methods:
+            clean_methods.append(m_clean)
+
+    # 4. Dispatch methods
+    results: dict[str, dict[str, Any]] = {}
+    total_faults = 0
+    has_failure = False
+    has_error = False
+    has_timeout = False
+    all_passed = True
+
+    t0_pipeline = time.perf_counter()
+
+    for m in clean_methods:
+        res: MethodResult
+        if m == "t1":
+            res = run_t1_verification(project_id, version, timeout_s=timeout_s)
+        elif m == "t2":
+            res = run_t2_verification(project_id, version, timeout_s=timeout_s)
+        elif m == "t3-g":
+            res = run_t3_g_verification(project_id, version, timeout_s=timeout_s)
+        elif m == "t3-l":
+            res = run_t3_l_verification(project_id, version, timeout_s=timeout_s)
+        else:
+            raise VerificationRequestError(f"Unhandled active method: '{m}'")
+
+        results[m] = res.model_dump()
+        total_faults += res.fault_count
+
+        if res.status == VerificationStatus.FAILED:
+            has_failure = True
+            all_passed = False
+        elif res.status == VerificationStatus.ERROR:
+            has_error = True
+            all_passed = False
+        elif res.status == VerificationStatus.TIMEOUT:
+            has_timeout = True
+            all_passed = False
+        elif res.status in (VerificationStatus.PASSED, VerificationStatus.PROVIDER_UNAVAILABLE, VerificationStatus.UNSUPPORTED):
+            if res.status != VerificationStatus.PASSED:
+                all_passed = False
+
+    pipeline_duration = time.perf_counter() - t0_pipeline
+
+    # Determine overall status
+    if has_failure:
+        overall_status = "failed"
+    elif has_timeout:
+        overall_status = "timeout"
+    elif has_error:
+        overall_status = "error"
+    elif all_passed:
+        overall_status = "passed"
+    else:
+        # e.g., if only unsupported or provider_unavailable ran
+        overall_status = "completed_with_notices"
+
+    run_id = f"run-{uuid.uuid4().hex[:12]}"
+    created_at = datetime.now(timezone.utc).isoformat()
+
+    summary = {
+        "pipeline_duration_s": pipeline_duration,
+        "methods_requested": clean_methods,
+        "total_faults_detected": total_faults,
+        "passed_methods": [m for m, r in results.items() if r["status"] == "passed"],
+        "failed_methods": [m for m, r in results.items() if r["status"] == "failed"],
+        "unsupported_methods": [m for m, r in results.items() if r["status"] == "unsupported"],
+        "candidate_info": {
+            "project_id": project_id,
+            "version": str(version),
+            "name": project["name"]
+        }
+    }
+
+    # 5. Persist run record
+    record_run(
+        run_id=run_id,
+        project_id=project_id,
+        version=str(version),
+        status=overall_status,
+        methods=clean_methods,
+        fault_count=total_faults,
+        summary=summary,
+        path=db_path
+    )
+
+    return {
+        "run_id": run_id,
+        "project_id": project_id,
+        "version": str(version),
+        "status": overall_status,
+        "fault_count": total_faults,
+        "methods": clean_methods,
+        "results": results,
+        "summary": summary,
+        "created_at": created_at,
+    }

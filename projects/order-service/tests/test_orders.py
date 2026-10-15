@@ -1,8 +1,15 @@
 """T1 conventional tests for the Order & Payment Service."""
+import os
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
-from order_service import OrderService, Order, OrderStatus, PaymentStatus, InvalidTransition
+
+# Select candidate implementation based on environment (defaults to V1)
+module_name = os.getenv("PROVENANCE_CANDIDATE_MODULE", "order_service")
+if module_name in ("order_service_v2", "2", "v2"):
+    from order_service_v2 import OrderService, Order, OrderStatus, PaymentStatus, InvalidTransition
+else:
+    from order_service import OrderService, Order, OrderStatus, PaymentStatus, InvalidTransition
 
 
 def make_order(order_id="ORD-001", amount=5000):

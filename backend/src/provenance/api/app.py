@@ -1,12 +1,16 @@
 from __future__ import annotations
+import logging
 from pathlib import Path
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from ..config import get_settings, ROOT_DIR
 from ..core.projects import list_projects, get_project, get_project_file
 from ..verification import get_active_methods, is_active_method
+from ..verification.orchestrator import execute_verification_pipeline, VerificationRequestError
 from ..storage.db import list_runs, get_run
+
+logger = logging.getLogger("provenance.api")
 
 app = FastAPI(
     title="PROVENANCE Verification Platform",
@@ -21,6 +25,11 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+class VerificationRequest(BaseModel):
+    project_id: str
+    version: str = "1"
+    methods: list[str] = Field(default_factory=lambda: ["t1"])
 
 @app.get("/api/health")
 def health_check():
@@ -53,6 +62,25 @@ def api_get_project_file(project_id: str, file_path: str):
     if not f:
         raise HTTPException(status_code=404, detail=f"File '{file_path}' not found in project '{project_id}'")
     return f
+
+@app.post("/api/verify")
+def api_verify(request: VerificationRequest):
+    try:
+        result = execute_verification_pipeline(
+            project_id=request.project_id,
+            version=request.version,
+            methods=request.methods,
+            timeout_s=get_settings().max_execution_timeout_s
+        )
+        return result
+    except VerificationRequestError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+    except Exception as e:
+        logger.error(f"Verification pipeline unexpected error: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="An error occurred during verification pipeline execution."
+        )
 
 @app.get("/api/runs")
 def api_list_runs(project_id: str | None = None):

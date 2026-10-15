@@ -1,7 +1,8 @@
-"""Authoritative verification method registry.
+"""Authoritative verification method registry and orchestration interface.
 
 Strictly defines the active verification methods supported by the PROVENANCE platform.
-Excludes T2-Enhanced Differential Testing from active registries and dispatchers.
+Excludes T2-Enhanced Differential Testing from active registries, APIs, and dispatchers.
+The Independent Oracle serves solely as a reference/research benchmark check, not an active Workstation method.
 """
 from __future__ import annotations
 
