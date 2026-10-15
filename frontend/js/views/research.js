@@ -13,6 +13,13 @@ export class ResearchLabView {
   }
 
   async render() {
+    const hash = window.location.hash;
+    const queryPart = hash.includes('?') ? hash.split('?')[1] : '';
+    const params = new URLSearchParams(queryPart);
+    if (params.get('tab')) {
+      this.activeTab = params.get('tab');
+    }
+
     this.container.innerHTML = `
       <!-- Header -->
       <div class="page-top-bar">
@@ -24,9 +31,9 @@ export class ResearchLabView {
 
       <!-- Subtabs Bar -->
       <div class="subtabs-bar" role="tablist">
-        <button class="subtab-pill active" data-tab="overview">Overview</button>
+        <button class="subtab-pill " data-tab="overview">Overview</button>
         <button class="subtab-pill" data-tab="benchmark">Benchmark</button>
-        <button class="subtab-pill" data-tab="experiments">Experiments</button>
+        <button class="subtab-pill " data-tab="experiments">Experiments</button>
         <button class="subtab-pill" data-tab="formalizations">Formalizations</button>
         <button class="subtab-pill" data-tab="reproducibility">Reproducibility</button>
       </div>

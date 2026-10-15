@@ -496,23 +496,48 @@ body {
 }
 
 .code-body {
-  padding: 12px;
+  padding: 8px 0;
   font-family: var(--font-mono);
   font-size: 11.5px;
-  line-height: 1.6;
+  line-height: 18px;
   color: var(--text-code);
   overflow-y: auto;
+  overflow-x: auto;
   max-height: 520px;
-  white-space: pre;
+  white-space: normal;
+}
+
+.code-line {
+  display: flex;
+  align-items: baseline;
+  min-height: 18px;
+  line-height: 18px;
+  padding: 0 12px;
+}
+
+.code-line:hover {
+  background-color: rgba(255, 255, 255, 0.04);
 }
 
 .code-line-num {
   display: inline-block;
-  width: 28px;
-  color: #4C5650;
+  width: 32px;
+  color: #55625B;
   text-align: right;
-  margin-right: 12px;
+  margin-right: 14px;
   user-select: none;
+  flex-shrink: 0;
+}
+
+.code-line-text {
+  white-space: pre;
+  flex-grow: 1;
+  font-family: var(--font-mono);
+}
+
+.code-line.fault-highlight {
+  background: rgba(166, 50, 40, 0.28);
+  border-left: 3px solid var(--status-fail);
 }
 
 /* Right: Results & Diagnostic Card */
@@ -969,4 +994,24 @@ body {
   .landing-features {
     grid-template-columns: repeat(2, 1fr);
   }
+}
+
+
+/* Landing Mode / Full-Width Public Homepage */
+body.is-landing-mode .sidebar {
+  display: none !important;
+}
+
+body.is-landing-mode .main-viewport {
+  margin-left: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  padding: 0 !important;
+}
+
+body.is-landing-mode .landing-page {
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 24px 32px 64px 32px;
+  width: 100%;
 }

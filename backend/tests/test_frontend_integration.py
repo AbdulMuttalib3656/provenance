@@ -192,3 +192,151 @@ def test_workstation_candidate_v1_and_v2_execution_and_persistence():
     history_ids = [h.get("run_id") or h.get("id") for h in history]
     assert run_id_v1 in history_ids
     assert run_id_v2 in history_ids
+
+
+import io
+import zipfile
+
+def test_homepage_layout_structure_and_navigation():
+    """
+    Objective 1: Homepage layout structure, full-width styling, top horizontal navigation,
+    and exact approved headline 'Verify what AI builds. Trust what you ship.'
+    """
+    home_file = ROOT_DIR / "frontend" / "js" / "views" / "home.js"
+    assert home_file.is_file()
+    home_code = home_file.read_text(encoding="utf-8")
+    assert "Verify what AI builds. Trust what you ship." in home_code
+    assert 'href="#start-verifying"' in home_code
+    assert 'href="#workstation"' in home_code
+    assert 'href="#projects"' in home_code
+    assert 'href="#research-lab"' in home_code
+    assert 'href="#history"' in home_code
+    assert 'href="#docs"' in home_code
+
+    css_file = ROOT_DIR / "frontend" / "css" / "style.css"
+    css_code = css_file.read_text(encoding="utf-8")
+    assert "body.is-landing-mode .sidebar" in css_code
+    assert "display: none !important" in css_code
+    assert "width: 100% !important" in css_code
+
+    index_file = ROOT_DIR / "frontend" / "index.html"
+    index_code = index_file.read_text(encoding="utf-8")
+    assert 'id="view-start-verifying"' in index_code
+    assert 'id="view-home"' in index_code
+
+def test_zip_import_traversal_rejection():
+    """
+    Objective 2: ZIP traversal protection rejecting parent directory traversal.
+    """
+    zip_buf = io.BytesIO()
+    with zipfile.ZipFile(zip_buf, "w", zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("../../etc/passwd", "root:x:0:0:::")
+        zf.writestr("valid.py", "x = 1")
+    zip_buf.seek(0)
+
+    files = {"file": ("malicious_traversal.zip", zip_buf.getvalue(), "application/zip")}
+    res = client.post("/api/product/projects/import-zip", files=files)
+    assert res.status_code == 400
+    assert "traversal" in res.json()["detail"].lower()
+
+def test_zip_import_absolute_path_rejection():
+    """
+    Objective 2: Reject absolute paths in ZIP archive entries.
+    """
+    zip_buf = io.BytesIO()
+    with zipfile.ZipFile(zip_buf, "w", zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("/root/secret.txt", "secret")
+    zip_buf.seek(0)
+
+    files = {"file": ("malicious_absolute.zip", zip_buf.getvalue(), "application/zip")}
+    res = client.post("/api/product/projects/import-zip", files=files)
+    assert res.status_code == 400
+    assert "absolute path" in res.json()["detail"].lower() or "traversal" in res.json()["detail"].lower()
+
+def test_zip_import_disallowed_extension_rejection():
+    """
+    Objective 2: Reject prohibited executable and binary file types according to explicit policy.
+    """
+    for bad_ext in [".exe", ".dll", ".so", ".sh", ".bat"]:
+        zip_buf = io.BytesIO()
+        with zipfile.ZipFile(zip_buf, "w", zipfile.ZIP_DEFLATED) as zf:
+            zf.writestr(f"payload{bad_ext}", "binary-code")
+        zip_buf.seek(0)
+
+        files = {"file": (f"test_disallowed{bad_ext}.zip", zip_buf.getvalue(), "application/zip")}
+        res = client.post("/api/product/projects/import-zip", files=files)
+        assert res.status_code == 400
+        assert "forbidden" in res.json()["detail"].lower() or "disallowed" in res.json()["detail"].lower()
+
+def test_zip_import_valid_and_inspectable():
+    """
+    Objective 2 & 3: Valid ZIP import extracts into isolated project workspace and allows source inspection.
+    """
+    zip_buf = io.BytesIO()
+    with zipfile.ZipFile(zip_buf, "w", zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("provenance.yaml", "name: Imported Custom Service\nversion: '1'\n")
+        zf.writestr("src/service.py", "def process():\n    return True\n")
+        zf.writestr("tests/test_service.py", "def test_process():\n    assert True\n")
+    zip_buf.seek(0)
+
+    files = {"file": ("custom_project.zip", zip_buf.getvalue(), "application/zip")}
+    res = client.post("/api/product/projects/import-zip", files=files)
+    assert res.status_code == 200
+    data = res.json()
+    assert "project_id" in data
+    assert data["file_count"] >= 3
+    assert "in development" in data["support_notice"].lower()
+
+    imported_id = data["project_id"]
+
+    # Source code inspection via API
+    file_res = client.get(f"/api/product/projects/{imported_id}/file?path=src/service.py")
+    assert file_res.status_code == 200
+    file_data = file_res.json()
+    assert "def process():" in file_data["content"]
+
+def test_zip_imported_project_verification_honest_unsupported_disclosure():
+    """
+    Objective 2 & 4: Do not fake successful verification for custom imported projects.
+    Honest, clear disclosure when verification is attempted.
+    """
+    # 1. Create and import
+    zip_buf = io.BytesIO()
+    with zipfile.ZipFile(zip_buf, "w", zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("provenance.yaml", "name: Demo Imported\nversion: '1'\n")
+        zf.writestr("code.py", "print('hello')\n")
+    zip_buf.seek(0)
+
+    files = {"file": ("honest_disclosure.zip", zip_buf.getvalue(), "application/zip")}
+    res = client.post("/api/product/projects/import-zip", files=files)
+    assert res.status_code == 200
+    pid = res.json()["project_id"]
+
+    # 2. Attempt verification
+    verify_res = client.post("/api/verify", json={
+        "project_id": pid,
+        "version": "1",
+        "candidate_version": "1",
+        "methods": ["t1", "t2", "t3-g"]
+    })
+    # Must reject with 400 and honest message - NOT fake success
+    assert verify_res.status_code == 400
+    err_detail = verify_res.json()["detail"]
+    assert "not yet supported" in err_detail.lower()
+    assert "harness synthesis" in err_detail.lower() or "in development" in err_detail.lower()
+
+def test_source_code_viewer_zero_line_gap_format():
+    """
+    Objective 3: Verify workstation code viewer renders tight inline HTML without extra template newlines,
+    and CSS has white-space: normal on code-body and pre on code-line-text.
+    """
+    ws_file = ROOT_DIR / "frontend" / "js" / "views" / "workstation.js"
+    ws_code = ws_file.read_text(encoding="utf-8")
+    assert "renderCodeContent" in ws_code
+    # Ensure inline concatenation without multiline spacing
+    assert "return '<div class=\"code-line ' +" in ws_code
+
+    css_file = ROOT_DIR / "frontend" / "css" / "style.css"
+    css_code = css_file.read_text(encoding="utf-8")
+    assert ".code-line {" in css_code
+    assert "line-height: 18px;" in css_code

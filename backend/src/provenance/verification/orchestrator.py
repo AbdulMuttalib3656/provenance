@@ -1,4 +1,4 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 import uuid
 import time
 from datetime import datetime, timezone
@@ -60,6 +60,12 @@ def execute_verification_pipeline(
     project = get_project(project_id)
     if not project:
         raise VerificationRequestError(f"Project '{project_id}' does not exist")
+
+    if not project.get("verification_supported", True):
+        raise VerificationRequestError(
+            f"Verification of custom imported project '{project_id}' is not yet supported. "
+            "File inspection and contract specification are active. Automated solver harness synthesis is currently in development."
+        )
 
     # 2. Validate candidate version
     valid_versions = project.get("versions", ["1"])
@@ -180,3 +186,4 @@ def execute_verification_pipeline(
         "summary": summary,
         "created_at": created_at,
     }
+

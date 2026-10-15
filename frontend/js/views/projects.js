@@ -81,15 +81,15 @@ export class ProjectsView {
 
   bindEvents() {
     this.container.querySelector('#add-project-btn')?.addEventListener('click', () => {
-      this.openModal('Add Custom Project', '<p>To verify a custom project, create a project directory in <code>projects/&lt;your-project&gt;</code> containing <code>provenance.yaml</code> and source code. Subprocess isolation ensures secure sandbox execution.</p>');
+      window.location.hash = '#start-verifying';
     });
 
     this.container.querySelector('#open-flagship-btn')?.addEventListener('click', () => {
-      window.location.hash = '#workstation';
+      window.location.hash = '#workstation?project=order-service';
     });
 
     this.container.querySelector('#add-project-link')?.addEventListener('click', () => {
-      this.openModal('Add Project', '<p>Custom project onboarding is governed by the project contract specification schema in <code>docs/architecture/API_CONTRACTS.md</code>.</p>');
+      window.location.hash = '#start-verifying';
     });
   }
 
@@ -101,7 +101,7 @@ export class ProjectsView {
       const projectStateMeta = {
         'order-service': {
           badgeClass: 'badge-fail',
-          badgeText: 'V1 ? 7 faults',
+          badgeText: 'V1: 7 faults',
           type: 'DEMONSTRATION'
         },
         'access-control': {
@@ -137,7 +137,7 @@ export class ProjectsView {
               <span class="badge badge-neutral" style="font-size: 10px;">${meta.type}</span>
             </td>
             <td style="color: var(--text-secondary);">
-              ${fileCount} files ? V1
+              ${fileCount} files &bull; V1
             </td>
             <td>
               <span class="badge ${meta.badgeClass}">${meta.badgeText}</span>
@@ -154,7 +154,7 @@ export class ProjectsView {
       tbody.querySelectorAll('.open-workspace-btn').forEach(btn => {
         btn.addEventListener('click', (e) => {
           const pid = e.currentTarget.dataset.projectId;
-          window.location.hash = '#workstation';
+          window.location.hash = '#workstation?project=' + encodeURIComponent(pid);
         });
       });
     } catch (err) {

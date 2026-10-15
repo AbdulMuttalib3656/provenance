@@ -28,8 +28,8 @@ export class WorkstationView {
           </select>
           <span style="margin-left: 12px; font-size: 12px; color: var(--text-secondary); font-weight: 500;">Version:</span>
           <select id="ws-version-select" class="select-compact">
-            <option value="1">V1 ? Candidate</option>
-            <option value="2">V2 ? Repaired</option>
+            <option value="1">V1 (Candidate)</option>
+            <option value="2">V2 (Repaired)</option>
           </select>
           <span id="ws-fault-badge" class="badge badge-neutral" style="margin-left: 8px;">Not Run</span>
         </div>
@@ -169,6 +169,12 @@ export class WorkstationView {
 
   async loadInitialData() {
     try {
+      const hash = window.location.hash;
+      const queryPart = hash.includes('?') ? hash.split('?')[1] : '';
+      const params = new URLSearchParams(queryPart);
+      const initialProjectId = params.get('project');
+      const autoRun = params.get('autorun') === 'true';
+
       this.projects = await api.getProjects();
       const projectSelect = this.container.querySelector('#ws-project-select');
       projectSelect.innerHTML = this.projects.map(p =>
@@ -176,12 +182,22 @@ export class WorkstationView {
       ).join('');
 
       if (this.projects.length > 0) {
-        this.selectedProject = this.projects[0];
+        if (initialProjectId && this.projects.find(p => p.project_id === initialProjectId)) {
+          this.selectedProject = this.projects.find(p => p.project_id === initialProjectId);
+        } else {
+          this.selectedProject = this.projects[0];
+        }
         projectSelect.value = this.selectedProject.project_id;
         this.updateVersionDropdown();
         await this.loadFileTree();
         await this.loadCurrentFile();
         this.renderSpecPanel();
+
+        if (autoRun) {
+          setTimeout(() => {
+            this.runVerification();
+          }, 350);
+        }
       }
     } catch (err) {
       this.showToast(`Failed loading projects: ${err.message}`, 'error');
@@ -191,13 +207,13 @@ export class WorkstationView {
   updateVersionDropdown() {
     const versionSelect = this.container.querySelector('#ws-version-select');
     if (!this.selectedProject || !this.selectedProject.versions) {
-      versionSelect.innerHTML = `<option value="1">V1 ? Candidate</option>`;
+      versionSelect.innerHTML = `<option value="1">V1 (Candidate)</option>`;
       this.selectedVersion = '1';
       return;
     }
 
     versionSelect.innerHTML = this.selectedProject.versions.map(v => {
-      const label = v === '1' ? 'V1 ? Candidate' : (v === '2' ? 'V2 ? Repaired' : `V${v}`);
+      const label = v === '1' ? 'V1 (Candidate)' : (v === '2' ? 'V2 (Repaired)' : `V${v}`);
       return `<option value="${v}">${label}</option>`;
     }).join('');
 
@@ -290,12 +306,7 @@ export class WorkstationView {
     container.innerHTML = lines.map((line, idx) => {
       const lineNum = idx + 1;
       const isHighlighted = highlightLines.includes(lineNum);
-      return `
-        <div class="code-line ${isHighlighted ? 'fault-highlight' : ''}" id="code-line-${lineNum}">
-          <span class="code-line-num">${lineNum}</span>
-          <span class="code-line-text">${escapeHtml(line)}</span>
-        </div>
-      `;
+      return '<div class="code-line ' + (isHighlighted ? 'fault-highlight' : '') + '" id="code-line-' + lineNum + '"><span class="code-line-num">' + lineNum + '</span><span class="code-line-text">' + escapeHtml(line) + '</span></div>';
     }).join('');
   }
 
@@ -396,7 +407,7 @@ export class WorkstationView {
     const banner = this.container.querySelector('#ws-results-banner');
     if (isClean) {
       banner.className = 'faults-summary-banner clean-pass';
-      banner.textContent = `? VERIFIED WITHIN CONFIGURED BOUNDS: 0 invariant violations detected across all active methods.`;
+      banner.textContent = `&#10003; VERIFIED WITHIN CONFIGURED BOUNDS: 0 invariant violations detected across all active methods.`;
     } else {
       banner.className = 'faults-summary-banner has-faults';
       banner.textContent = `FAULTS DETECTED: ${faultCount} semantic fault${faultCount > 1 ? 's' : ''} violating system invariants.`;
@@ -569,13 +580,13 @@ export class WorkstationView {
         </div>
         <div style="display: flex; flex-direction: column; gap: 6px; font-family: var(--font-mono); font-size: 11.5px;">
           <div style="padding: 6px 10px; background: var(--bg-surface-alt); border-radius: 4px;">
-            <span style="color: var(--text-muted);">Step 1:</span> <code>create_order(order_id="ord-99")</code> ? state: <strong>CREATED</strong>
+            <span style="color: var(--text-muted);">Step 1:</span> <code>create_order(order_id="ord-99")</code> &rarr; state: <strong>CREATED</strong>
           </div>
           <div style="padding: 6px 10px; background: var(--bg-surface-alt); border-radius: 4px;">
-            <span style="color: var(--text-muted);">Step 2:</span> <code>cancel_order()</code> ? state: <strong>CANCELLED</strong>
+            <span style="color: var(--text-muted);">Step 2:</span> <code>cancel_order()</code> &rarr; state: <strong>CANCELLED</strong>
           </div>
           <div style="padding: 6px 10px; background: var(--status-fail-bg); border: 1px solid var(--status-fail-border); border-radius: 4px; color: var(--status-fail);">
-            <span style="font-weight: 700;">Step 3 (VIOLATION):</span> <code>ship()</code> succeeded ? state: <strong>SHIPPED</strong> (Guard missing)
+            <span style="font-weight: 700;">Step 3 (VIOLATION):</span> <code>ship()</code> succeeded &rarr; state: <strong>SHIPPED</strong> (Guard missing)
           </div>
         </div>
       `;
@@ -587,7 +598,7 @@ export class WorkstationView {
         </div>
         <div style="display: flex; flex-direction: column; gap: 6px; font-family: var(--font-mono); font-size: 11.5px;">
           <div style="padding: 6px 10px; background: var(--bg-surface-alt); border-radius: 4px;">
-            <span style="color: var(--text-muted);">Step 1:</span> <code>capture_payment()</code> ? state: <strong>PAID</strong>, payment_status: <strong>CAPTURED</strong>
+            <span style="color: var(--text-muted);">Step 1:</span> <code>capture_payment()</code> &rarr; state: <strong>PAID</strong>, payment_status: <strong>CAPTURED</strong>
           </div>
           <div style="padding: 6px 10px; background: var(--status-fail-bg); border: 1px solid var(--status-fail-border); border-radius: 4px; color: var(--status-fail);">
             <span style="font-weight: 700;">Step 2 (VIOLATION):</span> <code>capture_payment()</code> executed again ? returned <strong>True</strong> (Duplicate capture)

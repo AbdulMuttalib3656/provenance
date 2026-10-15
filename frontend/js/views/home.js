@@ -24,7 +24,7 @@
           </nav>
 
           <div class="landing-header-actions">
-            <a href="#workstation" class="btn btn-primary" id="home-btn-header-verify" style="font-size: 12.5px; padding: 7px 16px;">Start Verifying</a>
+            <a href="#start-verifying" class="btn btn-primary" id="home-btn-header-verify" style="font-size: 12.5px; padding: 7px 16px;">Start Verifying</a>
           </div>
         </header>
 
@@ -37,7 +37,7 @@
           </p>
 
           <div class="hero-cta-group">
-            <a href="#workstation" class="btn btn-primary hero-btn-main" id="home-hero-start-btn">Start Verifying</a>
+            <a href="#start-verifying" class="btn btn-primary hero-btn-main" id="home-hero-start-btn">Start Verifying</a>
             <a href="#research-lab" class="btn btn-secondary hero-btn-sub" id="home-hero-research-btn">Explore Methodology</a>
           </div>
         </section>

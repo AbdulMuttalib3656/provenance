@@ -1,5 +1,6 @@
-﻿import { api } from './api.js';
+import { api } from './api.js';
 import { HomeView } from './views/home.js';
+import { ProjectEntryView } from './views/entry.js';
 import { WorkstationView } from './views/workstation.js';
 import { ProjectsView } from './views/projects.js';
 import { ResearchLabView } from './views/research.js';
@@ -22,7 +23,7 @@ class App {
     if (!container) return;
 
     const toast = document.createElement('div');
-    toast.className = `toast-msg ${type === 'error' ? 'error' : (type === 'success' ? 'success' : '')}`;
+    toast.className = 	oast-msg ;
     toast.textContent = message;
 
     container.appendChild(toast);
@@ -86,11 +87,12 @@ class App {
     const showToast = this.showToast.bind(this);
     const openModal = this.openModal.bind(this);
     const navigateTo = (viewName) => {
-      window.location.hash = `#${viewName}`;
+      window.location.hash = '#' + viewName;
     };
 
     this.views = {
       'home': new HomeView(document.getElementById('view-home'), navigateTo),
+      'start-verifying': new ProjectEntryView(document.getElementById('view-start-verifying'), showToast, openModal),
       'workstation': new WorkstationView(document.getElementById('view-workstation'), showToast, openModal),
       'projects': new ProjectsView(document.getElementById('view-projects'), showToast, openModal, navigateTo),
       'research-lab': new ResearchLabView(document.getElementById('view-research-lab'), showToast, openModal),
@@ -102,17 +104,26 @@ class App {
 
   initRouter() {
     const handleRoute = () => {
-      const hash = window.location.hash.replace('#', '') || 'home';
-      const targetView = this.views[hash] ? hash : 'home';
-      this.switchView(targetView);
+      const fullHash = window.location.hash.replace('#', '') || 'home';
+      const [routePath, queryString] = fullHash.split('?');
+      const queryParams = new URLSearchParams(queryString || '');
+      const targetView = this.views[routePath] ? routePath : 'home';
+      this.switchView(targetView, queryParams);
     };
 
     window.addEventListener('hashchange', handleRoute);
     handleRoute();
   }
 
-  switchView(viewName) {
+  switchView(viewName, queryParams = null) {
     this.currentView = viewName;
+
+    // Objective 1: Toggle full-width landing mode for homepage (hides sidebar, 100% width)
+    if (viewName === 'home') {
+      document.body.classList.add('is-landing-mode');
+    } else {
+      document.body.classList.remove('is-landing-mode');
+    }
 
     // Update navigation sidebar active state
     document.querySelectorAll('.nav-link').forEach(el => {
@@ -125,11 +136,18 @@ class App {
       panel.style.display = 'none';
     });
 
-    const targetPanel = document.getElementById(`view-${viewName}`);
+    const targetPanel = document.getElementById('view-' + viewName);
+
     if (targetPanel) {
       targetPanel.style.display = 'block';
       if (this.views[viewName] && typeof this.views[viewName].render === 'function') {
         this.views[viewName].render();
+      }
+      if (viewName === 'workstation' && queryParams && queryParams.get('project')) {
+        const projectId = queryParams.get('project');
+        if (typeof this.views['workstation'].selectProjectById === 'function') {
+          this.views['workstation'].selectProjectById(projectId);
+        }
       }
     }
   }

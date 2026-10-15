@@ -1,13 +1,14 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 import difflib
 import logging
 from pathlib import Path
-from fastapi import FastAPI, HTTPException, status
+from fastapi import FastAPI, HTTPException, status, UploadFile, File, Form
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from ..config import get_settings, ROOT_DIR
 from ..core.projects import list_projects, get_project, get_project_file
+from ..core.zip_import import validate_and_extract_zip, ZipValidationError
 from ..verification import get_active_methods, is_active_method
 from ..verification.orchestrator import execute_verification_pipeline, VerificationRequestError
 from ..storage.db import list_runs, get_run, list_experiments, get_experiment
@@ -80,6 +81,28 @@ def api_get_project(project_id: str):
     if not p:
         raise HTTPException(status_code=404, detail=f"Project '{project_id}' not found")
     return p
+
+@app.post("/api/product/projects/import-zip")
+async def api_import_project_zip(
+    file: UploadFile = File(...),
+    project_name: str | None = Form(None)
+):
+    try:
+        content = await file.read()
+        res = validate_and_extract_zip(content, project_name=project_name)
+        return res
+    except ZipValidationError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        logger.error(f"ZIP import unexpected error: {e}")
+        raise HTTPException(status_code=500, detail=f"Import failed: {str(e)}")
+
+@app.get("/api/product/projects/{project_id}/file")
+def api_get_project_file_query(project_id: str, path: str):
+    f = get_project_file(project_id, path)
+    if not f:
+        raise HTTPException(status_code=404, detail=f"File '{path}' not found in project '{project_id}'")
+    return f
 
 @app.get("/api/product/projects/{project_id}/files/{file_path:path}")
 def api_get_project_file(project_id: str, file_path: str):
@@ -228,3 +251,4 @@ def api_research_get_experiment(experiment_id: str):
 frontend_dir = ROOT_DIR / "frontend"
 if frontend_dir.is_dir():
     app.mount("/", StaticFiles(directory=str(frontend_dir), html=True), name="frontend")
+

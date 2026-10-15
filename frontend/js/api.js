@@ -1,4 +1,4 @@
-/**
+﻿/**
  * PROVENANCE API Client
  * Single source of truth for all backend communications.
  */
@@ -51,6 +51,24 @@ export const api = {
   getProjectFile: (projectId, filePath) =>
     request(`/api/product/projects/${encodeURIComponent(projectId)}/files/${filePath}`),
 
+  importProjectZip: async (file, projectName = null) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    if (projectName) {
+      formData.append('project_name', projectName);
+    }
+    return request('/api/product/projects/import-zip', {
+      method: 'POST',
+      body: formData
+    });
+  },
+
+  verify: (projectId, version, methods) =>
+    request('/api/verify', {
+      method: 'POST',
+      body: { project_id: projectId, version: String(version), candidate_version: String(version), methods }
+    }),
+
   // Verification Engine
   verifyCandidate: (projectId, version, methods) =>
     request('/api/verify', {
@@ -86,3 +104,4 @@ export const api = {
       body: { name, task_ids: taskIds }
     }),
 };
+
