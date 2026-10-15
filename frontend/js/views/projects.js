@@ -113,7 +113,8 @@ export class ProjectsView {
         userTbody.innerHTML = userProjects.map(p => {
           const fileCount = p.files?.length || 0;
           const invCount = p.contract?.invariants?.length || 0;
-          const statusText = p.verification_supported ? 'Awaiting Verification' : 'Inspection Only (Harness Pending)';
+          const testCount = p.tests?.length || 0;
+          const statusText = testCount > 0 ? `Awaiting Verification (${testCount} tests)` : (p.verification_supported ? 'Awaiting Verification' : 'Inspection Only');
           const statusBadge = 'badge-neutral';
 
           return `

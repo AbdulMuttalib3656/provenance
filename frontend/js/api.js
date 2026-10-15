@@ -1,4 +1,4 @@
-﻿/**
+/**
  * PROVENANCE API Client
  * Single source of truth for all backend communications.
  */
@@ -44,6 +44,15 @@ export const api = {
   // Health & Config
   getHealth: () => request('/api/health'),
   getConfig: () => request('/api/config'),
+  setLLMProvider: (apiKey, model = 'llama-3.3-70b-versatile') =>
+    request('/api/config/llm-provider', {
+      method: 'POST',
+      body: { api_key: apiKey, model }
+    }),
+  testLLMProvider: () =>
+    request('/api/config/llm-provider/test', {
+      method: 'POST'
+    }),
 
   // Product & Projects
   getProjects: () => request('/api/product/projects'),
@@ -63,13 +72,13 @@ export const api = {
     });
   },
 
+  // Verification Engine
   verify: (projectId, version, methods) =>
     request('/api/verify', {
       method: 'POST',
       body: { project_id: projectId, version: String(version), candidate_version: String(version), methods }
     }),
 
-  // Verification Engine
   verifyCandidate: (projectId, version, methods) =>
     request('/api/verify', {
       method: 'POST',
@@ -83,8 +92,30 @@ export const api = {
   },
   getRun: (runId) => request(`/api/runs/${encodeURIComponent(runId)}`),
 
-  // Repair / Diff Inspection
-  getRepairDiff: (projectId) => request(`/api/product/projects/${encodeURIComponent(projectId)}/repair`),
+  // Code Correction & Patch Management
+  proposeRepair: (projectId, version = '1', findingId = null, filePath = null) =>
+    request('/api/repair/propose', {
+      method: 'POST',
+      body: { project_id: projectId, version: String(version), finding_id: findingId, file_path: filePath }
+    }),
+
+  applyRepair: (projectId, baseVersion, filePath, newContent, patchType = 'ai') =>
+    request('/api/repair/apply', {
+      method: 'POST',
+      body: {
+        project_id: projectId,
+        base_version: String(baseVersion),
+        file_path: filePath,
+        new_content: newContent,
+        patch_type: patchType
+      }
+    }),
+
+  getReferenceDiff: (projectId) =>
+    request(`/api/product/projects/${encodeURIComponent(projectId)}/reference-diff`),
+
+  getRepairDiff: (projectId) =>
+    request(`/api/product/projects/${encodeURIComponent(projectId)}/repair`),
 
   // Research Lab & Benchmark Corpus
   getResearchStats: () => request('/api/research/stats'),
@@ -104,4 +135,3 @@ export const api = {
       body: { name, task_ids: taskIds }
     }),
 };
-

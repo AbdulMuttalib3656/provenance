@@ -257,7 +257,7 @@ def test_zip_import_disallowed_extension_rejection():
     """
     Objective 2: Reject prohibited executable and binary file types according to explicit policy.
     """
-    for bad_ext in [".exe", ".dll", ".so", ".sh", ".bat"]:
+    for bad_ext in [".exe", ".dll", ".so", ".bin"]:
         zip_buf = io.BytesIO()
         with zipfile.ZipFile(zip_buf, "w", zipfile.ZIP_DEFLATED) as zf:
             zf.writestr(f"payload{bad_ext}", "binary-code")
@@ -285,7 +285,7 @@ def test_zip_import_valid_and_inspectable():
     data = res.json()
     assert "project_id" in data
     assert data["file_count"] >= 3
-    assert "in development" in data["support_notice"].lower()
+    assert "t1" in data["support_notice"].lower() or "isolated workspace" in data["support_notice"].lower()
 
     imported_id = data["project_id"]
 

@@ -63,8 +63,8 @@ def execute_verification_pipeline(
 
     if not project.get("verification_supported", True):
         raise VerificationRequestError(
-            f"Verification of custom imported project '{project_id}' is not yet supported. "
-            "File inspection and contract specification are active. Automated solver harness synthesis is currently in development."
+            f"Project '{project_id}' verification is not yet supported: automated harness synthesis is in development. "
+            "Add tests (e.g. tests/test_*.py) or define formal invariants in provenance.yaml to enable verification."
         )
 
     # 2. Validate candidate version

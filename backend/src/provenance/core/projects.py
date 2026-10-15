@@ -1,6 +1,8 @@
-﻿from __future__ import annotations
+from __future__ import annotations
+import json
+import os
 from pathlib import Path
-from ..config import ROOT_DIR
+from ..config import ROOT_DIR, get_settings
 from .contracts import load_contract, Contract
 from ..security.sandbox import validate_safe_path
 
@@ -63,24 +65,87 @@ def get_project(project_id: str) -> dict | None:
             files.append(str(f.relative_to(p_dir)).replace("\\", "/"))
     files.sort()
 
+    # Discover test files and source files
+    discovered_tests = [
+        f for f in files
+        if (f.startswith("tests/") or Path(f).name.startswith("test_") or "/tests/" in f)
+        and f.endswith(".py")
+    ]
+    discovered_sources = [
+        f for f in files
+        if f.endswith(".py") and f not in discovered_tests
+    ]
+
+    has_provider = bool(get_settings().groq_api_key or os.getenv("GROQ_API_KEY"))
+
     if project_id in DEMO_PROJECTS:
         meta = DEMO_PROJECTS[project_id]
         name = meta["name"]
         description = meta["description"]
         tags = meta["tags"]
         default_file = meta["default_file"]
-        versions = meta["versions"]
+        versions = list(meta["versions"])
         proj_type = "demo"
         verif_supported = meta.get("verification_supported", True)
+
+        supported_methods = {
+            "t1": {"supported": True, "reason": "Deterministic test suite configured"},
+            "t2": {"supported": project_id == "order-service", "reason": "Hypothesis property harness configured" if project_id == "order-service" else "Requires Hypothesis property harness"},
+            "t3-g": {"supported": project_id == "order-service", "reason": "SMT transition model configured" if project_id == "order-service" else "Requires discrete state machine model"},
+            "t3-l": {"supported": has_provider, "reason": "Provider configured in settings" if has_provider else "Requires LLM provider configured in Settings"}
+        }
     else:
-        # Imported project
+        # User-imported project
         name = project_id.replace("custom-", "").replace("-", " ").title()
-        description = "User-imported project."
+        description = f"User-imported project containing {len(files)} files."
         tags = ["imported", "custom"]
-        default_file = files[0] if files else "provenance.yaml"
+        default_file = discovered_sources[0] if discovered_sources else (discovered_tests[0] if discovered_tests else (files[0] if files else "provenance.yaml"))
+
+        # Version tracking for custom project
         versions = ["1"]
+        meta_json_path = p_dir / ".provenance_meta.json"
+        if meta_json_path.is_file():
+            try:
+                m_data = json.loads(meta_json_path.read_text(encoding="utf-8"))
+                versions = list(m_data.get("versions", ["1"]))
+                name = m_data.get("name", name)
+                description = m_data.get("description", description)
+            except Exception:
+                pass
+        else:
+            # Check for candidate versions in filenames
+            for f in files:
+                if "_v2" in f and "2" not in versions:
+                    versions.append("2")
+                elif "_v3" in f and "3" not in versions:
+                    versions.append("3")
+
         proj_type = "imported"
-        verif_supported = False
+        # Custom project verification is supported if deterministic tests are present!
+        has_contract = contract is not None and len(contract.invariants) > 0
+        verif_supported = len(discovered_tests) > 0 or has_contract
+
+        has_t2_harness = (p_dir / "verification" / "hypothesis_harness.py").is_file() or any("hypo" in f.lower() for f in files)
+        has_t3g_model = (p_dir / "verification" / "smt_model.py").is_file() or any("smt" in f.lower() for f in files)
+
+        supported_methods = {
+            "t1": {
+                "supported": len(discovered_tests) > 0,
+                "reason": f"Discovered {len(discovered_tests)} test file(s)" if discovered_tests else "No test_*.py files discovered"
+            },
+            "t2": {
+                "supported": has_t2_harness,
+                "reason": "Hypothesis harness present" if has_t2_harness else "Requires Hypothesis property harness (verification/hypothesis_harness.py)"
+            },
+            "t3-g": {
+                "supported": has_t3g_model,
+                "reason": "SMT model present" if has_t3g_model else "Requires discrete state machine model (verification/smt_model.py)"
+            },
+            "t3-l": {
+                "supported": has_provider,
+                "reason": "Provider configured in settings" if has_provider else "Requires LLM provider configured in Settings"
+            }
+        }
 
     return {
         "project_id": project_id,
@@ -91,9 +156,29 @@ def get_project(project_id: str) -> dict | None:
         "versions": versions,
         "type": proj_type,
         "verification_supported": verif_supported,
+        "supported_methods": supported_methods,
         "contract": contract.model_dump() if contract else None,
         "files": files,
+        "tests": discovered_tests,
+        "sources": discovered_sources,
     }
+
+def add_project_version(project_id: str, new_version: str) -> None:
+    p_dir = get_project_dir(project_id)
+    if not p_dir or not p_dir.is_dir():
+        return
+    meta_json_path = p_dir / ".provenance_meta.json"
+    m_data = {}
+    if meta_json_path.is_file():
+        try:
+            m_data = json.loads(meta_json_path.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    versions = list(m_data.get("versions", ["1"]))
+    if str(new_version) not in versions:
+        versions.append(str(new_version))
+    m_data["versions"] = versions
+    meta_json_path.write_text(json.dumps(m_data, indent=2), encoding="utf-8")
 
 def list_projects() -> list[dict]:
     res = [get_project(pid) for pid in DEMO_PROJECTS if get_project(pid) is not None]

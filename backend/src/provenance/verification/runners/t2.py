@@ -8,7 +8,8 @@ from .base import MethodResult, MethodFinding, VerificationStatus
 
 def run_t2_verification(project_id: str, version: str = "1", timeout_s: int = 30) -> MethodResult:
     t0 = time.perf_counter()
-    p_dir = ROOT_DIR / "projects" / project_id
+    from ...core.projects import get_project_dir
+    p_dir = get_project_dir(project_id)
     if not p_dir.is_dir():
         return MethodResult(
             method="t2",
