@@ -1,8 +1,10 @@
 from __future__ import annotations
+import difflib
 import logging
 from pathlib import Path
 from fastapi import FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from ..config import get_settings, ROOT_DIR
 from ..core.projects import list_projects, get_project, get_project_file
@@ -85,6 +87,46 @@ def api_get_project_file(project_id: str, file_path: str):
     if not f:
         raise HTTPException(status_code=404, detail=f"File '{file_path}' not found in project '{project_id}'")
     return f
+
+@app.get("/api/product/projects/{project_id}/history")
+def api_get_project_history(project_id: str):
+    p = get_project(project_id)
+    if not p:
+        raise HTTPException(status_code=404, detail=f"Project '{project_id}' not found")
+    return list_runs(project_id)
+
+@app.get("/api/product/projects/{project_id}/repair")
+def api_get_project_repair(project_id: str):
+    p = get_project(project_id)
+    if not p:
+        raise HTTPException(status_code=404, detail=f"Project '{project_id}' not found")
+    if "2" not in p.get("versions", []):
+        raise HTTPException(status_code=404, detail=f"No repaired candidate version available for '{project_id}'")
+
+    v1_file = get_project_file(project_id, p["default_file"])
+    v2_name = p["default_file"].replace(".py", "_v2.py")
+    v2_file = get_project_file(project_id, v2_name)
+    if not v1_file or not v2_file:
+        raise HTTPException(status_code=404, detail="Candidate source files not found for repair comparison")
+
+    v1_lines = v1_file["content"].splitlines(keepends=True)
+    v2_lines = v2_file["content"].splitlines(keepends=True)
+    diff = "".join(difflib.unified_diff(
+        v1_lines, v2_lines,
+        fromfile=f"a/{p['default_file']} (Candidate v1)",
+        tofile=f"b/{v2_name} (Candidate v2 - Repaired)"
+    ))
+
+    return {
+        "project_id": project_id,
+        "original_version": "1",
+        "proposed_version": "2",
+        "original_file": p["default_file"],
+        "repaired_file": v2_name,
+        "diff": diff,
+        "verification_status": "unverified",
+        "description": "Proposed patch resolving state machine invariant violations. Note: Not verified until verification suite is executed."
+    }
 
 @app.post("/api/verify")
 def api_verify(request: VerificationRequest):
@@ -178,3 +220,11 @@ def api_research_get_experiment(experiment_id: str):
     if not exp:
         raise HTTPException(status_code=404, detail=f"Experiment '{experiment_id}' not found")
     return exp
+
+# ==============================================================================
+# Static Frontend Serving
+# ==============================================================================
+
+frontend_dir = ROOT_DIR / "frontend"
+if frontend_dir.is_dir():
+    app.mount("/", StaticFiles(directory=str(frontend_dir), html=True), name="frontend")
