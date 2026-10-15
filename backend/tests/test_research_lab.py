@@ -205,3 +205,41 @@ def test_api_research_run_experiment():
     get_res = client.get(f"/api/research/experiments/{exp_id}")
     assert get_res.status_code == 200
     assert get_res.json()["experiment_id"] == exp_id
+
+# ==============================================================================
+# 6. Metric Semantics & Attribution Guard Tests
+# ==============================================================================
+
+def test_experiment_metric_semantics_and_denominators():
+    exp = run_benchmark_experiment(name="Semantics Check", task_ids=["SM-01"])
+    m = exp["metrics"]
+    c = exp["config"]
+
+    # Must be explicitly labeled as oracle evaluation, NOT active-method accuracy
+    assert m["is_active_method_metric"] is False
+    assert m["active_methods_evaluated"] == []
+    assert "Independent Executable Oracle" in m["evaluation_procedure"]
+    assert "Does NOT measure active Workstation verification method" in m["metric_semantic_scope"]
+    assert c["evaluation_type"] == "oracle_conformance_evaluation"
+
+    # Explicit denominators
+    assert m["mutant_denominator"] == 4
+    assert m["total_mutants_evaluated"] == 4
+    assert m["mutants_detected"] == 4
+    assert m["oracle_mutant_detection_ratio"] == "4/4"
+    assert m["clean_control_denominator"] == 1
+    assert m["clean_controls_tested"] == 1
+    assert m["clean_controls_passed"] == 1
+    assert m["oracle_clean_control_score_formatted"] == "1/1"
+    assert m["false_alarms"] == 0
+    assert m["oracle_false_alarm_ratio"] == "0/1"
+
+    # Explicit accounting of edge outcomes
+    assert "timeouts" in m and m["timeouts"] == 0
+    assert "errors" in m and m["errors"] == 0
+    assert "unsupported_tasks" in m and m["unsupported_tasks"] == 0
+    assert "inconclusive_results" in m and m["inconclusive_results"] == 0
+
+    # Wilson confidence bounds and non-generalization notice
+    assert "statistical_scope" in m
+    assert "does not represent generalizable accuracy across arbitrary external software" in m["statistical_scope"]

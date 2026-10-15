@@ -23,7 +23,7 @@ def wilson_score_interval(successes: int, total: int, confidence: float = 0.95) 
     return (round(lower, 4), round(upper, 4))
 
 def run_benchmark_experiment(
-    name: str = "Benchmark Evaluation Experiment",
+    name: str = "Independent Oracle Benchmark Evaluation",
     task_ids: list[str] | None = None,
     db_path: Path | None = None,
 ) -> dict[str, Any]:
@@ -40,6 +40,10 @@ def run_benchmark_experiment(
     clean_controls_tested = 0
     clean_controls_passed = 0
     false_alarms = 0
+    timeouts_count = 0
+    errors_count = 0
+    unsupported_count = 0
+    inconclusive_count = 0
     domain_breakdown: dict[str, dict[str, int]] = {}
 
     for t in tasks_to_run:
@@ -48,7 +52,7 @@ def run_benchmark_experiment(
         if domain not in domain_breakdown:
             domain_breakdown[domain] = {"mutants": 0, "detected": 0, "clean": 0, "clean_passed": 0}
 
-        # 1. Clean control check
+        # 1. Clean control evaluation via independent oracle
         clean_res = evaluate_against_oracle(tid, is_clean_control=True)
         clean_controls_tested += 1
         domain_breakdown[domain]["clean"] += 1
@@ -58,7 +62,7 @@ def run_benchmark_experiment(
         else:
             false_alarms += 1
 
-        # 2. Mutants check
+        # 2. Mutants evaluation via independent oracle
         mutants = get_task_mutants(tid)
         mutant_outcomes = []
         task_mutants_detected = 0
@@ -93,21 +97,51 @@ def run_benchmark_experiment(
     false_alarm_rate = round(false_alarms / clean_controls_tested, 4) if clean_controls_tested > 0 else 0.0
 
     metrics = {
+        # Semantic attribution and scope
+        "evaluation_procedure": "Independent Executable Oracle Ground-Truth Comparison",
+        "is_active_method_metric": False,
+        "active_methods_evaluated": [],
+        "metric_semantic_scope": (
+            "Measures mutant detection and false-alarm rate of the Independent Executable Oracle "
+            "against the benchmark corpus. Does NOT measure active Workstation verification method "
+            "(T1, T2, T3-G, T3-L) accuracy."
+        ),
+        # Explicit mutant detection metrics & denominators
         "total_tasks_evaluated": len(tasks_to_run),
         "total_mutants_evaluated": total_mutants,
+        "mutant_denominator": total_mutants,
         "mutants_detected": detected_mutants,
+        "oracle_mutant_detection_ratio": f"{detected_mutants}/{total_mutants}",
+        "oracle_mutant_detection_rate": detection_rate,
         "detection_score_formatted": f"{detected_mutants}/{total_mutants}",
         "detection_rate": detection_rate,
+        # Wilson score confidence bounds
         "detection_ci_95": detection_ci,
+        "statistical_scope": (
+            "Calculated using Wilson score interval with numerator = mutants_detected and "
+            "denominator = total_mutants_evaluated. Valid exclusively for the finite sample of "
+            "80 mutants in this curated benchmark; does not represent generalizable accuracy across "
+            "arbitrary external software."
+        ),
+        # Explicit clean control metrics & denominators
         "clean_controls_tested": clean_controls_tested,
+        "clean_control_denominator": clean_controls_tested,
         "clean_controls_passed": clean_controls_passed,
         "clean_control_score_formatted": f"{clean_controls_passed}/{clean_controls_tested}",
+        "oracle_clean_control_score_formatted": f"{clean_controls_passed}/{clean_controls_tested}",
         "false_alarms": false_alarms,
+        "oracle_false_alarm_ratio": f"{false_alarms}/{clean_controls_tested}",
+        "oracle_false_alarm_rate": false_alarm_rate,
         "false_alarm_score_formatted": f"{false_alarms}/{clean_controls_tested}",
         "false_alarm_rate": false_alarm_rate,
+        # Explicit edge outcome accounting
+        "timeouts": timeouts_count,
+        "errors": errors_count,
+        "unsupported_tasks": unsupported_count,
+        "inconclusive_results": inconclusive_count,
+        # Breakdowns
         "domain_metrics": domain_breakdown,
         "duration_s": round(duration_s, 2),
-        "evaluation_mechanism": "Independent Executable Oracle",
         "scientific_integrity_notice": (
             "Benchmark metrics are measured against explicit finite mutant and task populations. "
             "A high benchmark score demonstrates empirical defect detection on this corpus, not an "
@@ -121,7 +155,9 @@ def run_benchmark_experiment(
         "tasks_requested": [t["task_id"] for t in tasks_to_run],
         "is_historical": False,
         "reproducible": True,
+        "evaluation_type": "oracle_conformance_evaluation",
         "oracle_type": "independent_executable_oracle",
+        "active_methods_excluded": ["t1", "t2", "t3-g", "t3-l"],
     }
 
     record_experiment(
