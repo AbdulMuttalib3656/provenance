@@ -208,3 +208,16 @@ def test_api_verify_endpoint_rejects_invalid_version():
     res = client.post("/api/verify", json=req)
     assert res.status_code == 400
     assert "Invalid version" in res.json()["detail"]
+
+def test_defect_correlation_and_accounting():
+    res = execute_verification_pipeline("order-service", version="1", methods=["t1", "t2", "t3-g"])
+    assert res["status"] == "failed"
+    assert res["fault_count"] == 7
+    summary = res["summary"]
+    defect_analysis = summary["defect_analysis"]
+    assert defect_analysis["unique_defects_count"] == 3
+    assert defect_analysis["total_finding_instances"] == 7
+    clusters = defect_analysis["defect_clusters"]
+    assert any("cancelled_orders_cannot_ship" in k for k in clusters)
+    assert any("payment_cannot_be_captured_twice" in k for k in clusters)
+    assert any("ship_requires_payment" in k for k in clusters)

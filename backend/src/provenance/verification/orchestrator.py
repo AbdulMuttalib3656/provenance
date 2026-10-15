@@ -18,6 +18,37 @@ from .runners import (
 class VerificationRequestError(ValueError):
     pass
 
+def correlate_findings(results: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    """Group method-level findings into shared root-cause defect clusters."""
+    clusters: dict[str, list[dict[str, Any]]] = {}
+    for method_name, r in results.items():
+        for f in r.get("findings", []):
+            raw_prop = f.get("property_id", "")
+            norm_key = raw_prop.replace("test_", "").strip().lower()
+            if "cancelled_order" in norm_key or norm_key == "cancelled_orders_cannot_ship":
+                defect_id = "DEFECT-ORD-01 (cancelled_orders_cannot_ship)"
+            elif "captured_twice" in norm_key or "capture_payment" in norm_key:
+                defect_id = "DEFECT-ORD-02 (payment_cannot_be_captured_twice)"
+            elif "requires_payment" in norm_key or "unpaid" in norm_key:
+                defect_id = "DEFECT-ORD-03 (ship_requires_payment)"
+            else:
+                defect_id = f"DEFECT-{norm_key}"
+
+            if defect_id not in clusters:
+                clusters[defect_id] = []
+            clusters[defect_id].append({
+                "method": method_name,
+                "property_id": raw_prop,
+                "description": f.get("description"),
+                "counterexample": f.get("counterexample"),
+            })
+
+    return {
+        "unique_defects_count": len(clusters),
+        "total_finding_instances": sum(len(items) for items in clusters.values()),
+        "defect_clusters": clusters,
+    }
+
 def execute_verification_pipeline(
     project_id: str,
     version: str = "1",
@@ -40,7 +71,7 @@ def execute_verification_pipeline(
     # 3. Validate methods
     if not methods:
         methods = ["t1"]
-    
+
     clean_methods = []
     for m in methods:
         m_clean = m.strip().lower()
@@ -108,18 +139,22 @@ def execute_verification_pipeline(
     run_id = f"run-{uuid.uuid4().hex[:12]}"
     created_at = datetime.now(timezone.utc).isoformat()
 
+    defect_analysis = correlate_findings(results)
+
     summary = {
         "pipeline_duration_s": pipeline_duration,
         "methods_requested": clean_methods,
         "total_faults_detected": total_faults,
+        "unique_defects_count": defect_analysis["unique_defects_count"],
+        "defect_analysis": defect_analysis,
         "passed_methods": [m for m, r in results.items() if r["status"] == "passed"],
         "failed_methods": [m for m, r in results.items() if r["status"] == "failed"],
         "unsupported_methods": [m for m, r in results.items() if r["status"] == "unsupported"],
         "candidate_info": {
             "project_id": project_id,
             "version": str(version),
-            "name": project["name"]
-        }
+            "name": project["name"],
+        },
     }
 
     # 5. Persist run record
@@ -131,7 +166,7 @@ def execute_verification_pipeline(
         methods=clean_methods,
         fault_count=total_faults,
         summary=summary,
-        path=db_path
+        path=db_path,
     )
 
     return {
