@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="100%" height="100%">
+  <defs>
+    <linearGradient id="charcoalStem" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#282E2B" />
+      <stop offset="100%" stop-color="#151A18" />
+    </linearGradient>
+    <linearGradient id="copperRibbon" x1="0%" y1="0%" x2="100%" y2="80%">
+      <stop offset="0%" stop-color="#E5874E" />
+      <stop offset="45%" stop-color="#CA6632" />
+      <stop offset="100%" stop-color="#A54C22" />
+    </linearGradient>
+    <linearGradient id="ribbonHighlight" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#F29F6B" />
+      <stop offset="100%" stop-color="#CA6632" />
+    </linearGradient>
+    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#151A18B"
+flood-opacity="0.25" />
+    </filter>
+  </defs>
+  <g id="orbital-arcs" opacity="0.85">
+    <ellipse cx="100" cy="100" rx="82" ry="46" fill="none" stroke="#D5CCC0" stroke-width="1.5" transform="rotate(-28 100 100)" />
+    <ellipse cx="100" cy="100" rx="68" ry="34" fill="none" stroke="#E3DBD0" stroke-width="1.2" stroke-dasharray="3 3" transform="rotate(32 100 100)" />
+    <circle cx="168" cy="62" r="3.5" fill="#CA6632" />
+    <circle cx="34" cy="138" r="3.0" fill="#CA6632" />
+    <circle cx="145" cy="142" r="2.5" fill="#E5874E" />
+    <circle cx="58" cy="66" r="2.0" fill="#998C7F" />
+  </g>
+  <g id="monogram-p">
+    <rect x="52" y="46" width="24" height="108" rx="4" fill="url(#charcoalStem)" />
+    <path d="M 76 46 L 112 46 C 142 46, 156 64, 156 86 C 156 108, 140 122, 112 122 L 76 122 L 76 98 L 108 98 C 124 98, 131 92, 131 84 C 131 76, 122 70, 106 70 L 76 70 Z" fill="url(#copperRibbon)" />
+    <path d="M 68 46 L 118 46 C 146 46, 158 64, 158 84 C 158 94, 153 104, 142 112 C 134 100, 128 88, 118 80 C 106 70, 90 68, 68 68 Z" fill="url(#ribbonHighlight)" opacity="0.9" />
+    <g id="checkmark-badge" filter="url(#softShadow)">
+      <circle cx="106" cy="85" r="20" fill="#FDFBF7" stroke="#ECE5D8" stroke-width="1.5" />
+      <path d="M 97 85 L 103 91 L 116 77" fill="none" stroke="#CA6632" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+  </g>
+</svg>

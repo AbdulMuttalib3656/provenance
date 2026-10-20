@@ -72,6 +72,26 @@ export const api = {
     });
   },
 
+
+  // Project Analysis & Readiness Layer
+  getProjectAnalysis: (projectId) =>
+    request(`/api/product/projects/${encodeURIComponent(projectId)}/analysis`),
+
+  getProjectReadiness: (projectId) =>
+    request(`/api/product/projects/${encodeURIComponent(projectId)}/readiness`),
+
+  prepareArtifact: (projectId, method, options = {}) =>
+    request(`/api/product/projects/${encodeURIComponent(projectId)}/prepare`, {
+      method: 'POST',
+      body: { method, options }
+    }),
+
+  approveArtifact: (projectId, method, approvedCode = null) =>
+    request(`/api/product/projects/${encodeURIComponent(projectId)}/approve-artifact`, {
+      method: 'POST',
+      body: { method, approved_code: approvedCode }
+    }),
+
   // Verification Engine
   verify: (projectId, version, methods) =>
     request('/api/verify', {

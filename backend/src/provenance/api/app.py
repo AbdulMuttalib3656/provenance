@@ -180,6 +180,63 @@ def api_get_project_repair(project_id: str):
 # LLM Provider Configuration & Connection Endpoints
 # ==============================================================================
 
+# ==============================================================================
+# Verification Readiness & Preparation Endpoints
+# ==============================================================================
+
+class PrepareRequest(BaseModel):
+    method: str
+    options: dict = Field(default_factory=dict)
+
+class ApproveArtifactRequest(BaseModel):
+    method: str
+    approved_code: str | None = None
+
+@app.get("/api/product/projects/{project_id}/analysis")
+def api_get_project_analysis(project_id: str):
+    from ..core.analyzer import analyze_project
+    try:
+        return analyze_project(project_id)
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    except Exception as e:
+        logger.error(f"Project analysis failed: {e}")
+        raise HTTPException(status_code=500, detail=f"Analysis failed: {str(e)}")
+
+@app.get("/api/product/projects/{project_id}/readiness")
+def api_get_project_readiness(project_id: str):
+    from ..core.readiness import assess_readiness
+    try:
+        return assess_readiness(project_id)
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    except Exception as e:
+        logger.error(f"Readiness assessment failed: {e}")
+        raise HTTPException(status_code=500, detail=f"Readiness assessment failed: {str(e)}")
+
+@app.post("/api/product/projects/{project_id}/prepare")
+def api_prepare_project_artifact(project_id: str, req: PrepareRequest):
+    from ..core.preparation import prepare_artifact, PreparationError
+    try:
+        return prepare_artifact(project_id, req.method, req.options)
+    except PreparationError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        logger.error(f"Artifact preparation failed: {e}")
+        raise HTTPException(status_code=500, detail=f"Artifact preparation failed: {str(e)}")
+
+@app.post("/api/product/projects/{project_id}/approve-artifact")
+def api_approve_project_artifact(project_id: str, req: ApproveArtifactRequest):
+    from ..core.preparation import approve_artifact, PreparationError
+    try:
+        return approve_artifact(project_id, req.method, req.approved_code)
+    except PreparationError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        logger.error(f"Artifact approval failed: {e}")
+        raise HTTPException(status_code=500, detail=f"Artifact approval failed: {str(e)}")
+
+
 @app.post("/api/config/llm-provider")
 def api_set_llm_provider(req: LLMKeyConfigRequest):
     key = req.api_key.strip()

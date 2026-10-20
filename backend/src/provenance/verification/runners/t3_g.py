@@ -9,20 +9,12 @@ def run_t3_g_verification(project_id: str, version: str = "1", timeout_s: int = 
     t0 = time.perf_counter()
     from ...core.projects import get_project_dir
     p_dir = get_project_dir(project_id)
-    if not p_dir.is_dir():
+    if not p_dir or not p_dir.is_dir():
         return MethodResult(
             method="t3-g",
             status=VerificationStatus.ERROR,
             error_message=f"Project directory '{project_id}' does not exist",
             duration_s=0.0
-        )
-
-    if project_id != "order-service":
-        return MethodResult(
-            method="t3-g",
-            status=VerificationStatus.UNSUPPORTED,
-            duration_s=time.perf_counter() - t0,
-            details={"message": f"T3-G Bounded SMT Verification is unsupported for project '{project_id}'"}
         )
 
     model_path = p_dir / "verification" / "smt_model.py"
@@ -31,7 +23,7 @@ def run_t3_g_verification(project_id: str, version: str = "1", timeout_s: int = 
             method="t3-g",
             status=VerificationStatus.UNSUPPORTED,
             duration_s=time.perf_counter() - t0,
-            details={"message": f"No SMT model found at {model_path}"}
+            details={"message": f"T3-G Bounded SMT Verification is unsupported for project '{project_id}': no SMT model found at {model_path}. Use Preparation Workspace to synthesize a Z3 transition model."}
         )
 
     try:
@@ -41,10 +33,20 @@ def run_t3_g_verification(project_id: str, version: str = "1", timeout_s: int = 
         smt_mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(smt_mod)
 
-        # Run bounded SMT verification
         bound_steps = 6
         timeout_ms = int(timeout_s * 1000)
-        res = smt_mod.verify_order_service_smt(version=str(version), max_steps=bound_steps, timeout_ms=timeout_ms)
+
+        if hasattr(smt_mod, "verify_order_service_smt"):
+            res = smt_mod.verify_order_service_smt(version=str(version), max_steps=bound_steps, timeout_ms=timeout_ms)
+        elif hasattr(smt_mod, "verify_bounded_smt"):
+            res = smt_mod.verify_bounded_smt(version=str(version), max_steps=bound_steps, timeout_ms=timeout_ms)
+        else:
+            return MethodResult(
+                method="t3-g",
+                status=VerificationStatus.UNSUPPORTED,
+                error_message="SMT model file does not expose standard verification entry point (verify_order_service_smt or verify_bounded_smt).",
+                duration_s=time.perf_counter() - t0
+            )
 
         duration = time.perf_counter() - t0
         solver_status = res.get("solver_status")

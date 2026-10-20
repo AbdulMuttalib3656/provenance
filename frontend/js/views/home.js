@@ -9,9 +9,9 @@
       <div class="landing-page">
         <!-- Top Public Navigation Header -->
         <header class="landing-header">
-          <div class="landing-brand" role="banner">
-            <div class="brand-badge" style="width: 22px; height: 22px; border-radius: 4px; background: var(--accent-primary);"></div>
-            <span class="landing-brand-title" style="font-weight: 800; font-size: 17px; letter-spacing: 0.5px; color: var(--text-primary); margin-left: 8px;">PROVENANCE</span>
+          <div class="landing-brand" role="banner" style="display: flex; align-items: center; gap: 10px;">
+            <img src="assets/branding/logo_mark.svg" alt="PROVENANCE Mark" style="width: 28px; height: 28px;">
+            <span class="landing-brand-title" style="font-weight: 800; font-size: 18px; letter-spacing: 1px; color: var(--text-primary);">PROVEN<span style="color: var(--accent-primary);">A</span>NCE</span>
           </div>
 
           <nav class="landing-nav" role="navigation" aria-label="Public Navigation">

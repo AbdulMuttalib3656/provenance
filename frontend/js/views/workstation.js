@@ -45,6 +45,21 @@ export class WorkstationView {
         </div>
       </div>
 
+      <!-- Verification Readiness & Preparation Bar -->
+      <div class="readiness-summary-bar" id="ws-readiness-bar" style="background: var(--bg-surface); border: 1px solid var(--border-light); border-radius: 6px; padding: 10px 16px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; font-size: 12px;">
+        <div style="display: flex; align-items: center; gap: 14px;">
+          <span style="font-weight: 700; color: var(--text-primary); text-transform: uppercase; letter-spacing: 0.5px; font-size: 11px;">Verification Readiness:</span>
+          <div id="readiness-badges-container" style="display: flex; gap: 8px; align-items: center;">
+            <span class="badge badge-neutral">Loading readiness...</span>
+          </div>
+        </div>
+        <div id="readiness-actions-container" style="display: flex; gap: 8px; align-items: center;">
+          <button id="ws-open-prep-btn" class="btn btn-secondary" style="font-size: 11px; padding: 4px 10px;">
+            <span>Preparation Workspace</span>
+          </button>
+        </div>
+      </div>
+
       <!-- Main Layout Body: Dual-Tier Integrated Engineering Dashboard -->
       <div class="workstation-dashboard-wrapper">
         <!-- Upper Tier: Three-Column Grid -->
@@ -167,6 +182,7 @@ export class WorkstationView {
       await this.loadCurrentFile();
       this.renderSpecPanel();
       this.resetVerificationUI();
+        await this.loadReadiness();
     });
 
     versionSelect.addEventListener('change', async (e) => {
@@ -174,6 +190,7 @@ export class WorkstationView {
       await this.loadFileTree();
       await this.loadCurrentFile();
       this.resetVerificationUI();
+        await this.loadReadiness();
     });
 
     verifyBtn.addEventListener('click', async () => {
@@ -195,6 +212,13 @@ export class WorkstationView {
     viewSpecBtn.addEventListener('click', () => {
       this.openSpecModal();
     });
+
+    const openPrepBtn = this.container.querySelector('#ws-open-prep-btn');
+    if (openPrepBtn) {
+      openPrepBtn.addEventListener('click', () => {
+        this.openPreparationWorkspace();
+      });
+    }
   }
 
   async loadInitialData() {
@@ -223,6 +247,7 @@ export class WorkstationView {
         await this.loadCurrentFile();
         this.renderSpecPanel();
         this.resetVerificationUI();
+        await this.loadReadiness();
       }
     } catch (err) {
       this.showToast(`Failed loading projects: ${err.message}`, 'error');
@@ -872,6 +897,7 @@ export class WorkstationView {
 
       // Reset verification UI: Do NOT automatically mark verified!
       this.resetVerificationUI();
+        await this.loadReadiness();
       const banner = this.container.querySelector('#ws-results-banner');
       banner.className = 'faults-summary-banner';
       banner.textContent = `Candidate V${this.selectedVersion} loaded. Click "Run Verification" to evaluate repaired code.`;
@@ -910,6 +936,7 @@ export class WorkstationView {
         await this.loadFileTree();
         await this.loadCurrentFile();
         this.resetVerificationUI();
+        await this.loadReadiness();
         this.showToast('Reference Candidate V2 selected. Click "Run Verification" to verify.', 'info');
       });
 
@@ -942,6 +969,195 @@ ${(spec?.invariants || []).map(inv => `  - id: "${inv.id}"\n    description: "${
   closeModal() {
     const backdrop = document.getElementById('modal-backdrop');
     if (backdrop) backdrop.style.display = 'none';
+  }
+
+
+  async loadReadiness() {
+    if (!this.selectedProject) return;
+    const container = this.container.querySelector('#readiness-badges-container');
+    if (!container) return;
+    try {
+      const r = await api.getProjectReadiness(this.selectedProject.project_id);
+      this.currentReadiness = r;
+      const methods = r.methods || {};
+      
+      let badgesHtml = '';
+      const methodLabels = {
+        't1': 'T1 Tests',
+        't2': 'T2 Hypothesis',
+        't3-g': 'T3-G SMT',
+        't3-l': 'T3-L Formalization'
+      };
+
+      for (const [m, info] of Object.entries(methods)) {
+        let badgeClass = 'badge-neutral';
+        if (info.state === 'READY') badgeClass = 'badge-success';
+        else if (info.state === 'REQUIRES_PREPARATION') badgeClass = 'badge-warning';
+        else if (info.state === 'REQUIRES_USER_INPUT') badgeClass = 'badge-warning';
+        else if (info.state === 'UNSUPPORTED') badgeClass = 'badge-neutral';
+
+        badgesHtml += `
+          <div class="readiness-chip" style="display: inline-flex; align-items: center; gap: 4px; background: var(--bg-surface-alt); padding: 2px 6px; border-radius: 4px; border: 1px solid var(--border-subtle); cursor: pointer;" title="${escapeHtml(info.reason || '')}" data-method="${m}">
+            <span style="font-weight: 600; font-size: 11px;">${methodLabels[m] || m}:</span>
+            <span class="badge ${badgeClass}" style="font-size: 9.5px; padding: 1px 5px;">${info.state}</span>
+          </div>
+        `;
+      }
+      container.innerHTML = badgesHtml;
+
+      // Allow clicking chips to open preparation workspace
+      container.querySelectorAll('.readiness-chip').forEach(chip => {
+        chip.addEventListener('click', (e) => {
+          const m = e.currentTarget.getAttribute('data-method');
+          this.openPreparationWorkspace(m);
+        });
+      });
+    } catch (err) {
+      container.innerHTML = `<span style="font-size: 11px; color: var(--text-muted);">Readiness check skipped</span>`;
+    }
+  }
+
+  async openPreparationWorkspace(method = 't1') {
+    if (!this.selectedProject) return;
+    const projectId = this.selectedProject.project_id;
+    
+    let readiness = null;
+    let analysis = null;
+    try {
+      [readiness, analysis] = await Promise.all([
+        api.getProjectReadiness(projectId),
+        api.getProjectAnalysis(projectId)
+      ]);
+    } catch (err) {
+      this.showToast(`Failed loading project data: ${err.message}`, 'error');
+      return;
+    }
+
+    const currentMethod = method || 't1';
+    const methodInfo = readiness.methods[currentMethod] || {};
+
+    const title = `Verification Readiness & Preparation Workspace`;
+    const bodyHtml = `
+      <div style="font-size: 12.5px; line-height: 1.5;">
+        <div style="display: flex; gap: 8px; border-bottom: 1px solid var(--border-light); padding-bottom: 10px; margin-bottom: 14px;">
+          ${['t1', 't2', 't3-g', 't3-l'].map(m => {
+            const isSel = m === currentMethod;
+            const state = readiness.methods[m]?.state || 'UNKNOWN';
+            const stateColor = state === 'READY' ? '#2D7A4F' : (state === 'REQUIRES_PREPARATION' ? '#B85E32' : '#68716D');
+            return `<button class="btn ${isSel ? 'btn-primary' : 'btn-secondary'} prep-tab-btn" data-method="${m}" style="font-size: 11.5px; padding: 4px 10px;">
+              ${m.toUpperCase()} <span style="font-size: 9px; opacity: 0.9; margin-left: 4px; color: ${isSel ? '#FFF' : stateColor};">(${state})</span>
+            </button>`;
+          }).join('')}
+        </div>
+
+        <div style="background: var(--bg-surface-alt); border-radius: 6px; padding: 12px; margin-bottom: 14px;">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+            <span style="font-weight: 700;">Status: <span class="badge ${methodInfo.state === 'READY' ? 'badge-success' : 'badge-warning'}">${methodInfo.state}</span></span>
+            <span style="color: var(--text-muted); font-size: 11px;">Lifecycle: <strong>${methodInfo.lifecycle || 'NOT_STARTED'}</strong></span>
+          </div>
+          <div style="margin-bottom: 6px; color: var(--text-secondary);">${escapeHtml(methodInfo.reason || '')}</div>
+          <div style="font-size: 11px; color: var(--text-muted);">
+            <strong>Next Action:</strong> ${escapeHtml(methodInfo.next_action || '')}<br>
+            <strong>Scope & Limitations:</strong> ${escapeHtml(methodInfo.limitations || '')}
+          </div>
+        </div>
+
+        ${analysis.ambiguities && analysis.ambiguities.length > 0 ? `
+          <div style="background: #FEF8EC; border: 1px solid #FBE1AD; border-radius: 6px; padding: 10px; margin-bottom: 14px;">
+            <strong style="color: #B27B18;">Ambiguous Requirement Detected:</strong>
+            <p style="margin: 4px 0 8px 0; font-size: 11.5px;">${escapeHtml(analysis.ambiguities[0].snippet)}</p>
+            <div style="font-weight: 600; font-size: 11.5px; margin-bottom: 4px;">${escapeHtml(analysis.ambiguities[0].question)}</div>
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+              ${analysis.ambiguities[0].options.map((opt, idx) => `
+                <label style="font-size: 11px; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+                  <input type="radio" name="ambiguity-option" value="${escapeHtml(opt)}" ${idx === 0 ? 'checked' : ''}>
+                  ${escapeHtml(opt)}
+                </label>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
+
+        <div id="prep-artifact-container" style="display: none; margin-bottom: 12px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+            <span style="font-weight: 600; font-size: 11px;">Synthesized Verification Artifact Preview:</span>
+            <span id="prep-syntax-badge" class="badge badge-success" style="font-size: 9.5px;">Syntax: VALID</span>
+          </div>
+          <textarea id="prep-code-editor" style="width: 100%; height: 180px; font-family: var(--font-mono); font-size: 11px; padding: 8px; border: 1px solid var(--border-light); border-radius: 4px; background: var(--bg-code); color: var(--text-code); resize: vertical;"></textarea>
+        </div>
+      </div>
+    `;
+
+    const footerHtml = `
+      <button class="btn btn-primary" id="prep-synthesize-btn">Synthesize Artifact</button>
+      <button class="btn btn-success" id="prep-approve-btn" style="display: none;">Approve & Mark Ready</button>
+      <button class="btn btn-secondary" id="prep-close-btn">Close</button>
+    `;
+
+    this.openModal(title, bodyHtml, footerHtml);
+
+    document.querySelectorAll('.prep-tab-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const m = e.currentTarget.getAttribute('data-method');
+        this.closeModal();
+        this.openPreparationWorkspace(m);
+      });
+    });
+
+    document.getElementById('prep-close-btn')?.addEventListener('click', () => this.closeModal());
+
+    const synthBtn = document.getElementById('prep-synthesize-btn');
+    const approveBtn = document.getElementById('prep-approve-btn');
+    const containerEl = document.getElementById('prep-artifact-container');
+    const editorEl = document.getElementById('prep-code-editor');
+
+    synthBtn?.addEventListener('click', async () => {
+      try {
+        synthBtn.disabled = true;
+        synthBtn.textContent = 'Synthesizing...';
+        
+        let clarificationChoice = null;
+        const selectedRadio = document.querySelector('input[name="ambiguity-option"]:checked');
+        if (selectedRadio) clarificationChoice = selectedRadio.value;
+
+        const res = await api.prepareArtifact(projectId, currentMethod, { clarification_choice: clarificationChoice });
+        
+        if (res.requires_clarification) {
+          this.showToast('Please select a clarification option for the ambiguous requirement.', 'warning');
+          synthBtn.disabled = false;
+          synthBtn.textContent = 'Synthesize Artifact';
+          return;
+        }
+
+        containerEl.style.display = 'block';
+        editorEl.value = res.code || '';
+        approveBtn.style.display = 'inline-block';
+        synthBtn.textContent = 'Re-synthesize';
+        synthBtn.disabled = false;
+        this.showToast(`${currentMethod.toUpperCase()} artifact synthesized and structurally validated.`, 'info');
+      } catch (err) {
+        this.showToast(`Synthesis failed: ${err.message}`, 'error');
+        synthBtn.disabled = false;
+        synthBtn.textContent = 'Synthesize Artifact';
+      }
+    });
+
+    approveBtn?.addEventListener('click', async () => {
+      try {
+        approveBtn.disabled = true;
+        approveBtn.textContent = 'Approving...';
+        const code = editorEl ? editorEl.value : null;
+        await api.approveArtifact(projectId, currentMethod, code);
+        this.showToast(`Artifact approved! ${currentMethod.toUpperCase()} is now READY for execution.`, 'success');
+        this.closeModal();
+        await this.loadReadiness();
+        await this.loadFileTree();
+      } catch (err) {
+        this.showToast(`Approval failed: ${err.message}`, 'error');
+        approveBtn.disabled = false;
+        approveBtn.textContent = 'Approve & Mark Ready';
+      }
+    });
   }
 
   selectProjectById(projectId) {

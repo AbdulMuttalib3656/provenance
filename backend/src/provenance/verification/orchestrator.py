@@ -62,10 +62,13 @@ def execute_verification_pipeline(
         raise VerificationRequestError(f"Project '{project_id}' does not exist")
 
     if not project.get("verification_supported", True):
-        raise VerificationRequestError(
-            f"Project '{project_id}' verification is not yet supported: automated harness synthesis is in development. "
-            "Add tests (e.g. tests/test_*.py) or define formal invariants in provenance.yaml to enable verification."
-        )
+        from ..core.readiness import assess_readiness, ReadinessState
+        readiness = assess_readiness(project_id)
+        if not any(m["state"] == ReadinessState.READY.value for m in readiness["methods"].values()):
+            raise VerificationRequestError(
+                f"Project '{project_id}' verification is not yet supported: automated harness synthesis is in development (requires preparation: no verification artifacts currently ready). "
+                "Use the Preparation Workspace to prepare candidate tests, property harnesses, or SMT models."
+            )
 
     # 2. Validate candidate version
     valid_versions = project.get("versions", ["1"])
