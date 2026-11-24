@@ -6,18 +6,18 @@ export class DocsView {
 
   async render() {
     this.container.innerHTML = `
-      <!-- Header -->
       <div class="page-top-bar">
         <div class="page-title-group">
           <h1 class="page-heading">DOCUMENTATION</h1>
-          <span class="page-subheading">Authoritative system specifications, verification methodologies, and architectural boundaries</span>
+          <span class="page-subheading">Technical specifications, verification methodology, and platform architecture</span>
         </div>
       </div>
 
-      <div style="display: grid; grid-template-columns: 240px 1fr; gap: 16px; align-items: start;">
-        <!-- Doc Sidebar -->
-        <div class="card" style="padding: 10px;">
-          <ul class="nav-list" id="doc-menu">
+      <div style="display: grid; grid-template-columns: 240px 1fr; gap: 20px; align-items: start;">
+        <!-- Left Nav -->
+        <div class="card" style="padding: 12px;">
+          <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 8px; padding-left: 8px;">Documentation Sections</div>
+          <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px;">
             <li><button class="nav-link active doc-nav-btn" data-doc="system-architecture" style="width: 100%; border: none; background: transparent; text-align: left; cursor: pointer;">System Architecture</button></li>
             <li><button class="nav-link doc-nav-btn" data-doc="verification-methods" style="width: 100%; border: none; background: transparent; text-align: left; cursor: pointer;">Verification Methods</button></li>
             <li><button class="nav-link doc-nav-btn" data-doc="research-semantics" style="width: 100%; border: none; background: transparent; text-align: left; cursor: pointer;">Research & Metric Semantics</button></li>
@@ -27,8 +27,10 @@ export class DocsView {
           </ul>
         </div>
 
-        <!-- Doc Viewer -->
-        <div class="card" id="doc-content-viewer" style="padding: 22px;"></div>
+        <!-- Right Content Area -->
+        <div class="card" id="doc-viewer" style="padding: 24px;">
+          <!-- Dynamically filled -->
+        </div>
       </div>
     `;
 
@@ -48,10 +50,12 @@ export class DocsView {
   }
 
   renderDoc() {
-    const viewer = this.container.querySelector('#doc-content-viewer');
+    const viewer = this.container.querySelector('#doc-viewer');
+    if (!viewer) return;
+
     const docs = {
       'system-architecture': `
-        <h2 style="font-size: 16px; font-weight: 800; text-transform: uppercase; margin-bottom: 8px;">System Architecture & Component Boundaries</h2>
+        <h2 style="font-size: 16px; font-weight: 800; text-transform: uppercase; margin-bottom: 8px;">System Architecture & Verification Guarantees</h2>
         <div style="padding: 10px 14px; background: var(--bg-surface-alt); border-radius: var(--radius-sm); border: 1px solid var(--border-light); margin-bottom: 14px; font-size: 12.5px;">
           <strong>Core Principle:</strong> "AI may help formulate what software should do. Independent verification determines whether the implementation satisfies those requirements within the declared verification scope."
         </div>
@@ -72,16 +76,16 @@ export class DocsView {
         </p>
         <div style="display: flex; flex-direction: column; gap: 10px;">
           <div style="padding: 10px 12px; background: var(--bg-surface-alt); border-radius: var(--radius-sm); border: 1px solid var(--border-light); font-size: 12px;">
-            <strong style="color: var(--accent-primary);">T1 ? Conventional Testing:</strong> Runs concrete unit and regression test suites using isolated pytest execution.
+            <strong style="color: var(--accent-primary);">T1 — Conventional Testing:</strong> Runs concrete unit and regression test suites using isolated pytest execution.
           </div>
           <div style="padding: 10px 12px; background: var(--bg-surface-alt); border-radius: var(--radius-sm); border: 1px solid var(--border-light); font-size: 12px;">
-            <strong style="color: var(--accent-primary);">T2 ? Property-Based Testing:</strong> Executes Hypothesis harnesses across randomized input spaces, shrinking counterexamples to minimal reproducing inputs.
+            <strong style="color: var(--accent-primary);">T2 — Property-Based Testing:</strong> Executes Hypothesis harnesses across randomized input spaces, shrinking counterexamples to minimal reproducing inputs.
           </div>
           <div style="padding: 10px 12px; background: var(--bg-surface-alt); border-radius: var(--radius-sm); border: 1px solid var(--border-light); font-size: 12px;">
-            <strong style="color: var(--accent-primary);">T3-G ? Bounded SMT Verification:</strong> Encodes candidate transition relations into Z3 SMT formulas, proving invariant satisfaction up to bound $K=6$.
+            <strong style="color: var(--accent-primary);">T3-G — Bounded SMT Verification:</strong> Encodes candidate transition relations into Z3 SMT formulas, proving invariant satisfaction up to bound $K=6$.
           </div>
           <div style="padding: 10px 12px; background: var(--bg-surface-alt); border-radius: var(--radius-sm); border: 1px solid var(--border-light); font-size: 12px;">
-            <strong style="color: var(--accent-primary);">T3-L ? LLM-Assisted Formalization:</strong> Validates contract invariant syntax offline and proposes formal specifications when live LLM provider is available.
+            <strong style="color: var(--accent-primary);">T3-L — LLM-Assisted Formalization:</strong> Validates contract invariant syntax offline and proposes formal specifications when live LLM provider is available.
           </div>
         </div>
       `,
@@ -91,12 +95,12 @@ export class DocsView {
           <strong>Metric Separation:</strong> Benchmark results produced by the Independent Reference Oracle are segregated from active Workstation verification methods.
         </div>
         <p style="font-size: 12.5px; color: var(--text-secondary); margin-bottom: 12px; line-height: 1.6;">
-          Key metric definitions:
+          Key metric definitions and interpretation:
         </p>
         <ul style="margin-left: 20px; font-size: 12.5px; line-height: 1.6;">
-          <li><strong>Oracle Mutant Detection (80/80):</strong> Measures whether the executable reference oracle detects seeded semantic faults across the 20 benchmark tasks.</li>
-          <li><strong>Clean-Control Conformance (20/20):</strong> Confirms that the reference oracle produces zero false alarms on verified reference implementations (0/20).</li>
-          <li><strong>Wilson 95% Confidence Interval:</strong> Evaluated as [0.9542, 1.0] for the 80/80 detection result, scoped strictly to the curated benchmark corpus.</li>
+          <li><strong>Oracle Mutant Detection:</strong> Measures whether the executable reference oracle detects seeded semantic faults across the 20 benchmark tasks in that run (with explicit numerator and denominator, e.g., 80 of 80 detected in a specific benchmark run).</li>
+          <li><strong>Clean-Control Conformance:</strong> Evaluates clean-control false-alarm rate against the 20 curated reference implementations in a benchmark run. A zero false-alarm observation on this sample does not establish zero risk on arbitrary external code.</li>
+          <li><strong>Wilson 95% Confidence Interval:</strong> Quantifies binomial sampling uncertainty for that specific finite sample; it does not correct for benchmark representativeness or extrapolate to uncurated external software.</li>
         </ul>
       `,
       'security-sandbox': `
@@ -148,3 +152,5 @@ GET  /api/research/experiments       - List historical benchmark experiments</pr
     viewer.innerHTML = docs[this.selectedDoc] || '<p>Document not found.</p>';
   }
 }
+
+export { DocsView as DocumentationView };

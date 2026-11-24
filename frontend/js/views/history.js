@@ -83,7 +83,7 @@ export class HistoryView {
     compareBtn.addEventListener('click', async () => {
       try {
         const diffData = await api.getRepairDiff('order-service');
-        this.openModal('Unified Diff: V1 (Candidate Faulty) ? V2 (Corrected)', `<pre class="diff-code-panel">${escapeHtml(diffData.diff)}</pre>`);
+        this.openModal('Unified Diff: V1 (Candidate Faulty) &rarr; V2 (Corrected)', `<pre class="diff-code-panel">${escapeHtml(diffData.diff)}</pre>`);
       } catch (err) {
         this.showToast(`Unable to load diff: ${err.message}`, 'error');
       }
@@ -92,6 +92,19 @@ export class HistoryView {
 
   async loadRuns() {
     try {
+      // Dynamically populate project filter if projects list is available
+      try {
+        const allProjects = await api.getProjects();
+        const filterSelect = this.container.querySelector('#hist-project-filter');
+        if (filterSelect && allProjects && allProjects.length > 0 && filterSelect.options.length <= 4) {
+          const currentVal = filterSelect.value;
+          filterSelect.innerHTML = '<option value="">All Projects</option>' +
+            allProjects.map(p => `<option value="${p.project_id}">${p.name || p.project_id}</option>`).join('');
+          filterSelect.value = currentVal;
+        }
+      } catch (e) {
+        // Fallback to static options
+      }
       this.runs = await api.getRuns(this.selectedProject || null);
       const totalBadge = this.container.querySelector('#hist-total-badge');
       totalBadge.textContent = `${this.runs.length} runs recorded`;

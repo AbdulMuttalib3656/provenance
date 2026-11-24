@@ -8,9 +8,9 @@
   <link rel="icon" type="image/svg+xml" href="assets/branding/favicon.svg">
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body class="theme-clean-white">
+<body>
   <div class="app-shell">
-    <!-- Dark Forest Green Sidebar -->
+    <!-- Navigation Sidebar -->
     <aside class="sidebar" role="navigation" aria-label="Main Navigation">
       <div class="sidebar-brand">
         <a href="#home" style="display: flex; align-items: center; text-decoration: none; color: inherit; gap: 10px;">
@@ -19,26 +19,38 @@
         </a>
       </div>
 
-      <nav class="sidebar-nav">
+            <nav class="sidebar-nav">
         <div class="nav-group-label">WORKSPACE</div>
         <ul class="nav-list">
           <li>
             <a href="#home" class="nav-link" data-view="home" id="nav-home">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+              </span>
               <span class="nav-text">Home</span>
             </a>
           </li>
           <li>
             <a href="#workstation" class="nav-link" data-view="workstation" id="nav-workstation">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+              </span>
               <span class="nav-text">Workstation</span>
             </a>
           </li>
           <li>
             <a href="#projects" class="nav-link" data-view="projects" id="nav-projects">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+              </span>
               <span class="nav-text">Projects</span>
             </a>
           </li>
           <li>
             <a href="#history" class="nav-link" data-view="history" id="nav-history">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+              </span>
               <span class="nav-text">Verification History</span>
             </a>
           </li>
@@ -48,6 +60,9 @@
         <ul class="nav-list">
           <li>
             <a href="#research-lab" class="nav-link" data-view="research-lab" id="nav-research-lab">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.31L4.69 18A2 2 0 0 0 6.42 21h11.16a2 2 0 0 0 1.73-3L14 9.31V2"></path><line x1="8.5" y1="2" x2="15.5" y2="2"></line><line x1="14" y1="14" x2="14.01" y2="14"></line></svg>
+              </span>
               <span class="nav-text">Research Lab</span>
             </a>
           </li>
@@ -57,11 +72,17 @@
         <ul class="nav-list">
           <li>
             <a href="#docs" class="nav-link" data-view="docs" id="nav-docs">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+              </span>
               <span class="nav-text">Documentation</span>
             </a>
           </li>
           <li>
             <a href="#settings" class="nav-link" data-view="settings" id="nav-settings">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+              </span>
               <span class="nav-text">Settings</span>
             </a>
           </li>
@@ -69,7 +90,6 @@
       </nav>
 
       <div class="sidebar-bottom">
-        <div class="theme-indicator">Theme: Clean White</div>
         <div class="backend-status live" id="sidebar-backend-status">
           <span class="status-dot"></span>
           <span class="status-text" id="sidebar-status-text">Backend Online</span>

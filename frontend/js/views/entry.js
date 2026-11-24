@@ -24,7 +24,7 @@ export class ProjectEntryView {
         </div>
       </div>
 
-      <div class="entry-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 16px;">
+      <div class="entry-grid">
         <!-- Option A: Upload Project ZIP -->
         <div class="card" style="padding: 24px; display: flex; flex-direction: column;">
           <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
@@ -43,7 +43,7 @@ export class ProjectEntryView {
 
           <!-- Drop Area / File Input -->
           <div id="zip-drop-area" style="border: 2px dashed var(--border-light); border-radius: var(--radius-md); padding: 24px; text-align: center; background: var(--bg-surface-subtle); margin-bottom: 16px; cursor: pointer;">
-            <div style="font-size: 26px; margin-bottom: 8px; color: var(--accent-primary);">&#128230;</div>
+            <div style="display: flex; justify-content: center; margin-bottom: 10px; color: var(--accent-primary);"><svg viewBox="0 0 24 24" width="32" height="32" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg></div>
             <div style="font-size: 13px; font-weight: 600; color: var(--text-primary); margin-bottom: 4px;">
               Choose a ZIP archive or drag & drop here
             </div>
@@ -211,7 +211,7 @@ export class ProjectEntryView {
         resultBox.style.borderRadius = 'var(--radius-sm)';
         resultBox.style.fontSize = '12px';
         resultBox.innerHTML = `
-          <strong>&#10003; Project Archive Ingested Successfully!</strong>
+          <strong>Project Archive Ingested Successfully</strong>
           <div style="margin-top: 4px; color: var(--text-secondary);">
             Workspace <code>${escapeHtml(res.project_id)}</code> registered (${res.file_count || 0} files extracted).
           </div>
@@ -243,7 +243,7 @@ export class ProjectEntryView {
         resultBox.style.borderRadius = 'var(--radius-sm)';
         resultBox.style.fontSize = '12px';
         resultBox.innerHTML = `
-          <strong>&#10007; Ingestion Rejected</strong>
+          <strong>Ingestion Rejected</strong>
           <div style="margin-top: 4px; line-height: 1.4;">
             ${escapeHtml(err.message)}
           </div>
