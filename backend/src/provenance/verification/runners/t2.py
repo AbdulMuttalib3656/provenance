@@ -2,11 +2,19 @@ from __future__ import annotations
 import json
 import os
 import sys
+import tempfile
 import time
 from pathlib import Path
 from ...config import ROOT_DIR
 from ...security.sandbox import run_isolated_command
-from .base import MethodResult, MethodFinding, VerificationStatus
+from .base import (
+    MethodResult,
+    MethodFinding,
+    VerificationStatus,
+    WORKER_MARKER_PROLOGUE,
+    extract_marked_result,
+    new_result_marker,
+)
 
 def run_t2_verification(project_id: str, version: str = "1", timeout_s: int = 30) -> MethodResult:
     """T2 Property-Based Testing Runner.
@@ -35,7 +43,7 @@ def run_t2_verification(project_id: str, version: str = "1", timeout_s: int = 30
             details={"message": f"T2 Property-Based Testing is unsupported for project '{project_id}': no Hypothesis harness found at {harness_path}. Use Preparation Workspace to generate a property harness."}
         )
 
-    worker_script = """
+    worker_script = WORKER_MARKER_PROLOGUE + """
 import sys, json
 from pathlib import Path
 import importlib.util
@@ -88,17 +96,21 @@ try:
         else:
             res = {"unsupported": True, "message": "Harness does not expose run_prepared_hypothesis() entry point."}
 
-    print("PROVENANCE_RESULT_START")
-    print(json.dumps(res, default=str))
+    print(_RESULT_MARKER + json.dumps(res, default=str))
 except Exception as e:
     import traceback
     print("PROVENANCE_ERROR:" + str(e)); traceback.print_exc()
     sys.exit(1)
 """
 
+    marker = new_result_marker()
+    marker_fd, marker_path = tempfile.mkstemp(prefix="provenance-marker-")
+    with os.fdopen(marker_fd, "w", encoding="utf-8") as fh:
+        fh.write(marker)
+
     try:
         proc = run_isolated_command(
-            [sys.executable, "-c", worker_script, project_id, str(p_dir), str(version), str(harness_path)],
+            [sys.executable, "-c", worker_script, project_id, str(p_dir), str(version), str(harness_path), marker_path],
             cwd=str(p_dir),
             timeout_s=timeout_s,
             extra_env={
@@ -120,7 +132,8 @@ except Exception as e:
                 duration_s=duration
             )
 
-        if "PROVENANCE_RESULT_START" not in proc.stdout:
+        res_json = extract_marked_result(proc.stdout, marker)
+        if res_json is None:
             return MethodResult(
                 method="t2",
                 status=VerificationStatus.ERROR,
@@ -128,7 +141,6 @@ except Exception as e:
                 duration_s=duration
             )
 
-        res_json = proc.stdout.split("PROVENANCE_RESULT_START")[1].strip()
         try:
             res = json.loads(res_json)
         except json.JSONDecodeError as jde:
@@ -310,3 +322,6 @@ except Exception as e:
             error_message=f"T2 execution failed: {type(e).__name__}: {e}",
             duration_s=time.perf_counter() - t0
         )
+    finally:
+        if os.path.exists(marker_path):
+            os.remove(marker_path)

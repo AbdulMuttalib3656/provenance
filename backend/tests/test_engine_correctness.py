@@ -114,7 +114,7 @@ def test_t2_missing_passed_and_status_produces_error():
     fake_proc = subprocess.CompletedProcess(
         args=[],
         returncode=0,
-        stdout=f"PROVENANCE_RESULT_START\n{fake_payload}",
+        stdout=f"PROVENANCE_RESULT_START:{fake_payload}",
         stderr=""
     )
     with patch("provenance.verification.runners.t2.run_isolated_command", return_value=fake_proc):
@@ -127,7 +127,7 @@ def test_t2_malformed_json_produces_error():
     fake_proc = subprocess.CompletedProcess(
         args=[],
         returncode=0,
-        stdout="PROVENANCE_RESULT_START\n{invalid json content...",
+        stdout="PROVENANCE_RESULT_START:{invalid json content...",
         stderr=""
     )
     with patch("provenance.verification.runners.t2.run_isolated_command", return_value=fake_proc):
@@ -140,7 +140,7 @@ def test_t2_empty_result_produces_error():
     fake_proc = subprocess.CompletedProcess(
         args=[],
         returncode=0,
-        stdout="PROVENANCE_RESULT_START\n{}",
+        stdout="PROVENANCE_RESULT_START:{}",
         stderr=""
     )
     with patch("provenance.verification.runners.t2.run_isolated_command", return_value=fake_proc):
@@ -153,7 +153,7 @@ def test_t2_missing_counterexample_on_violation_produces_error():
     fake_proc = subprocess.CompletedProcess(
         args=[],
         returncode=0,
-        stdout=f"PROVENANCE_RESULT_START\n{fake_payload}",
+        stdout=f"PROVENANCE_RESULT_START:{fake_payload}",
         stderr=""
     )
     with patch("provenance.verification.runners.t2.run_isolated_command", return_value=fake_proc):
@@ -167,7 +167,7 @@ def test_t2_contradictory_passed_with_violations_produces_error():
     fake_proc = subprocess.CompletedProcess(
         args=[],
         returncode=0,
-        stdout=f"PROVENANCE_RESULT_START\n{fake_payload}",
+        stdout=f"PROVENANCE_RESULT_START:{fake_payload}",
         stderr=""
     )
     with patch("provenance.verification.runners.t2.run_isolated_command", return_value=fake_proc):
@@ -181,7 +181,7 @@ def test_t2_no_fabricated_metrics():
     fake_proc = subprocess.CompletedProcess(
         args=[],
         returncode=0,
-        stdout=f"PROVENANCE_RESULT_START\n{fake_payload}",
+        stdout=f"PROVENANCE_RESULT_START:{fake_payload}",
         stderr=""
     )
     with patch("provenance.verification.runners.t2.run_isolated_command", return_value=fake_proc):
@@ -224,7 +224,7 @@ def test_t3_g_sat_without_countermodel_produces_error():
     fake_proc = subprocess.CompletedProcess(
         args=[],
         returncode=0,
-        stdout=f"PROVENANCE_RESULT_START\n{fake_payload}",
+        stdout=f"PROVENANCE_RESULT_START:{fake_payload}",
         stderr=""
     )
     with patch("provenance.verification.runners.t3_g.run_isolated_command", return_value=fake_proc):
@@ -238,7 +238,7 @@ def test_t3_g_unknown_solver_status_produces_inconclusive():
     fake_proc = subprocess.CompletedProcess(
         args=[],
         returncode=0,
-        stdout=f"PROVENANCE_RESULT_START\n{fake_payload}",
+        stdout=f"PROVENANCE_RESULT_START:{fake_payload}",
         stderr=""
     )
     with patch("provenance.verification.runners.t3_g.run_isolated_command", return_value=fake_proc):
@@ -252,7 +252,7 @@ def test_t3_g_malformed_solver_output_produces_error():
     fake_proc = subprocess.CompletedProcess(
         args=[],
         returncode=0,
-        stdout=f"PROVENANCE_RESULT_START\n{fake_payload}",
+        stdout=f"PROVENANCE_RESULT_START:{fake_payload}",
         stderr=""
     )
     with patch("provenance.verification.runners.t3_g.run_isolated_command", return_value=fake_proc):
@@ -289,3 +289,12 @@ def test_security_bounded_output_limit():
     """MAX_BOUNDED_OUTPUT_CHARS constant is defined and bounded."""
     assert MAX_BOUNDED_OUTPUT_CHARS <= 500_000
     assert MAX_BOUNDED_OUTPUT_CHARS >= 10_000
+
+@pytest.fixture(autouse=True)
+def _fixed_result_marker(monkeypatch):
+    """Mocked worker output below uses a fixed marker instead of the per-run one."""
+    from provenance.verification.runners import t2, t3_g
+
+    for mod in (t2, t3_g):
+        monkeypatch.setattr(mod, "new_result_marker", lambda: "PROVENANCE_RESULT_START:")
+
