@@ -48,7 +48,7 @@ export class ProjectEntryView {
               Choose a ZIP archive or drag & drop here
             </div>
             <div style="font-size: 11px; color: var(--text-muted);">
-              Max archive size: 10 MB &bull; Max extracted size: 50 MB &bull; Max 150 files
+              Max archive size: 10 MB &bull; Max extracted size: 50 MB &bull; Max 250 files
             </div>
             <input type="file" id="zip-file-input" accept=".zip" style="display: none;" />
             <div id="zip-file-name" style="margin-top: 10px; font-size: 12px; font-weight: 600; color: var(--accent-primary); display: none;"></div>
