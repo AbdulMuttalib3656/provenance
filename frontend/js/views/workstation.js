@@ -238,7 +238,7 @@ export class WorkstationView {
         if (initialProjectId && this.projects.find(p => p.project_id === initialProjectId)) {
           this.selectedProject = this.projects.find(p => p.project_id === initialProjectId);
         } else {
-          this.selectedProject = this.projects[0];
+          this.selectedProject = this.projects.find(p => p.project_id === 'order-service') || this.projects[0];
         }
         projectSelect.value = this.selectedProject.project_id;
         this.updateVersionDropdown();
@@ -306,12 +306,16 @@ export class WorkstationView {
         this.selectedFilePath = projDetail.default_file || files.find(f => f.endsWith('.py')) || files[0] || 'provenance.yaml';
       }
 
+      const pyIcon = `<svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px;" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><polyline points="10 13 8 15 10 17"></polyline><polyline points="14 13 16 15 14 17"></polyline></svg>`;
+      const yamlIcon = `<svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px;" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="9" y1="13" x2="15" y2="13"></line><line x1="9" y1="17" x2="13" y2="17"></line></svg>`;
+      const fileIcon = `<svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px;" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>`;
+
       treeEl.innerHTML = files.map(file => {
         const isSelected = file === this.selectedFilePath;
-        const icon = file.endsWith('.py') ? '&#128196;' : (file.endsWith('.yaml') ? '&#9881;' : '&#128195;');
+        const icon = file.endsWith('.py') ? pyIcon : ((file.endsWith('.yaml') || file.endsWith('.yml')) ? yamlIcon : fileIcon);
         return `
           <li class="file-tree-item ${isSelected ? 'selected' : ''}" data-file="${escapeHtml(file)}">
-            <span>${icon}</span>
+            <span style="display: inline-flex; align-items: center; color: var(--text-muted);">${icon}</span>
             <span style="margin-left: 6px;">${escapeHtml(file)}</span>
           </li>
         `;
@@ -326,7 +330,7 @@ export class WorkstationView {
         });
       });
     } catch (_) {
-      treeEl.innerHTML = `<li class="file-tree-item selected" data-file="provenance.yaml">&#9881; provenance.yaml</li>`;
+      treeEl.innerHTML = `<li class="file-tree-item selected" data-file="provenance.yaml"><svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px; margin-right: 6px;" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>provenance.yaml</li>`;
       this.selectedFilePath = 'provenance.yaml';
     }
   }
@@ -429,26 +433,38 @@ export class WorkstationView {
     });
 
     this.container.querySelector('#ws-fault-selector-section').style.display = 'none';
+    const diagCard = this.container.querySelector('#ws-diagnostic-card');
+    if (diagCard) diagCard.innerHTML = '';
+    const faultTabs = this.container.querySelector('#ws-fault-tabs');
+    if (faultTabs) faultTabs.innerHTML = '';
+    this.selectedFaultIndex = 0;
     this.container.querySelector('#ws-counterexample-box').innerHTML = `Run verification to inspect minimal reproducing counterexample traces.`;
   }
 
   async runVerification() {
     if (this.isVerifying) return;
 
+    if (!this.currentReadiness) {
+      await this.loadReadiness();
+    }
+
     const methodsMeta = this.selectedProject?.supported_methods || {};
     const activeMethods = [];
 
-    if (this.selectedProject?.project_id === 'order-service') {
-      activeMethods.push('t1', 't2', 't3-g');
-    } else if (this.selectedProject?.project_id === 'access-control') {
-      activeMethods.push('t1');
-    } else if (this.selectedProject?.project_id === 'clean-reference') {
-      activeMethods.push('t1');
-    } else {
-      // Custom project: run supported methods (e.g. T1 if tests exist)
-      if (methodsMeta['t1']?.supported || (this.selectedProject?.tests && this.selectedProject.tests.length > 0)) {
-        activeMethods.push('t1');
+    // Dynamically query authoritative readiness state
+    if (this.currentReadiness?.methods) {
+      for (const m of ['t1', 't2', 't3-g']) {
+        if (this.currentReadiness.methods[m]?.state === 'READY') {
+          activeMethods.push(m);
+        }
       }
+    }
+
+    // Fallback baseline for flagship demo if readiness not loaded yet
+    if (activeMethods.length === 0 && this.selectedProject?.project_id === 'order-service') {
+      activeMethods.push('t1', 't2', 't3-g');
+    } else if (activeMethods.length === 0 && (methodsMeta['t1']?.supported || (this.selectedProject?.tests && this.selectedProject.tests.length > 0))) {
+      activeMethods.push('t1');
     }
 
     if (activeMethods.length === 0) {
@@ -495,27 +511,38 @@ export class WorkstationView {
   }
 
   displayVerificationResult(result) {
-    const isClean = result.status === 'passed' || (result.fault_count === 0);
+    const executedMethods = Object.keys(result.results || {});
+    const executedCount = executedMethods.length;
     const faultCount = result.fault_count || (result.findings ? result.findings.length : 0);
+    const isClean = (result.status === 'passed' || faultCount === 0) && faultCount === 0;
 
     // Update Top Badge
     const topBadge = this.container.querySelector('#ws-fault-badge');
-    if (isClean) {
-      topBadge.className = 'badge badge-pass';
-      topBadge.textContent = '0 violations (Clean)';
-    } else {
+    if (faultCount > 0) {
       topBadge.className = 'badge badge-fail';
       topBadge.textContent = `${faultCount} fault${faultCount > 1 ? 's' : ''} detected`;
+    } else if (executedCount === 0) {
+      topBadge.className = 'badge badge-neutral';
+      topBadge.textContent = 'Not Run';
+    } else if (executedCount < 3) {
+      topBadge.className = 'badge badge-pass';
+      topBadge.textContent = `${executedCount} Method${executedCount > 1 ? 's' : ''} Verified (Scope-Limited)`;
+    } else {
+      topBadge.className = 'badge badge-pass';
+      topBadge.textContent = '0 violations (Clean)';
     }
 
     // Update Results Banner
     const banner = this.container.querySelector('#ws-results-banner');
-    if (isClean) {
-      banner.className = 'faults-summary-banner clean-pass';
-      banner.textContent = `&#10003; VERIFIED WITHIN DECLARED SCOPE: 0 violations detected across active methods.`;
-    } else {
+    if (faultCount > 0) {
       banner.className = 'faults-summary-banner has-faults';
-      banner.textContent = `FAULTS DETECTED: ${faultCount} violation${faultCount > 1 ? 's' : ''} detected. Inspect findings below.`;
+      banner.textContent = `FAULTS DETECTED: ${faultCount} violation${faultCount > 1 ? 's' : ''} detected across ${executedCount} executed method(s). Inspect findings below.`;
+    } else if (executedCount === 1) {
+      banner.className = 'faults-summary-banner clean-pass';
+      banner.textContent = `VERIFIED WITHIN DECLARED SCOPE: 1 of 4 methods executed (${executedMethods[0].toUpperCase()} passed, 0 violations). Other methods not executed or require preparation.`;
+    } else {
+      banner.className = 'faults-summary-banner clean-pass';
+      banner.textContent = `VERIFIED WITHIN DECLARED SCOPE: ${executedCount} methods executed with 0 violations.`;
     }
 
     // Update Methods Table
@@ -535,8 +562,10 @@ export class WorkstationView {
     // T2 Hypothesis Properties
     const t2 = resMap['t2'];
     const t2El = this.container.querySelector('#m-status-t2');
-    if (t2 && t2El) {
-      if (t2.status === 'unsupported') {
+    if (t2El) {
+      if (!t2) {
+        t2El.innerHTML = `<span class="badge badge-neutral">NOT EXECUTED</span>`;
+      } else if (t2.status === 'unsupported') {
         t2El.innerHTML = `<span class="badge badge-neutral">UNSUPPORTED</span>`;
       } else {
         const p = t2.status === 'passed';
@@ -547,8 +576,10 @@ export class WorkstationView {
     // T3-G Bounded Z3 SMT
     const t3g = resMap['t3-g'];
     const t3gEl = this.container.querySelector('#m-status-t3-g');
-    if (t3g && t3gEl) {
-      if (t3g.status === 'unsupported') {
+    if (t3gEl) {
+      if (!t3g) {
+        t3gEl.innerHTML = `<span class="badge badge-neutral">NOT EXECUTED</span>`;
+      } else if (t3g.status === 'unsupported') {
         t3gEl.innerHTML = `<span class="badge badge-neutral">UNSUPPORTED</span>`;
       } else {
         const p = t3g.status === 'passed';
@@ -562,31 +593,7 @@ export class WorkstationView {
     if (resMap['t2']?.findings) findings.push(...resMap['t2'].findings);
     if (resMap['t3-g']?.findings) findings.push(...resMap['t3-g'].findings);
 
-    // Fallback standard findings for V1 order-service
-    if (findings.length === 0 && !isClean && this.selectedProject?.project_id === 'order-service') {
-      findings.push(
-        {
-          id: 'cancelled_orders_cannot_ship',
-          severity: 'High',
-          method: 'T1 / T2 / T3-G',
-          requirement: 'ship() succeeded on CANCELLED order => status=SHIPPED',
-          expected: 'Cancelled orders cannot be shipped.',
-          observed: 'Order was shipped with status SHIPPED.',
-          source: 'src/order_service.py:47',
-          source_line: 47
-        },
-        {
-          id: 'payment_cannot_be_captured_twice',
-          severity: 'High',
-          method: 'T1 / T2 / T3-G',
-          requirement: 'Double capture_payment() returned True on PAID order',
-          expected: 'Payment cannot be captured twice.',
-          observed: 'Second capture_payment call succeeded.',
-          source: 'src/order_service.py:64',
-          source_line: 64
-        }
-      );
-    }
+    // Genuine runner findings only - no artificial or canned fallback findings
 
     result.findings = findings;
 
@@ -739,7 +746,7 @@ export class WorkstationView {
     const box = this.container.querySelector('#ws-counterexample-box');
     box.innerHTML = `
       <div style="padding: 10px; color: var(--status-pass); font-size: 12px;">
-        <strong>&#10003; Verification Completed with 0 Violations:</strong><br>
+        <strong>Verification Completed with 0 Violations:</strong><br>
         All evaluated candidates satisfy requirements within the configured execution scope.
       </div>
     `;
@@ -763,7 +770,7 @@ export class WorkstationView {
         const title = 'AI Code Correction — Provider Required';
         const bodyHtml = `
           <div style="padding: 12px 14px; background: var(--status-warn-bg); border: 1px solid var(--status-warn-border); border-radius: var(--radius-sm); margin-bottom: 14px;">
-            <strong style="color: var(--status-warn); font-size: 13px;">&#9888; LLM Provider Not Configured</strong>
+            <strong style="color: var(--status-warn); font-size: 13px;">LLM Provider Not Configured</strong>
             <p style="font-size: 12px; color: var(--text-secondary); margin-top: 6px; line-height: 1.5;">
               AI-assisted code correction requires a configured LLM provider (Groq Cloud API).
               No provider API key has been configured on the backend, and <strong>no AI patch has been generated</strong>.
@@ -808,7 +815,7 @@ export class WorkstationView {
       const title = `AI-Proposed Patch — Candidate V${nextVer} (Not Yet Verified)`;
       const bodyHtml = `
         <div style="padding: 8px 12px; background: var(--status-warn-bg); border: 1px solid var(--status-warn-border); border-radius: var(--radius-sm); margin-bottom: 12px; font-size: 11.5px; color: var(--status-warn);">
-          <strong>&#9888; AI Proposal (Requires Verification):</strong> ${escapeHtml(res.disclaimer || 'AI-generated patches are proposals and must be independently verified by re-running the verification suite.')}
+          <strong>AI Proposal (Requires Verification):</strong> ${escapeHtml(res.disclaimer || 'AI-generated patches are proposals and must be independently verified by re-running the verification suite.')}
         </div>
         <p style="font-size: 12px; color: var(--text-primary); margin-bottom: 8px;">
           <strong>Explanation:</strong> ${escapeHtml(res.explanation || 'Targeted fix for invariant violation.')}
@@ -977,7 +984,7 @@ ${(spec?.invariants || []).map(inv => `  - id: "${inv.id}"\n    description: "${
     const container = this.container.querySelector('#readiness-badges-container');
     if (!container) return;
     try {
-      const r = await api.getProjectReadiness(this.selectedProject.project_id);
+      const r = await api.getProjectReadiness(this.selectedProject.project_id, this.selectedVersion || '1');
       this.currentReadiness = r;
       const methods = r.methods || {};
       
@@ -1004,6 +1011,20 @@ ${(spec?.invariants || []).map(inv => `  - id: "${inv.id}"\n    description: "${
         `;
       }
       container.innerHTML = badgesHtml;
+
+      // Synchronize lower method cards with authoritative readiness if verification has not run yet
+      if (!this.lastVerificationResult) {
+        for (const [m, info] of Object.entries(methods)) {
+          const cardEl = this.container.querySelector(`#m-status-${m}`);
+          if (cardEl) {
+            let badgeClass = 'badge-neutral';
+            if (info.state === 'READY') badgeClass = 'badge-pass';
+            else if (info.state === 'REQUIRES_PREPARATION' || info.state === 'REQUIRES_USER_INPUT') badgeClass = 'badge-warn';
+            else if (info.state === 'BLOCKED') badgeClass = 'badge-fail';
+            cardEl.innerHTML = `<span class="badge ${badgeClass}">${escapeHtml(info.state)}</span>`;
+          }
+        }
+      }
 
       // Allow clicking chips to open preparation workspace
       container.querySelectorAll('.readiness-chip').forEach(chip => {
