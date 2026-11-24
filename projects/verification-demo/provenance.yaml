@@ -1,0 +1,34 @@
+# ==============================================================================
+# PROVENANCE Verification Contract & Invariant Specification
+# Project: Provenance Multi-Scenario Verification Demo
+# ==============================================================================
+version: "1.0"
+service: "provenance-verification-demo"
+name: "Provenance Multi-Scenario Verification Demo"
+description: "Independent multi-scenario verification demo exercising Student Management, Order Management, Payment Processing, and Clean Control."
+default_file: "src/demo_service.py"
+versions:
+  - "1"
+  - "2"
+
+invariants:
+  - id: student_score_boundaries
+    description: "Student exam marks must be strictly within [0, 100], and scores >= 50 must be marked passing."
+    formula: "forall s in Marks: 0 <= s <= 100 and (s >= 50 <==> pass == True)"
+    severity: "High"
+  - id: cancelled_orders_cannot_ship
+    description: "An order in CANCELLED state must never transition to SHIPPED."
+    formula: "state == CANCELLED ==> not can_transition_to(SHIPPED)"
+    severity: "Critical"
+  - id: payment_no_duplicate_capture
+    description: "An already captured payment cannot be captured a second time."
+    formula: "payment_status == CAPTURED ==> not can_capture()"
+    severity: "Critical"
+  - id: payment_positive_amount
+    description: "Payment transaction amounts must be strictly greater than zero."
+    formula: "amount_cents > 0"
+    severity: "High"
+  - id: clean_control_sequence_invariants
+    description: "Control token sequence IDs must be monotonically increasing."
+    formula: "forall i, j: j > i ==> seq(j) > seq(i)"
+    severity: "Medium"
