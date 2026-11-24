@@ -136,7 +136,9 @@ Be precise about this before relying on a green result.
   open network connections. Do not expose the service to untrusted users without running it inside a
   container or VM with no secrets, a read-only filesystem where possible and no outbound network.
   The provided compose file drops all capabilities and limits memory and process count.
-- There is **no authentication**. Run it locally or behind an authenticating proxy.
+- There are no user accounts. For a shared deployment set `PROVENANCE_BASIC_AUTH=user:password` to put
+  the whole app behind HTTP Basic auth (only `/api/health` stays open), or run it behind an
+  authenticating proxy.
 - ZIP uploads are limited to 10 MB compressed, 50 MB extracted and 250 files; paths with `..`,
   absolute paths and symlinks are rejected. Any request body over `PROVENANCE_MAX_REQUEST_BYTES` gets
   HTTP 413.
@@ -163,6 +165,7 @@ All settings come from environment variables (or `.env` in development). See
 | `PROVENANCE_MAX_REQUEST_BYTES` | `12582912` | Largest accepted request body |
 | `PROVENANCE_CORS_ORIGINS` | empty | Comma-separated origins allowed cross-origin (same-origin only by default) |
 | `PROVENANCE_ALLOW_RUNTIME_KEY_CONFIG` | dev only | Allow setting the Groq key over HTTP |
+| `PROVENANCE_BASIC_AUTH` | unset | `user:password` for HTTP Basic auth on the whole app |
 | `LOG_LEVEL` / `LOG_FORMAT` | `INFO` / auto | Logging verbosity and `json` or `text` output |
 
 `GET /api/health` returns 200 when the database, Z3 and Hypothesis are usable and 503 otherwise.

@@ -64,6 +64,8 @@ class Settings(BaseModel):
     )
     # Changing the LLM key over HTTP is a local-development convenience only.
     allow_runtime_key_config: bool = Field(default_factory=lambda: _allow_runtime_key_config())
+    # "user:password" puts the whole app behind HTTP Basic auth (for public demo deployments).
+    basic_auth: str | None = Field(default_factory=lambda: os.getenv('PROVENANCE_BASIC_AUTH') or None)
     # Comma-separated origins allowed to call the API cross-origin. Empty means same-origin only.
     cors_origins: list[str] = Field(default_factory=lambda: [
         o.strip() for o in os.getenv('PROVENANCE_CORS_ORIGINS', '').split(',') if o.strip()

@@ -98,3 +98,44 @@ class RequestContextMiddleware:
                 "duration_ms": round((time.perf_counter() - start) * 1000, 1),
             },
         )
+
+
+class BasicAuthMiddleware:
+    """Optional HTTP Basic auth for the whole app (PROVENANCE_BASIC_AUTH="user:password").
+
+    Meant for putting a demo deployment behind a shared password. /api/health stays open so
+    hosting platforms can probe it.
+    """
+
+    OPEN_PATHS = ("/api/health",)
+
+    def __init__(self, app, credentials: str | None):
+        self.app = app
+        self.expected = None
+        if credentials and ":" in credentials:
+            import base64
+
+            self.expected = base64.b64encode(credentials.encode()).decode()
+
+    async def __call__(self, scope, receive, send):
+        if self.expected is None or scope["type"] != "http" or scope.get("path") in self.OPEN_PATHS:
+            await self.app(scope, receive, send)
+            return
+        import hmac
+
+        header = dict(scope.get("headers") or []).get(b"authorization", b"").decode("latin-1")
+        scheme, _, token = header.partition(" ")
+        if scheme.lower() == "basic" and hmac.compare_digest(token.strip(), self.expected):
+            await self.app(scope, receive, send)
+            return
+        body = b'{"detail": "Authentication required."}'
+        await send({
+            "type": "http.response.start",
+            "status": 401,
+            "headers": [
+                (b"content-type", b"application/json"),
+                (b"content-length", str(len(body)).encode()),
+                (b"www-authenticate", b'Basic realm="PROVENANCE"'),
+            ],
+        })
+        await send({"type": "http.response.body", "body": body})

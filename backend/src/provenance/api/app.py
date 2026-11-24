@@ -38,7 +38,7 @@ from ..security.sandbox import validate_safe_path
 from ..storage.db import get_experiment, get_run, list_experiments, list_runs
 from ..verification import get_active_methods
 from ..verification.orchestrator import VerificationRequestError, execute_verification_pipeline
-from .middleware import RequestContextMiddleware
+from .middleware import BasicAuthMiddleware, RequestContextMiddleware
 
 configure_logging()
 logger = logging.getLogger("provenance.api")
@@ -50,6 +50,8 @@ app = FastAPI(
 )
 
 app.add_middleware(RequestContextMiddleware, max_body_bytes=get_settings().max_request_bytes)
+# Added last so it runs first: unauthenticated requests never reach the app.
+app.add_middleware(BasicAuthMiddleware, credentials=get_settings().basic_auth)
 
 app.add_middleware(
     CORSMiddleware,
