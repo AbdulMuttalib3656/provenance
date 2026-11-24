@@ -33,6 +33,14 @@ def _load_env_file(path: Path) -> None:
 
 _load_env_file(ROOT_DIR / '.env')
 
+def _allow_runtime_key_config() -> bool:
+    explicit = os.getenv('PROVENANCE_ALLOW_RUNTIME_KEY_CONFIG')
+    if explicit is not None:
+        return explicit.strip().lower() in ('1', 'true', 'yes')
+    env = os.getenv('APP_ENV') or os.getenv('PROVENANCE_ENV', 'development')
+    return env.strip().lower() == 'development'
+
+
 class Settings(BaseModel):
     env: str = Field(default_factory=lambda: os.getenv('APP_ENV') or os.getenv('PROVENANCE_ENV', 'development'))
     host: str = Field(default_factory=lambda: os.getenv('HOST') or os.getenv('PROVENANCE_HOST', '127.0.0.1'))
@@ -44,6 +52,12 @@ class Settings(BaseModel):
     llm_provider: str | None = Field(default_factory=lambda: os.getenv('LLM_PROVIDER'))
     llm_model: str = Field(default_factory=lambda: os.getenv('LLM_MODEL') or os.getenv('PROVENANCE_LLM_MODEL', 'openai/gpt-oss-120b'))
     max_execution_timeout_s: int = 60
+    # Changing the LLM key over HTTP is a local-development convenience only.
+    allow_runtime_key_config: bool = Field(default_factory=lambda: _allow_runtime_key_config())
+    # Comma-separated origins allowed to call the API cross-origin. Empty means same-origin only.
+    cors_origins: list[str] = Field(default_factory=lambda: [
+        o.strip() for o in os.getenv('PROVENANCE_CORS_ORIGINS', '').split(',') if o.strip()
+    ])
 
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:

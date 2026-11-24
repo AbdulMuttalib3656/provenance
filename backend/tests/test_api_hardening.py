@@ -1,0 +1,39 @@
+"""API boundary hardening: runtime key changes and cross-origin access."""
+from fastapi.testclient import TestClient
+
+from provenance.api.app import app
+from provenance.config import get_settings
+
+client = TestClient(app)
+
+
+def _with_env(monkeypatch, **env):
+    for k, v in env.items():
+        if v is None:
+            monkeypatch.delenv(k, raising=False)
+        else:
+            monkeypatch.setenv(k, v)
+    get_settings.cache_clear()
+
+
+def test_runtime_key_change_is_refused_outside_development(monkeypatch):
+    _with_env(monkeypatch, APP_ENV="production", PROVENANCE_ALLOW_RUNTIME_KEY_CONFIG=None, GROQ_API_KEY=None)
+    try:
+        res = client.post("/api/config/llm-provider", json={"api_key": "attacker-key"})
+        assert res.status_code == 403
+        assert get_settings().groq_api_key is None
+    finally:
+        get_settings.cache_clear()
+
+
+def test_runtime_key_test_endpoint_is_refused_outside_development(monkeypatch):
+    _with_env(monkeypatch, APP_ENV="production", PROVENANCE_ALLOW_RUNTIME_KEY_CONFIG=None)
+    try:
+        assert client.post("/api/config/llm-provider/test").status_code == 403
+    finally:
+        get_settings.cache_clear()
+
+
+def test_unknown_origin_is_not_granted_cors():
+    res = client.get("/api/health", headers={"Origin": "https://evil.example"})
+    assert res.headers.get("access-control-allow-origin") is None

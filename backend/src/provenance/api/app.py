@@ -39,10 +39,10 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=get_settings().cors_origins,
+    allow_credentials=False,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
 )
 
 class VerificationRequest(BaseModel):
@@ -237,8 +237,17 @@ def api_approve_project_artifact(project_id: str, req: ApproveArtifactRequest):
         raise HTTPException(status_code=500, detail=f"Artifact approval failed: {str(e)}")
 
 
+def _require_runtime_key_config() -> None:
+    if not get_settings().allow_runtime_key_config:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Runtime LLM key configuration is disabled. Set GROQ_API_KEY in the server environment.",
+        )
+
+
 @app.post("/api/config/llm-provider")
 def api_set_llm_provider(req: LLMKeyConfigRequest):
+    _require_runtime_key_config()
     key = req.api_key.strip()
     if not key:
         raise HTTPException(status_code=400, detail="API key cannot be empty")
@@ -258,6 +267,7 @@ def api_set_llm_provider(req: LLMKeyConfigRequest):
 
 @app.post("/api/config/llm-provider/test")
 def api_test_llm_provider():
+    _require_runtime_key_config()
     s = get_settings()
     key = s.groq_api_key or os.getenv("GROQ_API_KEY")
     if not key:
