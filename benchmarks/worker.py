@@ -5,6 +5,7 @@ Prints one line: RESULT:{"detected": bool, "reason": str, "check_seconds": float
 """
 from __future__ import annotations
 
+import builtins
 import json
 import sys
 import time
@@ -50,12 +51,27 @@ def _numeric_equal(a, b) -> bool:
     return isinstance(a, (int, float)) and isinstance(b, (int, float)) and not isinstance(a, bool) and a == b
 
 
+def _describe_failure(e: BaseException) -> str:
+    """'<falsifying input> -> <assertion>' using the example Hypothesis attaches to the error."""
+    group_type = getattr(builtins, "BaseExceptionGroup", ())  # Python 3.11+
+    if isinstance(e, group_type) and e.exceptions:
+        e = e.exceptions[0]  # several distinct failures: report the first
+    prefixes = ("Falsifying example:", "Failing test case:")  # label differs across Hypothesis versions
+    notes = [n for n in getattr(e, "__notes__", []) if n.startswith(prefixes)]
+    example = ""
+    if notes:
+        text = notes[0].split(":", 1)[1]
+        example = " ".join(text.split()).replace("( ", "(").replace(", )", ")").replace(" )", ")")
+    message = str(e).strip().splitlines()[0][:120] if str(e).strip() else ""
+    detail = f"{type(e).__name__}: {message}" if message else type(e).__name__
+    return f"{example} -> {detail}" if example else detail
+
+
 def run_properties(task, f) -> tuple[bool, str]:
     try:
         task.properties(f)
     except Exception as e:  # noqa: BLE001 - Hypothesis re-raises the shrunk failure
-        lines = [ln for ln in str(e).splitlines() if ln.strip()]
-        return True, f"{type(e).__name__}: {lines[0][:200] if lines else ''}"
+        return True, _describe_failure(e)
     return False, "all properties held for 200 generated inputs each"
 
 
