@@ -28,7 +28,10 @@ from ..research import (
     run_benchmark_experiment,
 )
 from ..research.oracle import evaluate_against_oracle_isolated
+from ..logging_setup import configure_logging
+from .middleware import RequestContextMiddleware
 
+configure_logging()
 logger = logging.getLogger("provenance.api")
 
 app = FastAPI(
@@ -36,6 +39,8 @@ app = FastAPI(
     description="Independent verification for AI-generated software.",
     version="1.0.0",
 )
+
+app.add_middleware(RequestContextMiddleware, max_body_bytes=get_settings().max_request_bytes)
 
 app.add_middleware(
     CORSMiddleware,

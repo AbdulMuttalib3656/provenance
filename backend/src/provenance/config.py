@@ -51,7 +51,13 @@ class Settings(BaseModel):
     gemini_api_key: str | None = Field(default_factory=lambda: os.getenv('GEMINI_API_KEY'))
     llm_provider: str | None = Field(default_factory=lambda: os.getenv('LLM_PROVIDER'))
     llm_model: str = Field(default_factory=lambda: os.getenv('LLM_MODEL') or os.getenv('PROVENANCE_LLM_MODEL', 'openai/gpt-oss-120b'))
-    max_execution_timeout_s: int = 60
+    max_execution_timeout_s: int = Field(
+        default_factory=lambda: int(os.getenv('PROVENANCE_MAX_EXECUTION_TIMEOUT_S', '60'))
+    )
+    # Largest accepted request body; must stay above the 10 MB ZIP import limit.
+    max_request_bytes: int = Field(
+        default_factory=lambda: int(os.getenv('PROVENANCE_MAX_REQUEST_BYTES', str(12 * 1024 * 1024)))
+    )
     # Changing the LLM key over HTTP is a local-development convenience only.
     allow_runtime_key_config: bool = Field(default_factory=lambda: _allow_runtime_key_config())
     # Comma-separated origins allowed to call the API cross-origin. Empty means same-origin only.
