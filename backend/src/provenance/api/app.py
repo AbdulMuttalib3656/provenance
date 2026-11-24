@@ -204,10 +204,10 @@ def api_get_project_analysis(project_id: str):
         raise HTTPException(status_code=500, detail=f"Analysis failed: {str(e)}")
 
 @app.get("/api/product/projects/{project_id}/readiness")
-def api_get_project_readiness(project_id: str):
+def api_get_project_readiness(project_id: str, candidate_version: str = "1"):
     from ..core.readiness import assess_readiness
     try:
-        return assess_readiness(project_id)
+        return assess_readiness(project_id, candidate_version=candidate_version)
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
     except Exception as e:

@@ -51,8 +51,8 @@ def analyze_project(project_id: str) -> dict[str, Any]:
             manifests.append(f)
 
     test_files = [f for f in rel_files if (f.startswith("tests/") or Path(f).name.startswith("test_") or "/tests/" in f) and f.endswith(".py")]
-    has_t2_harness = any("hypothesis" in f.lower() for f in rel_files)
-    has_t3g_model = any("smt" in f.lower() for f in rel_files)
+    has_t2_harness = any(f.endswith(".py") and ("hypothesis_harness" in f.lower() or "test_property" in f.lower()) for f in rel_files)
+    has_t3g_model = any(f.endswith(".py") and ("smt_model" in f.lower() or "z3_model" in f.lower()) for f in rel_files)
 
     contract_path = p_dir / "provenance.yaml"
     contract = load_contract(contract_path) if contract_path.is_file() else None
@@ -104,3 +104,30 @@ def analyze_project(project_id: str) -> dict[str, Any]:
             "execution_reason": reason
         }
     }
+
+
+import hashlib
+
+def get_candidate_fingerprint(project_id: str, version: str = "1") -> str:
+    p_dir = get_project_dir(project_id)
+    if not p_dir or not p_dir.is_dir():
+        return hashlib.sha256(f"{project_id}:{version}".encode()).hexdigest()[:12]
+    candidate_file = None
+    if project_id == "order-service":
+        candidate_file = p_dir / "src" / ("order_service_v2.py" if str(version) in ("2", "v2") else ("order_service_v3.py" if str(version) in ("3", "v3") else "order_service.py"))
+    else:
+        src_dir = p_dir / "src" if (p_dir / "src").is_dir() else p_dir
+        py_files = sorted(list(src_dir.glob("*.py")))
+        for pf in py_files:
+            if f"_v{version}.py" in pf.name or (str(version) == "1" and not any(f"_v{k}.py" in pf.name for k in range(2, 10))):
+                candidate_file = pf
+                break
+        if not candidate_file and py_files:
+            candidate_file = py_files[0]
+    hasher = hashlib.sha256()
+    hasher.update(f"{project_id}:v{version}:".encode())
+    if candidate_file and candidate_file.is_file():
+        hasher.update(candidate_file.read_bytes())
+    else:
+        hasher.update(b"no_candidate_bytes")
+    return hasher.hexdigest()[:12]

@@ -77,8 +77,8 @@ export const api = {
   getProjectAnalysis: (projectId) =>
     request(`/api/product/projects/${encodeURIComponent(projectId)}/analysis`),
 
-  getProjectReadiness: (projectId) =>
-    request(`/api/product/projects/${encodeURIComponent(projectId)}/readiness`),
+  getProjectReadiness: (projectId, candidateVersion = '1') =>
+    request(`/api/product/projects/${encodeURIComponent(projectId)}/readiness?candidate_version=${encodeURIComponent(candidateVersion)}`),
 
   prepareArtifact: (projectId, method, options = {}) =>
     request(`/api/product/projects/${encodeURIComponent(projectId)}/prepare`, {

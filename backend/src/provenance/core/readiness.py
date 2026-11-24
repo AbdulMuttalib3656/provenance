@@ -1,12 +1,12 @@
 from __future__ import annotations
-import os
+import ast
 import json
 from enum import Enum
 from pathlib import Path
 from typing import Any
+from .analyzer import analyze_project, get_candidate_fingerprint
+from .projects import get_project_dir
 from ..config import get_settings
-from .projects import get_project_dir, DEMO_PROJECTS
-from .analyzer import analyze_project
 
 class ReadinessState(str, Enum):
     READY = "READY"
@@ -17,100 +17,133 @@ class ReadinessState(str, Enum):
     PREPARATION_FAILED = "PREPARATION_FAILED"
 
 class ArtifactLifecycle(str, Enum):
-    NOT_STARTED = "NOT_STARTED"
-    GENERATED = "GENERATED"
-    STRUCTURALLY_VALIDATED = "STRUCTURALLY_VALIDATED"
-    REVIEWED_APPROVED = "REVIEWED_APPROVED"
-    READY_FOR_EXECUTION = "READY_FOR_EXECUTION"
-    EXECUTED = "EXECUTED"
-    RESULT_INTERPRETED = "RESULT_INTERPRETED"
+    NOT_STARTED = "not_started"
+    GENERATED = "generated"
+    STRUCTURALLY_VALIDATED = "structurally_validated"
+    REVIEWED_APPROVED = "reviewed_approved"
+    READY_FOR_EXECUTION = "ready_for_execution"
+    EXECUTED = "executed"
+    RESULT_INTERPRETED = "result_interpreted"
 
-def get_preparation_meta_path(project_id: str) -> Path | None:
-    p_dir = get_project_dir(project_id)
-    if not p_dir:
-        return None
-    return p_dir / ".provenance_prep.json"
+PREPARATION_FILE = ".provenance_prep.json"
 
 def load_preparation_meta(project_id: str) -> dict[str, Any]:
-    meta_p = get_preparation_meta_path(project_id)
-    if meta_p and meta_p.is_file():
+    p_dir = get_project_dir(project_id)
+    if not p_dir:
+        return {}
+    prep_file = p_dir / PREPARATION_FILE
+    if prep_file.is_file():
         try:
-            return json.loads(meta_p.read_text(encoding="utf-8"))
+            return json.loads(prep_file.read_text(encoding="utf-8"))
         except Exception:
             return {}
     return {}
 
-def save_preparation_meta(project_id: str, data: dict[str, Any]) -> None:
-    meta_p = get_preparation_meta_path(project_id)
-    if meta_p:
-        meta_p.write_text(json.dumps(data, indent=2), encoding="utf-8")
+def save_preparation_meta(project_id: str, meta: dict[str, Any]) -> None:
+    p_dir = get_project_dir(project_id)
+    if not p_dir:
+        return
+    prep_file = p_dir / PREPARATION_FILE
+    prep_file.write_text(json.dumps(meta, indent=2), encoding="utf-8")
 
-def assess_readiness(project_id: str) -> dict[str, Any]:
+def assess_readiness(project_id: str, candidate_version: str = "1") -> dict[str, Any]:
+    p_dir = get_project_dir(project_id)
     analysis = analyze_project(project_id)
     prep_meta = load_preparation_meta(project_id)
-    p_dir = get_project_dir(project_id)
+    settings = get_settings()
 
-    has_provider = bool(get_settings().groq_api_key or os.getenv("GROQ_API_KEY"))
-    exec_supported = analysis["capabilities"]["execution_supported"]
+    curr_fingerprint = get_candidate_fingerprint(project_id, candidate_version)
+    exec_supported = analysis.get("capabilities", {}).get("execution_supported", False)
+    has_provider = bool(getattr(settings, "api_key_present", False) or getattr(settings, "groq_api_key", False) or getattr(settings, "gemini_api_key", False))
 
-    methods_readiness = {}
+    methods_readiness: dict[str, dict[str, Any]] = {}
 
-    # --- T1: Conventional Testing ---
+    # --- T1: Conventional Unit & Regression Testing ---
     t1_meta = prep_meta.get("t1", {})
     t1_lifecycle = t1_meta.get("lifecycle", ArtifactLifecycle.NOT_STARTED.value)
-    
+    discovered_tests = analysis.get("discovered_tests", [])
+    has_discovered = len(discovered_tests) > 0
+
+    t1_prepared_file = p_dir / "tests" / "test_prepared_invariants.py" if p_dir else None
+    has_t1_prepared = t1_prepared_file.is_file() and t1_prepared_file.stat().st_size > 0 if t1_prepared_file else False
+
+    t1_meta_fp = t1_meta.get("candidate_fingerprint")
+    is_t1_stale = bool(t1_meta_fp and t1_meta_fp != curr_fingerprint)
+
     if not exec_supported:
         methods_readiness["t1"] = {
             "state": ReadinessState.UNSUPPORTED.value,
             "lifecycle": t1_lifecycle,
-            "reason": "Host isolated execution subsystem currently supports Python 3 runtimes.",
+            "reason": "Execution environment not configured for this primary language.",
             "can_prepare": False,
             "requires_user_approval": False,
-            "next_action": "Switch to a supported runtime project or inspect statically.",
-            "scope": "Syntactic and static analysis only.",
-            "limitations": "Dynamic test execution unavailable for this runtime environment."
+            "next_action": "Configure isolated runtime in Settings.",
+            "scope": "None",
+            "limitations": "Non-Python execution not supported."
         }
-    elif len(analysis["discovered_tests"]) > 0 or t1_lifecycle in (ArtifactLifecycle.REVIEWED_APPROVED.value, ArtifactLifecycle.READY_FOR_EXECUTION.value):
+    elif is_t1_stale:
+        methods_readiness["t1"] = {
+            "state": ReadinessState.REQUIRES_PREPARATION.value,
+            "lifecycle": ArtifactLifecycle.NOT_STARTED.value,
+            "reason": f"Prepared test suite belongs to a different candidate fingerprint ({t1_meta_fp} != {curr_fingerprint}). Re-preparation required.",
+            "can_prepare": True,
+            "requires_user_approval": True,
+            "next_action": f"Synthesize updated test suite for Candidate V{candidate_version}.",
+            "scope": "Target candidate testing.",
+            "limitations": "Stale artifacts cannot qualify for execution."
+        }
+    elif t1_lifecycle in (ArtifactLifecycle.REVIEWED_APPROVED.value, ArtifactLifecycle.READY_FOR_EXECUTION.value) and not has_t1_prepared and not has_discovered:
+        methods_readiness["t1"] = {
+            "state": ReadinessState.REQUIRES_PREPARATION.value,
+            "lifecycle": ArtifactLifecycle.NOT_STARTED.value,
+            "reason": "Approved test suite file is missing or empty in workspace. Re-synthesis required.",
+            "can_prepare": True,
+            "requires_user_approval": True,
+            "next_action": "Synthesize and approve conventional test suite.",
+            "scope": "Preparation required.",
+            "limitations": "Approval alone does not create files."
+        }
+    elif has_discovered or (has_t1_prepared and t1_lifecycle in (ArtifactLifecycle.REVIEWED_APPROVED.value, ArtifactLifecycle.READY_FOR_EXECUTION.value)):
         methods_readiness["t1"] = {
             "state": ReadinessState.READY.value,
             "lifecycle": ArtifactLifecycle.READY_FOR_EXECUTION.value if t1_lifecycle == ArtifactLifecycle.NOT_STARTED.value else t1_lifecycle,
-            "reason": f"Deterministic test suite ready ({len(analysis['discovered_tests'])} test file(s) discovered).",
+            "reason": f"Discovered {len(discovered_tests)} test file(s) or approved test suite ready for execution.",
             "can_prepare": False,
             "requires_user_approval": False,
-            "next_action": "Execute T1 verification against candidate.",
-            "scope": "Unit boundary checks and deterministic test cases.",
-            "limitations": "Passing conventional tests proves absence of specified defects only; not universal correctness."
+            "next_action": f"Execute T1 verification suite against Candidate V{candidate_version}.",
+            "scope": "Deterministic unit assertions within declared fixtures.",
+            "limitations": "Assertions verify only explicitly tested execution paths."
         }
-    elif len(analysis["ambiguities"]) > 0 and not t1_meta.get("clarifications_resolved", False):
+    elif analysis.get("ambiguities") and t1_lifecycle == ArtifactLifecycle.NOT_STARTED.value:
         methods_readiness["t1"] = {
             "state": ReadinessState.REQUIRES_USER_INPUT.value,
             "lifecycle": t1_lifecycle,
-            "reason": "Specification ambiguity detected. User clarification required before synthesizing candidate tests.",
+            "reason": "Ambiguities detected in project documentation or contracts that require user clarification before test synthesis.",
             "can_prepare": True,
             "requires_user_approval": True,
-            "next_action": "Review ambiguous boundary conditions and choose candidate interpretation.",
-            "scope": "Pending requirement clarification.",
-            "limitations": "Candidate test assertions cannot be invented without confirmed business expectations."
+            "next_action": "Provide clarification choices in Preparation Workspace to proceed with synthesis.",
+            "scope": "Ambiguity resolution.",
+            "limitations": "Synthesis paused pending developer clarification."
         }
     elif t1_lifecycle == ArtifactLifecycle.STRUCTURALLY_VALIDATED.value:
         methods_readiness["t1"] = {
             "state": ReadinessState.REQUIRES_USER_INPUT.value,
             "lifecycle": t1_lifecycle,
-            "reason": "Synthesized candidate tests await user review and approval.",
+            "reason": "Synthesized test suite ready for developer review and approval.",
             "can_prepare": False,
             "requires_user_approval": True,
-            "next_action": "Inspect generated test assertions in Preparation Workspace and approve.",
-            "scope": "Synthesized test suite.",
-            "limitations": "Must be reviewed by developer before running against candidate."
+            "next_action": "Inspect synthesized assertions in Preparation Workspace and click Approve.",
+            "scope": "Synthesized unit test suite.",
+            "limitations": "Must be reviewed before execution."
         }
     else:
         methods_readiness["t1"] = {
             "state": ReadinessState.REQUIRES_PREPARATION.value,
             "lifecycle": t1_lifecycle,
-            "reason": "No deterministic test suite found (e.g. tests/test_*.py).",
+            "reason": "No test suite (tests/test_*.py) discovered in workspace.",
             "can_prepare": True,
             "requires_user_approval": True,
-            "next_action": "Trigger automated T1 test synthesis from contracts/requirements in Preparation Workspace.",
+            "next_action": "Synthesize test suite in Preparation Workspace.",
             "scope": "Preparation of boundary assertions from specifications.",
             "limitations": "Requires candidate contract or function signatures."
         }
@@ -118,7 +151,12 @@ def assess_readiness(project_id: str) -> dict[str, Any]:
     # --- T2: Property-Based Testing ---
     t2_meta = prep_meta.get("t2", {})
     t2_lifecycle = t2_meta.get("lifecycle", ArtifactLifecycle.NOT_STARTED.value)
-    has_t2 = analysis["has_t2_harness"] or (p_dir and (p_dir / "verification" / "hypothesis_harness.py").is_file())
+    t2_harness_file = p_dir / "verification" / "hypothesis_harness.py" if p_dir else None
+    has_t2_file = t2_harness_file.is_file() and t2_harness_file.stat().st_size > 0 if t2_harness_file else False
+    has_t2 = analysis.get("has_t2_harness", False) or has_t2_file
+
+    t2_meta_fp = t2_meta.get("candidate_fingerprint")
+    is_t2_stale = bool(t2_meta_fp and t2_meta_fp != curr_fingerprint)
 
     if not exec_supported:
         methods_readiness["t2"] = {
@@ -131,11 +169,33 @@ def assess_readiness(project_id: str) -> dict[str, Any]:
             "scope": "None",
             "limitations": "Dynamic property fuzzing not available."
         }
-    elif has_t2 or t2_lifecycle in (ArtifactLifecycle.REVIEWED_APPROVED.value, ArtifactLifecycle.READY_FOR_EXECUTION.value):
+    elif is_t2_stale:
+        methods_readiness["t2"] = {
+            "state": ReadinessState.REQUIRES_PREPARATION.value,
+            "lifecycle": ArtifactLifecycle.NOT_STARTED.value,
+            "reason": f"Hypothesis harness belongs to a different candidate fingerprint ({t2_meta_fp} != {curr_fingerprint}). Re-preparation required.",
+            "can_prepare": True,
+            "requires_user_approval": True,
+            "next_action": f"Synthesize updated Hypothesis harness for Candidate V{candidate_version}.",
+            "scope": "Candidate property fuzzing.",
+            "limitations": "Stale property harness cannot qualify for execution."
+        }
+    elif t2_lifecycle in (ArtifactLifecycle.REVIEWED_APPROVED.value, ArtifactLifecycle.READY_FOR_EXECUTION.value) and not has_t2_file:
+        methods_readiness["t2"] = {
+            "state": ReadinessState.REQUIRES_PREPARATION.value,
+            "lifecycle": ArtifactLifecycle.NOT_STARTED.value,
+            "reason": "Approved Hypothesis harness file (verification/hypothesis_harness.py) is missing or empty. Re-synthesis required.",
+            "can_prepare": True,
+            "requires_user_approval": True,
+            "next_action": "Synthesize Hypothesis property harness in Preparation Workspace.",
+            "scope": "Preparation required.",
+            "limitations": "Approval alone does not create missing harness file."
+        }
+    elif has_t2_file or (has_t2 and t2_lifecycle in (ArtifactLifecycle.REVIEWED_APPROVED.value, ArtifactLifecycle.READY_FOR_EXECUTION.value)):
         methods_readiness["t2"] = {
             "state": ReadinessState.READY.value,
             "lifecycle": ArtifactLifecycle.READY_FOR_EXECUTION.value if t2_lifecycle == ArtifactLifecycle.NOT_STARTED.value else t2_lifecycle,
-            "reason": "Hypothesis property harness and sequence strategies configured.",
+            "reason": "Hypothesis property harness and sequence strategies configured for execution.",
             "can_prepare": False,
             "requires_user_approval": False,
             "next_action": "Execute T2 property fuzzing against candidate implementation.",
@@ -168,7 +228,12 @@ def assess_readiness(project_id: str) -> dict[str, Any]:
     # --- T3-G: SMT-Based Bounded Verification ---
     t3g_meta = prep_meta.get("t3-g", {})
     t3g_lifecycle = t3g_meta.get("lifecycle", ArtifactLifecycle.NOT_STARTED.value)
-    has_t3g = analysis["has_t3g_model"] or (p_dir and (p_dir / "verification" / "smt_model.py").is_file())
+    smt_file = p_dir / "verification" / "smt_model.py" if p_dir else None
+    has_smt_file = smt_file.is_file() and smt_file.stat().st_size > 0 if smt_file else False
+    has_t3g = analysis.get("has_t3g_model", False) or has_smt_file
+
+    t3g_meta_fp = t3g_meta.get("candidate_fingerprint")
+    is_t3g_stale = bool(t3g_meta_fp and t3g_meta_fp != curr_fingerprint)
 
     if not exec_supported:
         methods_readiness["t3-g"] = {
@@ -181,7 +246,29 @@ def assess_readiness(project_id: str) -> dict[str, Any]:
             "scope": "None",
             "limitations": "Z3 bounded SMT solver unavailable."
         }
-    elif has_t3g or t3g_lifecycle in (ArtifactLifecycle.REVIEWED_APPROVED.value, ArtifactLifecycle.READY_FOR_EXECUTION.value):
+    elif is_t3g_stale:
+        methods_readiness["t3-g"] = {
+            "state": ReadinessState.REQUIRES_PREPARATION.value,
+            "lifecycle": ArtifactLifecycle.NOT_STARTED.value,
+            "reason": f"SMT model belongs to a different candidate fingerprint ({t3g_meta_fp} != {curr_fingerprint}). Re-preparation required.",
+            "can_prepare": True,
+            "requires_user_approval": True,
+            "next_action": f"Synthesize updated SMT model for Candidate V{candidate_version}.",
+            "scope": "Bounded SMT verification.",
+            "limitations": "Stale SMT model cannot qualify for execution."
+        }
+    elif t3g_lifecycle in (ArtifactLifecycle.REVIEWED_APPROVED.value, ArtifactLifecycle.READY_FOR_EXECUTION.value) and not has_smt_file:
+        methods_readiness["t3-g"] = {
+            "state": ReadinessState.REQUIRES_PREPARATION.value,
+            "lifecycle": ArtifactLifecycle.NOT_STARTED.value,
+            "reason": "Approved SMT model file (verification/smt_model.py) is missing or empty. Re-synthesis required.",
+            "can_prepare": True,
+            "requires_user_approval": True,
+            "next_action": "Prepare Z3 transition relation model in Preparation Workspace.",
+            "scope": "Preparation required.",
+            "limitations": "Approval alone does not create missing SMT file."
+        }
+    elif has_smt_file or (has_t3g and t3g_lifecycle in (ArtifactLifecycle.REVIEWED_APPROVED.value, ArtifactLifecycle.READY_FOR_EXECUTION.value)):
         methods_readiness["t3-g"] = {
             "state": ReadinessState.READY.value,
             "lifecycle": ArtifactLifecycle.READY_FOR_EXECUTION.value if t3g_lifecycle == ArtifactLifecycle.NOT_STARTED.value else t3g_lifecycle,
@@ -244,6 +331,8 @@ def assess_readiness(project_id: str) -> dict[str, Any]:
 
     return {
         "project_id": project_id,
+        "candidate_version": candidate_version,
+        "candidate_fingerprint": curr_fingerprint,
         "methods": methods_readiness,
         "summary": {
             "ready_count": sum(1 for m in methods_readiness.values() if m["state"] == ReadinessState.READY.value),
