@@ -95,6 +95,13 @@ def encode_candidate_transition(s, p, e, version: str = "1"):
 
 def verify_order_service_smt(version: str = "1", max_steps: int = 6, timeout_ms: int = 10000) -> dict:
     """Run Z3 bounded SMT solver on OrderService candidate."""
+    if str(version).lower().lstrip("v") not in ("1", "2"):
+        # This hand-written model only encodes V1 and V2. Any other version would be
+        # silently modelled as V1, so report that no model exists for it.
+        return {
+            "unsupported": True,
+            "message": f"No SMT transition model is encoded for candidate version {version}; only V1 and V2 are modelled.",
+        }
     t0 = time.perf_counter()
     solver = z3.Solver()
     solver.set("timeout", timeout_ms)

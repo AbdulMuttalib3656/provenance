@@ -5,11 +5,17 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
 # Select candidate implementation based on environment (defaults to V1)
-module_name = os.getenv("PROVENANCE_CANDIDATE_MODULE", "order_service")
-if module_name in ("order_service_v2", "2", "v2"):
-    from order_service_v2 import OrderService, Order, OrderStatus, PaymentStatus, InvalidTransition
-else:
-    from order_service import OrderService, Order, OrderStatus, PaymentStatus, InvalidTransition
+import importlib
+
+module_name = os.getenv("PROVENANCE_CANDIDATE_MODULE") or "order_service"
+if module_name in ("2", "v2"):
+    module_name = "order_service_v2"
+_candidate = importlib.import_module(module_name)
+OrderService = _candidate.OrderService
+Order = _candidate.Order
+OrderStatus = _candidate.OrderStatus
+PaymentStatus = _candidate.PaymentStatus
+InvalidTransition = _candidate.InvalidTransition
 
 
 def make_order(order_id="ORD-001", amount=5000):

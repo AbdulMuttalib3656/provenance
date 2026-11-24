@@ -4,7 +4,7 @@ import sys
 import time
 from pathlib import Path
 from ...config import ROOT_DIR
-from ...core.projects import get_project_dir, DEMO_PROJECTS
+from ...core.projects import get_project_dir, DEMO_PROJECTS, candidate_module_name
 from ...security.sandbox import run_isolated_command
 from .base import MethodResult, MethodFinding, VerificationStatus
 
@@ -41,7 +41,7 @@ def run_t1_verification(project_id: str, version: str = "1", timeout_s: int = 30
 
         env_overrides = {}
         if project_id == "order-service":
-            candidate_module = "order_service_v2" if str(version) in ("2", "v2") else "order_service"
+            candidate_module = candidate_module_name(project_id, version)
             env_overrides["PROVENANCE_CANDIDATE_MODULE"] = candidate_module
 
         # If test script has a standalone execution block (__main__), run directly.

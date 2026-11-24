@@ -24,7 +24,7 @@ def run_t2_verification(project_id: str, version: str = "1", timeout_s: int = 30
     and preserves genuine shrunk counterexamples.
     """
     t0 = time.perf_counter()
-    from ...core.projects import get_project_dir
+    from ...core.projects import get_project_dir, DEMO_PROJECTS, candidate_module_name
     p_dir = get_project_dir(project_id)
     if not p_dir or not p_dir.is_dir():
         return MethodResult(
@@ -60,7 +60,8 @@ if str(p_dir / "src") not in sys.path:
 
 try:
     if project_id == "order-service":
-        candidate_mod_name = "order_service_v2" if str(version) in ("2", "v2") else "order_service"
+        import os
+        candidate_mod_name = os.environ["PROVENANCE_CANDIDATE_MODULE"]
         candidate_path = p_dir / "src" / f"{candidate_mod_name}.py"
         if not candidate_path.is_file():
             print("PROVENANCE_ERROR:Candidate module file not found: " + str(candidate_path))
@@ -115,6 +116,7 @@ except Exception as e:
             timeout_s=timeout_s,
             extra_env={
                 "PROVENANCE_CANDIDATE_VERSION": str(version),
+                "PROVENANCE_CANDIDATE_MODULE": candidate_module_name(project_id, version) if project_id in DEMO_PROJECTS else "",
                 "PYTHONPATH": os.pathsep.join([str(p_dir), str(p_dir / "src"), str(ROOT_DIR / "backend" / "src")] + ([os.environ["PYTHONPATH"]] if "PYTHONPATH" in os.environ else []))
             }
         )

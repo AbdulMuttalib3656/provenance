@@ -52,6 +52,30 @@ def get_project_dir(project_id: str) -> Path | None:
 
     return None
 
+def candidate_module_name(project_id: str, version: str) -> str:
+    """Module stem holding a demo candidate: V1 is the base file, VN is '<stem>_vN'."""
+    stem = Path(DEMO_PROJECTS[project_id]["default_file"]).stem
+    v = str(version).lower().lstrip("v")
+    return stem if v in ("", "1") else f"{stem}_v{v}"
+
+
+def _demo_versions(project_id: str, p_dir: Path) -> list[str]:
+    """Built-in versions plus repaired versions whose candidate file exists."""
+    versions = list(DEMO_PROJECTS[project_id]["versions"])
+    meta_path = p_dir / ".provenance_meta.json"
+    if meta_path.is_file():
+        try:
+            extra = json.loads(meta_path.read_text(encoding="utf-8")).get("versions", [])
+        except (OSError, ValueError):
+            extra = []
+        src_dir = (p_dir / DEMO_PROJECTS[project_id]["default_file"]).parent
+        for v in extra:
+            v = str(v)
+            if v not in versions and (src_dir / f"{candidate_module_name(project_id, v)}.py").is_file():
+                versions.append(v)
+    return versions
+
+
 def get_project(project_id: str) -> dict | None:
     p_dir = get_project_dir(project_id)
     if not p_dir or not p_dir.is_dir():
@@ -84,7 +108,7 @@ def get_project(project_id: str) -> dict | None:
         description = meta["description"]
         tags = meta["tags"]
         default_file = meta["default_file"]
-        versions = list(meta["versions"])
+        versions = _demo_versions(project_id, p_dir)
         proj_type = "demo"
         verif_supported = meta.get("verification_supported", True)
 
