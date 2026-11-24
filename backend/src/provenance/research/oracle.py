@@ -95,3 +95,69 @@ def evaluate_against_oracle(
             "and are NOT derived from the candidate or mutant under evaluation."
         ),
     }
+
+
+ORACLE_TIMEOUT_S = 15
+
+_WORKER = """
+import json, sys
+from provenance.research.oracle import evaluate_against_oracle, OracleEvaluationError
+with open(sys.argv[1], encoding="utf-8") as fh:
+    req = json.load(fh)
+marker = sys.argv[2]
+try:
+    out = {"ok": True, "result": evaluate_against_oracle(**req)}
+except OracleEvaluationError as e:
+    out = {"ok": False, "error": str(e)}
+print(marker + json.dumps(out, default=repr))
+"""
+
+
+def evaluate_against_oracle_isolated(
+    task_id: str,
+    candidate_source: str | None = None,
+    is_clean_control: bool = False,
+    test_inputs: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """Run evaluate_against_oracle in a sandboxed subprocess with a timeout.
+
+    Candidate source is untrusted, so it must never be exec'd in the API process.
+    """
+    import json
+    import secrets
+    import sys
+    import tempfile
+    from pathlib import Path
+
+    from ..config import ROOT_DIR
+    from ..security.sandbox import run_isolated_command
+
+    marker = f"PROVENANCE_ORACLE_{secrets.token_hex(16)}:"
+    request = {
+        "task_id": task_id,
+        "candidate_source": candidate_source,
+        "is_clean_control": is_clean_control,
+        "test_inputs": test_inputs,
+    }
+    with tempfile.TemporaryDirectory(prefix="provenance-oracle-") as tmp:
+        req_path = Path(tmp) / "request.json"
+        req_path.write_text(json.dumps(request), encoding="utf-8")
+        backend_src = str(ROOT_DIR / "backend" / "src")
+        try:
+            proc = run_isolated_command(
+                [sys.executable, "-c", _WORKER, str(req_path), marker],
+                cwd=tmp,
+                timeout_s=ORACLE_TIMEOUT_S,
+                extra_env={"PYTHONPATH": backend_src},
+            )
+        except TimeoutError as e:
+            raise OracleEvaluationError(f"Oracle evaluation timed out after {ORACLE_TIMEOUT_S}s") from e
+
+    lines = [ln for ln in proc.stdout.splitlines() if ln.startswith(marker)]
+    if proc.returncode != 0 or not lines:
+        detail = (proc.stderr or proc.stdout).strip().splitlines()[-1:] or ["no output"]
+        raise OracleEvaluationError(f"Oracle evaluation failed: {detail[0][:300]}")
+    payload = json.loads(lines[-1][len(marker):])
+    if not payload.get("ok"):
+        raise OracleEvaluationError(payload.get("error", "Oracle evaluation failed"))
+    return payload["result"]

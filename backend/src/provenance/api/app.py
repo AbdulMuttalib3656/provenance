@@ -24,10 +24,10 @@ from ..research import (
     list_benchmark_tasks,
     get_benchmark_task,
     get_task_mutants,
-    evaluate_against_oracle,
     OracleEvaluationError,
     run_benchmark_experiment,
 )
+from ..research.oracle import evaluate_against_oracle_isolated
 
 logger = logging.getLogger("provenance.api")
 
@@ -540,7 +540,7 @@ def api_research_get_task_mutants(task_id: str):
 @app.post("/api/research/evaluate")
 def api_research_evaluate_oracle(req: OracleEvaluationRequest):
     try:
-        return evaluate_against_oracle(
+        return evaluate_against_oracle_isolated(
             task_id=req.task_id,
             candidate_source=req.candidate_source,
             is_clean_control=req.is_clean_control,
