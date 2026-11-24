@@ -268,7 +268,7 @@ export class ResearchLabView {
         catch almost all of them and every flag comes with a failing input you can re-run.
         ${missed.length ? `Missed by PROVENANCE: ${missed.map((c) => `<code>${escapeHtml(c.task)} / ${escapeHtml(c.variant)}</code>`).join(', ')} (the bug only shows on rare inputs that random sampling did not reach).` : ''}
         The LLM judge gives an opinion without evidence and is not reproducible across models. T3-G (Z3) needs a
-        hand-written model per project and is not part of this benchmark. Bugs and properties were written by the
+        hand-written model per project and is not part of this benchmark. A bounded UNSAT result does not prove unbounded code correctness without formal source correspondence proofs, and T3-L is an invariant generator, not an independent proof engine. Bugs and properties were written by the
         same author, so treat the property numbers as an upper bound. Reproduce with <code>python -m benchmarks.run</code>.
       </div>
 

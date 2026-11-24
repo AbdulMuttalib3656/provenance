@@ -146,7 +146,7 @@ def test_oracle_metrics_separated_from_active_methods():
     # Ensure frontend research view separates oracle benchmark results
     research_code = (ROOT_DIR / "frontend" / "js" / "views" / "research.js").read_text(encoding="utf-8")
     assert "Independent Oracle Detection" in research_code
-    assert "Verification Method Breakdown" in research_code
+    assert "How well does each method catch bugs?" in research_code
 
 def test_workstation_candidate_v1_and_v2_execution_and_persistence():
     # 1. Verify V1

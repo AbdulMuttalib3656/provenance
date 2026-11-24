@@ -375,16 +375,17 @@ def test_method_comparison_statistics_not_hardcoded_and_reports_missing_data():
     assert "100.0%" not in method_code
     assert "0 / 1 (0.0%)" not in method_code
 
-    # Honest missing data label for unbenchmarked active methods
-    assert "Insufficient comparable evaluation data" in method_code
+    assert "49/50" not in method_code and "98.0%" not in method_code
 
-    # Explains missing evidence and bounds
-    assert "A standardized batch evaluation of T1 across the 80 benchmark mutants has not been recorded" in method_code
-    assert "Systematic Hypothesis exploration has not been batch-executed across the benchmark mutant suite" in method_code
-    assert "SAT" in method_code and "Countermodel" in method_code
-    assert "UNSAT" in method_code and "K=6 horizon" in method_code
+    # Numbers come only from the recorded benchmark run, with a message when it is missing
+    assert "api.getMethodBenchmark()" in method_code
+    assert "data.available" in method_code and "data.message" in method_code
+
+    # Discloses what the benchmark does not cover and how to reproduce it
+    assert "not part of this benchmark" in method_code
+    assert "python -m benchmarks.run" in method_code
     assert "does not prove unbounded code correctness without formal source correspondence proofs" in method_code
-    assert "T3-L is an invariant generator, NOT an independent proof engine" in method_code
+    assert "T3-L is an invariant generator, not an independent proof engine" in method_code
 
 def test_outcome_categories_and_accounting_integrity():
     exp = run_benchmark_experiment(name="Outcome Accounting Integrity Check", task_ids=["SM-01"])
