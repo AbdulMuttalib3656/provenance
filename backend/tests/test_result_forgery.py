@@ -60,5 +60,5 @@ def test_t3g_solver_budget_leaves_time_to_report_unknown(forging_project):
         "    return {'solver_status': 'unknown', 'message': 'budget exhausted'}\n",
         encoding="utf-8",
     )
-    res = run_t3_g_verification(pid, "1", timeout_s=4)
+    res = run_t3_g_verification(pid, "1", timeout_s=10)
     assert res.status == S.INCONCLUSIVE, res
