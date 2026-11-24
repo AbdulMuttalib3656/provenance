@@ -12,69 +12,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend" / "src"))
 
-from provenance.research.evaluator import wilson_score_interval  # noqa: E402
+from provenance.research.method_benchmark import (  # noqa: E402
+    METHODS,
+    compute_metrics,
+    evidence as _evidence,
+    flag as _flag,
+)
 
 REPORT_PATH = Path(__file__).resolve().parent / "RESULTS.md"
 RESULTS_PATH = Path(__file__).resolve().parent / "results" / "results.json"
-
-METHODS = [
-    ("examples", "Unit tests only (spec examples)"),
-    ("properties", "Hypothesis properties only (T2)"),
-    ("provenance", "PROVENANCE T1 + T2 (examples or properties)"),
-    ("llm", "LLM-only judge"),
-]
-
-
-def _flag(row: dict, method: str) -> bool | None:
-    if method == "provenance":
-        return row["examples"]["detected"] or row["properties"]["detected"]
-    if method == "llm":
-        v = row.get("llm")
-        return None if v is None else bool(v["detected"])
-    return row[method]["detected"]
-
-
-def compute_metrics(results: dict) -> dict[str, dict]:
-    rows = results["cases"]
-    metrics: dict[str, dict] = {}
-    for method, _label in METHODS:
-        judged = [(r, _flag(r, method)) for r in rows]
-        judged = [(r, f) for r, f in judged if f is not None]
-        if not judged:
-            metrics[method] = {"available": False}
-            continue
-        buggy = [f for r, f in judged if r["buggy"]]
-        clean = [f for r, f in judged if not r["buggy"]]
-        tp, fp = sum(buggy), sum(clean)
-        m = {
-            "available": True,
-            "buggy_total": len(buggy),
-            "clean_total": len(clean),
-            "detected": tp,
-            "false_alarms": fp,
-            "detection_rate": tp / len(buggy) if buggy else None,
-            "detection_ci": wilson_score_interval(tp, len(buggy)) if buggy else None,
-            "false_positive_rate": fp / len(clean) if clean else None,
-            "false_positive_ci": wilson_score_interval(fp, len(clean)) if clean else None,
-        }
-        if method in ("examples", "properties"):
-            m["median_wall_s"] = statistics.median(r[method]["wall_seconds"] for r, _ in judged)
-            m["median_check_s"] = statistics.median(r[method]["check_seconds"] or 0 for r, _ in judged)
-        elif method == "provenance":
-            m["median_wall_s"] = statistics.median(
-                r["examples"]["wall_seconds"] + r["properties"]["wall_seconds"] for r, _ in judged
-            )
-            m["median_check_s"] = statistics.median(
-                (r["examples"]["check_seconds"] or 0) + (r["properties"]["check_seconds"] or 0) for r, _ in judged
-            )
-        else:
-            live = [r["llm"]["latency_s"] for r, _ in judged if r["llm"].get("latency_s")]
-            m["median_wall_s"] = statistics.median(live) if live else None
-            m["median_check_s"] = None
-            m["unparsed"] = sum(1 for r, _ in judged if r["llm"]["verdict"] is None)
-        metrics[method] = m
-    return metrics
-
 
 def _pct(x: float | None) -> str:
     return "n/a" if x is None else f"{x * 100:.1f}%"
@@ -152,12 +98,7 @@ def render(results: dict) -> str:
         for method in ("examples", "properties", "provenance", "llm"):
             f = _flag(r, method)
             marks.append("-" if f is None else ("X" if f else "."))
-        evidence = ""
-        if r["examples"]["detected"]:
-            evidence = r["examples"]["reason"]
-        elif r["properties"]["detected"]:
-            evidence = r["properties"]["reason"]
-        evidence = evidence.replace("|", "\\|").replace("\n", " ")[:110]
+        evidence = _evidence(r).replace("|", "\\|").replace("\n", " ")[:110]
         out.append(f"| {r['task']} | {r['variant']} | " + " | ".join(marks) + f" | {evidence} |")
     out += [
         "",
@@ -186,7 +127,8 @@ def render(results: dict) -> str:
 
 
 def write_report(results: dict) -> Path:
-    REPORT_PATH.write_text(render(results), encoding="utf-8")
+    with open(REPORT_PATH, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(render(results))
     return REPORT_PATH
 
 

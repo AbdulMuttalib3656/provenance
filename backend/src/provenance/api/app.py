@@ -583,6 +583,14 @@ def api_get_run(run_id: str):
 # Research Lab & Benchmark Corpus Endpoints
 # ==============================================================================
 
+@app.get("/api/research/method-benchmark")
+def api_research_method_benchmark():
+    """Recorded results of benchmarks/run.py: unit tests vs properties vs LLM-only judge."""
+    from ..research.method_benchmark import load_summary
+
+    return load_summary()
+
+
 @app.get("/api/research/stats")
 def api_research_stats():
     return get_corpus_summary()
