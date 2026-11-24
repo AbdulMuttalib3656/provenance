@@ -75,6 +75,14 @@ def compute_metrics(results: dict) -> dict[str, dict]:
             broken = {r["task"] for r, _ in judged if r[method].get("suite_error")}
             m["broken_suites"] = len(broken)
             m["broken_suite_tasks"] = sorted(broken)
+            # A suite that fails the correct version flags everything, so also report how the
+            # suites did on the tasks where they accepted the correct code.
+            wrong = {r["task"] for r, f in judged if not r["buggy"] and f}
+            valid = [(r, f) for r, f in judged if r["buggy"] and r["task"] not in wrong and r["task"] not in broken]
+            m["suites_rejecting_correct_code"] = len(wrong)
+            m["valid_suite_tasks"] = len({r["task"] for r, _ in judged}) - len(wrong | broken)
+            m["valid_suite_bugs"] = len(valid)
+            m["valid_suite_detected"] = sum(f for _, f in valid)
         elif method == "provenance":
             m["median_wall_s"] = statistics.median(
                 r["examples"]["wall_seconds"] + r["properties"]["wall_seconds"] for r, _ in judged

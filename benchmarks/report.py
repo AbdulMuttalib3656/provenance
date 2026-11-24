@@ -92,6 +92,14 @@ def render(results: dict) -> str:
             f"{broken} of {len({r['task'] for r in rows})} generated suites did not run at all"
             + (f" ({', '.join(gen['broken_suite_tasks'])}) and were counted as not flagged" if broken else "")
         )
+        out += [
+            "",
+            f"**About the LLM-written tests:** {gen['suites_rejecting_correct_code']} of the generated suites failed "
+            "the correct version, mostly through wrong expected values or requirements the spec never states "
+            "(for example raising on an empty list). Such a suite flags every variant, which inflates its "
+            f"detection rate. On the {gen['valid_suite_tasks']} tasks where the suite accepted the correct code, "
+            f"it caught {gen['valid_suite_detected']} of {gen['valid_suite_bugs']} bugs.",
+        ]
     out += [
         "",
         "## Per-case outcomes",
