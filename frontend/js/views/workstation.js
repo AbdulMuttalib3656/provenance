@@ -511,100 +511,99 @@ export class WorkstationView {
   }
 
   displayVerificationResult(result) {
-    const executedMethods = Object.keys(result.results || {});
+    const resMap = result.results || {};
+    const executedMethods = Object.keys(resMap);
     const executedCount = executedMethods.length;
-    const faultCount = result.fault_count || (result.findings ? result.findings.length : 0);
-    const isClean = (result.status === 'passed' || faultCount === 0) && faultCount === 0;
+    const faultCount = result.fault_count || 0;
+    const distinct = result.summary?.unique_defects_count ?? null;
+    const status = result.status || 'unknown';
 
-    // Update Top Badge
+    // Top badge: always derived from the overall run status
     const topBadge = this.container.querySelector('#ws-fault-badge');
-    if (faultCount > 0) {
-      topBadge.className = 'badge badge-fail';
-      topBadge.textContent = `${faultCount} fault${faultCount > 1 ? 's' : ''} detected`;
-    } else if (executedCount === 0) {
+    if (executedCount === 0) {
       topBadge.className = 'badge badge-neutral';
-      topBadge.textContent = 'Not Run';
-    } else if (executedCount < 3) {
+      topBadge.textContent = 'Not run';
+    } else if (faultCount > 0) {
+      topBadge.className = 'badge badge-fail';
+      topBadge.textContent = distinct !== null
+        ? `${distinct} defect${distinct === 1 ? '' : 's'} (${faultCount} finding${faultCount === 1 ? '' : 's'})`
+        : `${faultCount} finding${faultCount === 1 ? '' : 's'}`;
+    } else if (status === 'passed') {
       topBadge.className = 'badge badge-pass';
-      topBadge.textContent = `${executedCount} Method${executedCount > 1 ? 's' : ''} Verified (Scope-Limited)`;
+      topBadge.textContent = `Passed (${executedCount} method${executedCount === 1 ? '' : 's'})`;
     } else {
-      topBadge.className = 'badge badge-pass';
-      topBadge.textContent = '0 violations (Clean)';
+      topBadge.className = 'badge badge-neutral';
+      topBadge.textContent = status.replace(/_/g, ' ');
     }
 
-    // Update Results Banner
+    // Banner
     const banner = this.container.querySelector('#ws-results-banner');
+    const names = executedMethods.map((m) => m.toUpperCase()).join(', ');
     if (faultCount > 0) {
       banner.className = 'faults-summary-banner has-faults';
-      banner.textContent = `FAULTS DETECTED: ${faultCount} violation${faultCount > 1 ? 's' : ''} detected across ${executedCount} executed method(s). Inspect findings below.`;
-    } else if (executedCount === 1) {
+      banner.textContent = `${faultCount} finding${faultCount === 1 ? '' : 's'}`
+        + (distinct !== null ? `, ${distinct} distinct defect${distinct === 1 ? '' : 's'}` : '')
+        + ` from ${names}. Select a finding below to see its counterexample.`;
+    } else if (status === 'passed') {
       banner.className = 'faults-summary-banner clean-pass';
-      banner.textContent = `VERIFIED WITHIN DECLARED SCOPE: 1 of 4 methods executed (${executedMethods[0].toUpperCase()} passed, 0 violations). Other methods not executed or require preparation.`;
+      banner.textContent = `Passed: ${names} found no violations. This covers only the methods that ran and their declared bounds.`;
     } else {
-      banner.className = 'faults-summary-banner clean-pass';
-      banner.textContent = `VERIFIED WITHIN DECLARED SCOPE: ${executedCount} methods executed with 0 violations.`;
+      banner.className = 'faults-summary-banner has-faults';
+      const notes = executedMethods
+        .filter((m) => resMap[m].status !== 'passed')
+        .map((m) => `${m.toUpperCase()}: ${resMap[m].status}${resMap[m].error_message ? ` (${resMap[m].error_message})` : ''}`);
+      banner.textContent = `Not verified (${status.replace(/_/g, ' ')}). ${notes.join('; ')}`;
     }
 
-    // Update Methods Table
-    const resMap = result.results || {};
-
-    // T1 Conventional Tests
-    const t1 = resMap['t1'];
-    const t1El = this.container.querySelector('#m-status-t1');
-    if (t1 && t1El) {
-      const p = t1.status === 'passed';
-      const testsRun = t1.details?.tests_run || (p ? 7 : 7);
-      const passed = t1.details?.passed !== undefined ? t1.details.passed : (p ? testsRun : 4);
-      const failed = t1.fault_count || 0;
-      t1El.innerHTML = `<span class="badge ${p ? 'badge-pass' : 'badge-fail'}">${p ? `PASS (${passed} passed)` : `FAIL (${failed} failed)`}</span>`;
-    }
-
-    // T2 Hypothesis Properties
-    const t2 = resMap['t2'];
-    const t2El = this.container.querySelector('#m-status-t2');
-    if (t2El) {
-      if (!t2) {
-        t2El.innerHTML = `<span class="badge badge-neutral">NOT EXECUTED</span>`;
-      } else if (t2.status === 'unsupported') {
-        t2El.innerHTML = `<span class="badge badge-neutral">UNSUPPORTED</span>`;
-      } else {
-        const p = t2.status === 'passed';
-        t2El.innerHTML = `<span class="badge ${p ? 'badge-pass' : 'badge-fail'}">${p ? 'PASS (100 cases)' : `FAIL (${t2.fault_count || 2} violations)`}</span>`;
+    // One badge per method, built only from what the runner reported
+    const badgeFor = (m, r) => {
+      if (!r) return '<span class="badge badge-neutral">NOT RUN</span>';
+      const d = r.details || {};
+      switch (r.status) {
+        case 'passed': {
+          let extra = '';
+          if (m === 't1' && d.passed !== undefined) extra = ` (${d.passed} test${d.passed === 1 ? '' : 's'})`;
+          if (m === 't2' && d.budget_examples) extra = ` (${d.budget_examples} cases)`;
+          if (m === 't3-g') extra = ` (UNSAT, K=${d.bounds?.max_sequence_length ?? 6})`;
+          return `<span class="badge badge-pass">PASS${extra}</span>`;
+        }
+        case 'failed': {
+          const n = r.fault_count || (r.findings || []).length;
+          const noun = m === 't1' ? 'failed' : m === 't3-g' ? 'countermodel' : 'violation';
+          return `<span class="badge badge-fail">FAIL (${n} ${noun}${n === 1 || noun === 'failed' ? '' : 's'})</span>`;
+        }
+        case 'inconclusive':
+          return '<span class="badge badge-warn">INCONCLUSIVE</span>';
+        case 'timeout':
+          return '<span class="badge badge-warn">TIMEOUT</span>';
+        case 'error':
+          return `<span class="badge badge-fail" title="${escapeHtml(r.error_message || '')}">ERROR</span>`;
+        case 'provider_unavailable':
+          return '<span class="badge badge-neutral">NO PROVIDER</span>';
+        default:
+          return `<span class="badge badge-neutral">${escapeHtml(String(r.status).toUpperCase())}</span>`;
       }
+    };
+    for (const m of ['t1', 't2', 't3-g', 't3-l']) {
+      const el = this.container.querySelector(`#m-status-${m}`);
+      if (el) el.innerHTML = badgeFor(m, resMap[m]);
     }
 
-    // T3-G Bounded Z3 SMT
-    const t3g = resMap['t3-g'];
-    const t3gEl = this.container.querySelector('#m-status-t3-g');
-    if (t3gEl) {
-      if (!t3g) {
-        t3gEl.innerHTML = `<span class="badge badge-neutral">NOT EXECUTED</span>`;
-      } else if (t3g.status === 'unsupported') {
-        t3gEl.innerHTML = `<span class="badge badge-neutral">UNSUPPORTED</span>`;
-      } else {
-        const p = t3g.status === 'passed';
-        t3gEl.innerHTML = `<span class="badge ${p ? 'badge-pass' : 'badge-fail'}">${p ? 'PASS (UNSAT K=6)' : 'FAIL (Countermodel found)'}</span>`;
-      }
-    }
-
-    // Process Findings / Faults
+    // Findings, tagged with the method that produced them
     const findings = [];
-    if (resMap['t1']?.findings) findings.push(...resMap['t1'].findings);
-    if (resMap['t2']?.findings) findings.push(...resMap['t2'].findings);
-    if (resMap['t3-g']?.findings) findings.push(...resMap['t3-g'].findings);
-
-    // Genuine runner findings only - no artificial or canned fallback findings
-
+    for (const m of ['t1', 't2', 't3-g']) {
+      for (const f of resMap[m]?.findings || []) findings.push({ ...f, method: m });
+    }
     result.findings = findings;
 
     const faultSection = this.container.querySelector('#ws-fault-selector-section');
-    if (!isClean && findings.length > 0) {
+    if (findings.length > 0) {
       faultSection.style.display = 'block';
       this.renderFaultTabs(findings);
       this.selectFault(0);
     } else {
       faultSection.style.display = 'none';
-      this.renderCounterexampleClean();
+      this.renderCounterexampleClean(status);
     }
   }
 
@@ -612,7 +611,7 @@ export class WorkstationView {
     const tabsContainer = this.container.querySelector('#ws-fault-tabs');
     tabsContainer.innerHTML = findings.map((f, idx) => `
       <button class="fault-tab-pill ${idx === this.selectedFaultIndex ? 'active' : ''}" data-idx="${idx}">
-        FAULT 0${idx + 1}
+        ${escapeHtml((f.method || '').toUpperCase())} #${idx + 1}
       </button>
     `).join('');
 
@@ -636,7 +635,7 @@ export class WorkstationView {
         <span class="diagnostic-title" style="color: var(--status-fail); font-weight: 700; font-family: var(--font-mono); font-size: 11.5px;">
           ${escapeHtml(finding.id || finding.property_id || `FAULT-0${idx + 1}`)}
         </span>
-        <span class="badge badge-fail" style="font-size: 10px;">${escapeHtml(finding.severity || 'High')}</span>
+        <span class="badge badge-fail" style="font-size: 10px;">${escapeHtml((finding.method || '').toUpperCase())} ${escapeHtml(finding.severity || 'violation')}</span>
       </div>
 
       <div class="diagnostic-row">
@@ -688,68 +687,70 @@ export class WorkstationView {
     });
 
     // Render Counterexample Trace for this fault
-    this.renderCounterexampleFault(finding, idx);
+    this.renderCounterexampleFault(finding);
 
     // Refresh code viewer highlighting
     this.renderCodeContent(this.container.querySelector('#ws-code-content'), this.currentFileContent);
   }
 
-  renderCounterexampleFault(finding, idx) {
+  renderCounterexampleFault(finding) {
     const box = this.container.querySelector('#ws-counterexample-box');
-    const fId = finding.id || finding.property_id || '';
-    if (idx === 0 || fId.includes('cancelled_order')) {
-      box.innerHTML = `
-        <div style="font-size: 12px; margin-bottom: 8px;">
-          <strong style="color: var(--status-fail);">Counterexample Trajectory (Length K=3):</strong>
-          Reachable execution sequence violating invariant <code>CancelledOrdersNeverShip</code>:
-        </div>
+    const method = (finding.method || '').toUpperCase();
+    const cex = finding.counterexample;
+    const label = {
+      T1: 'Failing test',
+      T2: 'Shrunk counterexample found by Hypothesis',
+      'T3-G': 'Countermodel found by Z3',
+    }[method] || 'Evidence';
+
+    // Event sequences come back as a list, or as {sequence: [...], ...} from the Z3 runner.
+    const steps = Array.isArray(cex) ? cex : (cex && Array.isArray(cex.sequence) ? cex.sequence : null);
+    const extra = cex && !Array.isArray(cex) && typeof cex === 'object'
+      ? Object.fromEntries(Object.entries(cex).filter(([k]) => k !== 'sequence'))
+      : null;
+
+    let body;
+    if (steps && steps.length) {
+      body = `
         <div style="display: flex; flex-direction: column; gap: 6px; font-family: var(--font-mono); font-size: 11.5px;">
-          <div style="padding: 6px 10px; background: var(--bg-surface-alt); border-radius: 4px;">
-            <span style="color: var(--text-muted);">Step 1:</span> <code>create_order(order_id="ord-99")</code> &rarr; state: <strong>CREATED</strong>
-          </div>
-          <div style="padding: 6px 10px; background: var(--bg-surface-alt); border-radius: 4px;">
-            <span style="color: var(--text-muted);">Step 2:</span> <code>cancel_order()</code> &rarr; state: <strong>CANCELLED</strong>
-          </div>
-          <div style="padding: 6px 10px; background: var(--status-fail-bg); border: 1px solid var(--status-fail-border); border-radius: 4px; color: var(--status-fail);">
-            <span style="font-weight: 700;">Step 3 (VIOLATION):</span> <code>ship()</code> succeeded &rarr; state: <strong>SHIPPED</strong> (Guard missing)
-          </div>
-        </div>
-      `;
-    } else if (fId.includes('captured_twice') || fId.includes('capture_payment')) {
-      box.innerHTML = `
-        <div style="font-size: 12px; margin-bottom: 8px;">
-          <strong style="color: var(--status-fail);">Counterexample Trajectory (Length K=2):</strong>
-          Reachable execution sequence violating invariant <code>PaymentCannotBeCapturedTwice</code>:
-        </div>
-        <div style="display: flex; flex-direction: column; gap: 6px; font-family: var(--font-mono); font-size: 11.5px;">
-          <div style="padding: 6px 10px; background: var(--bg-surface-alt); border-radius: 4px;">
-            <span style="color: var(--text-muted);">Step 1:</span> <code>pay()</code> &rarr; state: <strong>PAID</strong>, payment_status: <strong>CAPTURED</strong>
-          </div>
-          <div style="padding: 6px 10px; background: var(--status-fail-bg); border: 1px solid var(--status-fail-border); border-radius: 4px; color: var(--status-fail);">
-            <span style="font-weight: 700;">Step 2 (VIOLATION):</span> <code>capture_payment()</code> accepted again &rarr; returned <strong>True</strong> (Duplicate capture)
-          </div>
-        </div>
-      `;
+          ${steps.map((s, i) => {
+            const last = i === steps.length - 1;
+            const style = last
+              ? 'background: var(--status-fail-bg); border: 1px solid var(--status-fail-border); color: var(--status-fail);'
+              : 'background: var(--bg-surface-alt); color: var(--text-primary);';
+            return `<div style="padding: 6px 10px; border-radius: 4px; ${style}">
+              <span style="font-weight: 700;">Step ${i + 1}${last ? ' (violation)' : ''}:</span>
+              <code>${escapeHtml(typeof s === 'string' ? s : JSON.stringify(s))}</code>
+            </div>`;
+          }).join('')}
+        </div>`;
+    } else if (cex !== null && cex !== undefined && cex !== '') {
+      body = `<pre style="margin: 0; padding: 10px; background: var(--bg-surface-alt); color: var(--text-primary); border-radius: 4px; font-size: 11.5px; white-space: pre-wrap;">${escapeHtml(typeof cex === 'string' ? cex : JSON.stringify(cex, null, 2))}</pre>`;
     } else {
-      box.innerHTML = `
-        <div style="font-size: 12px; margin-bottom: 8px;">
-          <strong style="color: var(--status-fail);">Test Failure Evidence:</strong>
-        </div>
-        <div style="padding: 10px; background: var(--status-fail-bg); border: 1px solid var(--status-fail-border); border-radius: 4px; font-family: var(--font-mono); font-size: 11.5px; color: var(--status-fail);">
-          ${escapeHtml(finding.description || 'Test assertion failed')}
-        </div>
-      `;
+      body = `<div style="padding: 10px; background: var(--status-fail-bg); border: 1px solid var(--status-fail-border); border-radius: 4px; font-family: var(--font-mono); font-size: 11.5px; color: var(--status-fail);">
+        ${escapeHtml(finding.description || 'Assertion failed')}
+      </div>`;
     }
+
+    box.innerHTML = `
+      <div style="font-size: 12px; margin-bottom: 8px; color: #e7e3da;">
+        <strong style="color: #f08a6c;">${escapeHtml(method)} &middot; ${escapeHtml(label)}</strong>
+        for <code>${escapeHtml(finding.property_id || finding.id || 'property')}</code>
+      </div>
+      ${body}
+      ${extra && Object.keys(extra).length ? `<pre style="margin: 8px 0 0 0; padding: 8px 10px; background: var(--bg-surface-alt); color: var(--text-secondary); border-radius: 4px; font-size: 11px; white-space: pre-wrap;">${escapeHtml(JSON.stringify(extra, null, 2))}</pre>` : ''}
+    `;
   }
 
-  renderCounterexampleClean() {
+  renderCounterexampleClean(status = 'passed') {
     const box = this.container.querySelector('#ws-counterexample-box');
-    box.innerHTML = `
-      <div style="padding: 10px; color: var(--status-pass); font-size: 12px;">
-        <strong>Verification Completed with 0 Violations:</strong><br>
-        All evaluated candidates satisfy requirements within the configured execution scope.
-      </div>
-    `;
+    box.innerHTML = status === 'passed'
+      ? `<div style="padding: 10px; color: var(--status-pass); font-size: 12px;">
+          <strong>No counterexample:</strong> every method that ran passed within its declared bounds.
+        </div>`
+      : `<div style="padding: 10px; color: var(--text-secondary); font-size: 12px;">
+          <strong>No counterexample available:</strong> the run ended as <em>${escapeHtml(status.replace(/_/g, ' '))}</em>, so nothing was verified.
+        </div>`;
   }
 
   async openAIRepairModal(finding) {
