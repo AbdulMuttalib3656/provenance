@@ -99,6 +99,7 @@ def execute_verification_pipeline(
     has_failure = False
     has_error = False
     has_timeout = False
+    has_inconclusive = False
     all_passed = True
 
     t0_pipeline = time.perf_counter()
@@ -128,9 +129,12 @@ def execute_verification_pipeline(
         elif res.status == VerificationStatus.TIMEOUT:
             has_timeout = True
             all_passed = False
-        elif res.status in (VerificationStatus.PASSED, VerificationStatus.PROVIDER_UNAVAILABLE, VerificationStatus.UNSUPPORTED):
-            if res.status != VerificationStatus.PASSED:
-                all_passed = False
+        elif res.status == VerificationStatus.INCONCLUSIVE:
+            has_inconclusive = True
+            all_passed = False
+        elif res.status != VerificationStatus.PASSED:
+            # Unsupported, provider unavailable or any future status: never a pass.
+            all_passed = False
 
     pipeline_duration = time.perf_counter() - t0_pipeline
 
@@ -141,7 +145,9 @@ def execute_verification_pipeline(
         overall_status = "timeout"
     elif has_error:
         overall_status = "error"
-    elif all_passed:
+    elif has_inconclusive:
+        overall_status = "inconclusive"
+    elif all_passed and results:
         overall_status = "passed"
     else:
         # e.g., if only unsupported or provider_unavailable ran
