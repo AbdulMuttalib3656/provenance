@@ -1,4 +1,4 @@
-from .base import MethodResult, MethodFinding, VerificationStatus
+from .base import MethodFinding, MethodResult, VerificationStatus
 from .t1 import run_t1_verification
 from .t2 import run_t2_verification
 from .t3_g import run_t3_g_verification

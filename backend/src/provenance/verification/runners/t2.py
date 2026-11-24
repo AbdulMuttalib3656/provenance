@@ -1,20 +1,22 @@
 from __future__ import annotations
+
 import json
 import os
 import sys
 import tempfile
 import time
-from pathlib import Path
+
 from ...config import ROOT_DIR
 from ...security.sandbox import run_isolated_command
 from .base import (
-    MethodResult,
-    MethodFinding,
-    VerificationStatus,
     WORKER_MARKER_PROLOGUE,
+    MethodFinding,
+    MethodResult,
+    VerificationStatus,
     extract_marked_result,
     new_result_marker,
 )
+
 
 def run_t2_verification(project_id: str, version: str = "1", timeout_s: int = 30) -> MethodResult:
     """T2 Property-Based Testing Runner.
@@ -24,7 +26,7 @@ def run_t2_verification(project_id: str, version: str = "1", timeout_s: int = 30
     and preserves genuine shrunk counterexamples.
     """
     t0 = time.perf_counter()
-    from ...core.projects import get_project_dir, DEMO_PROJECTS, candidate_module_name
+    from ...core.projects import DEMO_PROJECTS, candidate_module_name, get_project_dir
     p_dir = get_project_dir(project_id)
     if not p_dir or not p_dir.is_dir():
         return MethodResult(

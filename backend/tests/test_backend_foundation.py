@@ -1,42 +1,42 @@
 from __future__ import annotations
+
 import os
 import sys
 import tempfile
 from pathlib import Path
+
 import pytest
 from starlette.testclient import TestClient
 
-from provenance.config import get_settings, ROOT_DIR
-from provenance.storage.db import (
-    init_db,
-    set_meta,
-    get_meta,
-    record_run,
-    get_run,
-    list_runs,
-    connect,
+from provenance.api.app import app
+from provenance.config import ROOT_DIR, get_settings
+from provenance.core.contracts import load_contract
+from provenance.core.projects import (
+    DEMO_PROJECTS,
+    get_project,
+    get_project_file,
+    list_projects,
 )
 from provenance.security.sandbox import (
-    validate_safe_path,
+    SecurityViolationError,
     run_isolated_command,
     sanitize_environment,
-    SecurityViolationError,
-    SENSITIVE_ENV_VARS,
+    validate_safe_path,
+)
+from provenance.storage.db import (
+    get_meta,
+    get_run,
+    init_db,
+    list_runs,
+    record_run,
+    set_meta,
 )
 from provenance.verification import (
     ACTIVE_METHODS,
     METHOD_LABELS,
-    is_active_method,
     get_active_methods,
+    is_active_method,
 )
-from provenance.core.contracts import load_contract, Contract
-from provenance.core.projects import (
-    list_projects,
-    get_project,
-    get_project_file,
-    DEMO_PROJECTS,
-)
-from provenance.api.app import app
 
 client = TestClient(app)
 

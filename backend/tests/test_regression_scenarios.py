@@ -1,18 +1,22 @@
 from __future__ import annotations
-import ast
+
 import io
-import json
 import zipfile
-import pytest
 from pathlib import Path
+
+import pytest
 from fastapi.testclient import TestClient
+
 from provenance.api.app import app
-from provenance.core.readiness import assess_readiness, ReadinessState, ArtifactLifecycle, save_preparation_meta
-from provenance.core.preparation import prepare_artifact, approve_artifact, PreparationError, validate_no_placeholder_assertions
 from provenance.core.analyzer import get_candidate_fingerprint
-from provenance.verification.runners.t2 import run_t2_verification
+from provenance.core.preparation import (
+    PreparationError,
+    approve_artifact,
+    prepare_artifact,
+    validate_no_placeholder_assertions,
+)
+from provenance.core.readiness import ArtifactLifecycle, ReadinessState, assess_readiness, save_preparation_meta
 from provenance.verification.runners.t3_g import run_t3_g_verification
-from provenance.verification.runners.base import VerificationStatus
 
 client = TestClient(app)
 
@@ -214,8 +218,6 @@ def test_scenario_17_t2_enhanced_and_deprecated_panels_absent():
 
 def test_scenario_18_demo_project_t2_real_hypothesis_defect_discovery():
     import importlib.util
-    import sys
-    import os
     repo_root = Path(__file__).resolve().parents[2]
     demo_dir = repo_root / "projects" / "verification-demo"
     if not demo_dir.is_dir():
@@ -269,9 +271,9 @@ def test_scenario_19_demo_project_t3g_smt_no_contradictory_constraints():
 
 
 def test_scenario_20_demo_project_t1_pytest_isolation():
+    import os
     import subprocess
     import sys
-    import os
     repo_root = Path(__file__).resolve().parents[2]
     demo_dir = repo_root / "projects" / "verification-demo"
     if not demo_dir.is_dir():

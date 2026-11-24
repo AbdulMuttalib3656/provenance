@@ -1,12 +1,13 @@
 from __future__ import annotations
+
 import re
 import sys
 import time
-from pathlib import Path
-from ...config import ROOT_DIR
-from ...core.projects import get_project_dir, DEMO_PROJECTS, candidate_module_name
+
+from ...core.projects import DEMO_PROJECTS, candidate_module_name, get_project_dir
 from ...security.sandbox import run_isolated_command
-from .base import MethodResult, MethodFinding, VerificationStatus
+from .base import MethodFinding, MethodResult, VerificationStatus
+
 
 def run_t1_verification(project_id: str, version: str = "1", timeout_s: int = 30) -> MethodResult:
     """T1 Deterministic Unit & Boundary Test Runner.

@@ -1,34 +1,43 @@
 from __future__ import annotations
+
+import difflib
+import json
+import logging
 import os
 import re
-import json
-import uuid
-import urllib.request
 import urllib.error
-import difflib
-import logging
-from pathlib import Path
-from fastapi import FastAPI, HTTPException, status, UploadFile, File, Form
+import urllib.request
+import uuid
+
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
-from ..config import get_settings, ROOT_DIR
-from ..core.projects import list_projects, get_project, get_project_file, get_project_dir, add_project_version, DEMO_PROJECTS
-from ..security.sandbox import validate_safe_path
-from ..core.zip_import import validate_and_extract_zip, ZipValidationError
-from ..verification import get_active_methods, is_active_method
-from ..verification.orchestrator import execute_verification_pipeline, VerificationRequestError
-from ..storage.db import list_runs, get_run, list_experiments, get_experiment
+
+from ..config import ROOT_DIR, get_settings
+from ..core.projects import (
+    DEMO_PROJECTS,
+    add_project_version,
+    get_project,
+    get_project_dir,
+    get_project_file,
+    list_projects,
+)
+from ..core.zip_import import ZipValidationError, validate_and_extract_zip
+from ..logging_setup import configure_logging
 from ..research import (
-    get_corpus_summary,
-    list_benchmark_tasks,
-    get_benchmark_task,
-    get_task_mutants,
     OracleEvaluationError,
+    get_benchmark_task,
+    get_corpus_summary,
+    get_task_mutants,
+    list_benchmark_tasks,
     run_benchmark_experiment,
 )
 from ..research.oracle import evaluate_against_oracle_isolated
-from ..logging_setup import configure_logging
+from ..security.sandbox import validate_safe_path
+from ..storage.db import get_experiment, get_run, list_experiments, list_runs
+from ..verification import get_active_methods
+from ..verification.orchestrator import VerificationRequestError, execute_verification_pipeline
 from .middleware import RequestContextMiddleware
 
 configure_logging()
@@ -90,6 +99,7 @@ class ExperimentRunRequest(BaseModel):
 def health_check():
     """Liveness and readiness in one call: 200 only when the database and solvers are usable."""
     from fastapi.responses import JSONResponse
+
     from ..storage.db import init_db
 
     checks: dict[str, str] = {}
@@ -262,7 +272,7 @@ def api_get_project_readiness(project_id: str, candidate_version: str = "1"):
 
 @app.post("/api/product/projects/{project_id}/prepare")
 def api_prepare_project_artifact(project_id: str, req: PrepareRequest):
-    from ..core.preparation import prepare_artifact, PreparationError
+    from ..core.preparation import PreparationError, prepare_artifact
     try:
         return prepare_artifact(project_id, req.method, req.options)
     except PreparationError as e:
@@ -273,7 +283,7 @@ def api_prepare_project_artifact(project_id: str, req: PrepareRequest):
 
 @app.post("/api/product/projects/{project_id}/approve-artifact")
 def api_approve_project_artifact(project_id: str, req: ApproveArtifactRequest):
-    from ..core.preparation import approve_artifact, PreparationError
+    from ..core.preparation import PreparationError, approve_artifact
     try:
         return approve_artifact(project_id, req.method, req.approved_code)
     except PreparationError as e:
@@ -495,7 +505,6 @@ def api_repair_apply(req: RepairApplyRequest):
     dest_path.write_text(req.new_content, encoding="utf-8")
     
     # Register new version
-    from ..core.projects import add_project_version
     add_project_version(req.project_id, next_ver)
     
     return {

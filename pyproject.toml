@@ -50,3 +50,7 @@ ignore = [
 [tool.ruff.lint.per-file-ignores]
 "backend/tests/*" = ["B011", "E402"]
 "benchmarks/dataset/*" = ["E702"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["provenance", "benchmarks"]
+combine-as-imports = true

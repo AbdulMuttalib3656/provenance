@@ -1,12 +1,12 @@
 from __future__ import annotations
+
 import io
-import json
 import zipfile
-import pytest
+
 from starlette.testclient import TestClient
+
 from provenance.api.app import app
-from provenance.config import ROOT_DIR
-from provenance.core.projects import get_project, get_project_file, get_project_dir
+from provenance.core.projects import get_project, get_project_file
 
 client = TestClient(app)
 

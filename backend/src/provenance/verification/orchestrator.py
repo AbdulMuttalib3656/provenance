@@ -1,9 +1,11 @@
 ﻿from __future__ import annotations
-import uuid
+
 import time
+import uuid
 from datetime import datetime, timezone
 from typing import Any
-from ..core.projects import DEMO_PROJECTS, get_project
+
+from ..core.projects import get_project
 from ..storage.db import record_run
 from . import ACTIVE_METHODS, is_active_method
 from .runners import (
@@ -14,6 +16,7 @@ from .runners import (
     run_t3_g_verification,
     run_t3_l_verification,
 )
+
 
 class VerificationRequestError(ValueError):
     pass
@@ -64,7 +67,7 @@ def execute_verification_pipeline(
         raise VerificationRequestError(f"Project '{project_id}' does not exist")
 
     if not project.get("verification_supported", True):
-        from ..core.readiness import assess_readiness, ReadinessState
+        from ..core.readiness import ReadinessState, assess_readiness
         readiness = assess_readiness(project_id)
         if not any(m["state"] == ReadinessState.READY.value for m in readiness["methods"].values()):
             raise VerificationRequestError(

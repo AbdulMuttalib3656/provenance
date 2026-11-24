@@ -1,6 +1,6 @@
 """Tests for initial neutral demonstration states, user/demo separation, and T2 double-capture."""
 from pathlib import Path
-import pytest
+
 from provenance.verification.runners.t2 import run_t2_verification
 
 

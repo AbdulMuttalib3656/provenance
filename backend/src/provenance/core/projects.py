@@ -1,11 +1,13 @@
 from __future__ import annotations
+
 import json
 import os
 import re
 from pathlib import Path
+
 from ..config import ROOT_DIR, get_settings
-from .contracts import load_contract, Contract
 from ..security.sandbox import validate_safe_path
+from .contracts import load_contract
 
 DEMO_PROJECTS = {
     "order-service": {

@@ -1,10 +1,12 @@
 from __future__ import annotations
+
 import os
 import time
-from pathlib import Path
-from ...config import ROOT_DIR, get_settings
+
+from ...config import get_settings
 from ...core.contracts import load_contract
-from .base import MethodResult, MethodFinding, VerificationStatus
+from .base import MethodResult, VerificationStatus
+
 
 def run_t3_l_verification(project_id: str, version: str = "1", timeout_s: int = 30) -> MethodResult:
     t0 = time.perf_counter()

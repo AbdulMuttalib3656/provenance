@@ -1,19 +1,19 @@
 from __future__ import annotations
+
 import os
-import sys
 import tempfile
 from pathlib import Path
+
 import pytest
 from starlette.testclient import TestClient
 
-from provenance.config import ROOT_DIR, get_settings
 from provenance.api.app import app
-from provenance.storage.db import init_db, get_run, list_runs
+from provenance.config import ROOT_DIR
+from provenance.storage.db import get_run, init_db, list_runs
 from provenance.verification import ACTIVE_METHODS, is_active_method
-from provenance.verification.runners import VerificationStatus
 from provenance.verification.orchestrator import (
-    execute_verification_pipeline,
     VerificationRequestError,
+    execute_verification_pipeline,
 )
 
 client = TestClient(app)

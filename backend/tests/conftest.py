@@ -1,6 +1,6 @@
-from pathlib import Path
 import os
 import sys
+from pathlib import Path
 
 # Tests must not depend on a developer's local .env (for example a real GROQ_API_KEY).
 os.environ["PROVENANCE_SKIP_DOTENV"] = "1"

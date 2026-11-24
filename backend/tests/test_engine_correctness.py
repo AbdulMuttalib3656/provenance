@@ -1,20 +1,22 @@
 from __future__ import annotations
-import subprocess
-import pytest
-from pathlib import Path
-from unittest.mock import patch, MagicMock
 
-from provenance.verification.runners.base import VerificationStatus, MethodResult
+import subprocess
+from pathlib import Path
+from unittest.mock import patch
+
+import pytest
+
+from provenance.security.sandbox import (
+    MAX_BOUNDED_OUTPUT_CHARS,
+    SENSITIVE_ENV_VARS,
+    SecurityViolationError,
+    sanitize_environment,
+    validate_safe_path,
+)
+from provenance.verification.runners.base import VerificationStatus
 from provenance.verification.runners.t1 import run_t1_verification
 from provenance.verification.runners.t2 import run_t2_verification
 from provenance.verification.runners.t3_g import run_t3_g_verification
-from provenance.security.sandbox import (
-    sanitize_environment,
-    validate_safe_path,
-    SecurityViolationError,
-    SENSITIVE_ENV_VARS,
-    MAX_BOUNDED_OUTPUT_CHARS
-)
 
 # ==============================================================================
 # 1. T1 Regression Tests (Parser, Exit Codes, Output Agreement, Error Separation)

@@ -1,12 +1,11 @@
 from __future__ import annotations
-import os
-import re
-import ast
-import json
+
 from pathlib import Path
 from typing import Any
-from .projects import get_project_dir, DEMO_PROJECTS
+
 from .contracts import load_contract
+from .projects import get_project_dir
+
 
 def analyze_project(project_id: str) -> dict[str, Any]:
     p_dir = get_project_dir(project_id)
@@ -107,6 +106,7 @@ def analyze_project(project_id: str) -> dict[str, Any]:
 
 
 import hashlib
+
 
 def get_candidate_fingerprint(project_id: str, version: str = "1") -> str:
     p_dir = get_project_dir(project_id)

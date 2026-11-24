@@ -1,8 +1,11 @@
 from __future__ import annotations
+
 import os
 from functools import lru_cache
 from pathlib import Path
+
 from pydantic import BaseModel, Field
+
 
 def _find_root() -> Path:
     p = Path(__file__).resolve()

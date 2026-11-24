@@ -64,6 +64,7 @@ def _import_generic_project(client):
 
 def test_generated_scaffolds_cannot_produce_pass_or_fake_findings():
     from fastapi.testclient import TestClient
+
     from provenance.api.app import app
     from provenance.core.preparation import approve_artifact, prepare_artifact
 

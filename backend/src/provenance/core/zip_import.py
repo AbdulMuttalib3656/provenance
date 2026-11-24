@@ -1,10 +1,11 @@
 from __future__ import annotations
+
 import io
-import os
 import re
 import stat
 import zipfile
 from pathlib import Path
+
 from ..config import ROOT_DIR
 from ..security.sandbox import validate_safe_path
 

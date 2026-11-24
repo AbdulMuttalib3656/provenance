@@ -15,14 +15,16 @@ or microVM isolation boundary with dropped capabilities, read-only root filesyst
 and strict network namespace segregation is required.
 """
 from __future__ import annotations
+
 import os
 import re
 import signal
-import sys
-import time
-import threading
 import subprocess
+import sys
+import threading
+import time
 from pathlib import Path
+
 
 class SecurityViolationError(Exception):
     pass

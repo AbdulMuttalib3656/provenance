@@ -1,12 +1,13 @@
 from __future__ import annotations
-import ast
+
 import json
 from enum import Enum
-from pathlib import Path
 from typing import Any
+
+from ..config import get_settings
 from .analyzer import analyze_project, get_candidate_fingerprint
 from .projects import get_project_dir
-from ..config import get_settings
+
 
 class ReadinessState(str, Enum):
     READY = "READY"
