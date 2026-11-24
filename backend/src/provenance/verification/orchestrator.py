@@ -18,21 +18,23 @@ from .runners import (
 class VerificationRequestError(ValueError):
     pass
 
-def correlate_findings(results: dict[str, dict[str, Any]]) -> dict[str, Any]:
-    """Group method-level findings into shared root-cause defect clusters."""
+def correlate_findings(results: dict[str, dict[str, Any]], project_id: str = "") -> dict[str, Any]:
+    """Group method-level findings into shared root-cause defect clusters with strict project isolation."""
     clusters: dict[str, list[dict[str, Any]]] = {}
+    is_order_project = project_id == "order-service" or (project_id and "order" in project_id.lower())
     for method_name, r in results.items():
         for f in r.get("findings", []):
             raw_prop = f.get("property_id", "")
             norm_key = raw_prop.replace("test_", "").strip().lower()
-            if "cancelled_order" in norm_key or norm_key == "cancelled_orders_cannot_ship":
+            if is_order_project and ("cancelled_order" in norm_key or norm_key == "cancelled_orders_cannot_ship"):
                 defect_id = "DEFECT-ORD-01 (cancelled_orders_cannot_ship)"
-            elif "captured_twice" in norm_key or "capture_payment" in norm_key:
+            elif is_order_project and ("captured_twice" in norm_key or "capture_payment" in norm_key):
                 defect_id = "DEFECT-ORD-02 (payment_cannot_be_captured_twice)"
-            elif "requires_payment" in norm_key or "unpaid" in norm_key:
+            elif is_order_project and ("requires_payment" in norm_key or "unpaid" in norm_key):
                 defect_id = "DEFECT-ORD-03 (ship_requires_payment)"
             else:
-                defect_id = f"DEFECT-{norm_key}"
+                pfx = project_id.upper()[:8] if project_id else "GEN"
+                defect_id = f"DEFECT-{pfx}-{norm_key}" 
 
             if defect_id not in clusters:
                 clusters[defect_id] = []
@@ -148,7 +150,7 @@ def execute_verification_pipeline(
     run_id = f"run-{uuid.uuid4().hex[:12]}"
     created_at = datetime.now(timezone.utc).isoformat()
 
-    defect_analysis = correlate_findings(results)
+    defect_analysis = correlate_findings(results, project_id=project_id)
 
     summary = {
         "pipeline_duration_s": pipeline_duration,
