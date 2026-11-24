@@ -37,3 +37,13 @@ def test_runtime_key_test_endpoint_is_refused_outside_development(monkeypatch):
 def test_unknown_origin_is_not_granted_cors():
     res = client.get("/api/health", headers={"Origin": "https://evil.example"})
     assert res.headers.get("access-control-allow-origin") is None
+
+
+def test_oversized_upload_is_rejected_with_413(monkeypatch):
+    from provenance.core import zip_import
+
+    monkeypatch.setattr(zip_import, "MAX_ARCHIVE_BYTES", 64 * 1024)
+    big = b"\0" * (256 * 1024)
+    res = client.post("/api/product/projects/import-zip", files={"file": ("big.zip", big, "application/zip")})
+    assert res.status_code == 413
+    assert "exceeds" in res.json()["detail"]

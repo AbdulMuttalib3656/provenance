@@ -111,8 +111,24 @@ async def api_import_project_zip(
     file: UploadFile = File(...),
     project_name: str | None = Form(None)
 ):
+    from ..core import zip_import
+
+    # Read in chunks and stop as soon as the archive limit is passed, instead of
+    # loading an arbitrarily large upload into memory first.
+    limit = zip_import.MAX_ARCHIVE_BYTES
+    chunks: list[bytes] = []
+    total = 0
+    while chunk := await file.read(1024 * 1024):
+        total += len(chunk)
+        if total > limit:
+            raise HTTPException(
+                status_code=413,
+                detail=f"Archive exceeds the maximum allowed size of {limit} bytes.",
+            )
+        chunks.append(chunk)
+    content = b"".join(chunks)
+
     try:
-        content = await file.read()
         res = validate_and_extract_zip(content, project_name=project_name)
         return res
     except ZipValidationError as e:
