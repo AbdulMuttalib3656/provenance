@@ -30,7 +30,7 @@ DEMO_PROJECTS = {
     },
     "clean-reference": {
         "name": "Clean Reference Service",
-        "description": "Formally verified session management reference implementation.",
+        "description": "Session management service with a passing test suite, used as a clean control.",
         "tags": ["reference", "sessions"],
         "default_file": "src/session_service.py",
         "versions": ["1"],
