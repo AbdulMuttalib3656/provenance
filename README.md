@@ -197,3 +197,7 @@ CI (`.github/workflows/ci.yml`) runs lint, the test suite on Python 3.11 and 3.1
 benchmark replay and a Docker build with a health probe.
 
 Changes are listed in [`CHANGELOG.md`](CHANGELOG.md).
+
+## License
+
+MIT. See [`LICENSE`](LICENSE).
