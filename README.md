@@ -8,6 +8,8 @@ failing input or an honest "not verified". It never turns "could not check" into
 
 [![CI](https://github.com/OWNER/provenance/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml)
 
+![Workstation after verifying the faulty V1 of the order-service demo](release_artifacts/screenshots/final/04_workstation_after_verification.png)
+
 | | |
 |---|---|
 | **T1, unit tests** | Runs the project's pytest suite against the selected candidate version in a sandboxed subprocess. |
