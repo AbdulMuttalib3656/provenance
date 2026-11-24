@@ -31,7 +31,8 @@ def _load_env_file(path: Path) -> None:
     except Exception:
         pass
 
-_load_env_file(ROOT_DIR / '.env')
+if not os.getenv('PROVENANCE_SKIP_DOTENV'):
+    _load_env_file(ROOT_DIR / '.env')
 
 def _allow_runtime_key_config() -> bool:
     explicit = os.getenv('PROVENANCE_ALLOW_RUNTIME_KEY_CONFIG')

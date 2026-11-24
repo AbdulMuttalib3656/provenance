@@ -1,5 +1,10 @@
 from pathlib import Path
+import os
 import sys
+
+# Tests must not depend on a developer's local .env (for example a real GROQ_API_KEY).
+os.environ["PROVENANCE_SKIP_DOTENV"] = "1"
+os.environ.pop("GROQ_API_KEY", None)
 
 # Ensure backend/src is on the import path
 SRC_DIR = Path(__file__).resolve().parent.parent / "src"
