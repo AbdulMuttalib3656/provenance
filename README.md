@@ -6,7 +6,7 @@ Code assistants produce code that looks right and passes the happy-path example.
 that code against a written spec with three independent methods and reports either a concrete
 failing input or an honest "not verified". It never turns "could not check" into "passed".
 
-[![CI](https://github.com/OWNER/provenance/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml)
+[![CI](https://github.com/AbdulMuttalib3656/provenance/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml)
 
 ![Workstation after verifying the faulty V1 of the order-service demo](release_artifacts/screenshots/final/04_workstation_after_verification.png)
 
