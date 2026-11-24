@@ -28,14 +28,14 @@
     </g>
     <rect x="52" y="46" width="24" height="108" rx="4" fill="url(#lkCharcoal)" />
     <path d="M 76 46 L 112 46 C 142 46, 156 64, 156 86 C 156 108, 140 122, 112 122 L 76 122 L 76 98 L 108 98 C 124 98, 131 92, 131 84 C 131 76, 122 70, 106 70 L 76 70 Z" fill="url(#lkCopper)" />
-    <path d="M 68 46 L 118 46 C 146 46, 158 64, 158 84 C 158 94, 153 104, 142 112 C 134 100, 128 88, 118 80 C 106 70, 90 68, 68 68Z" fill="url(#lkHighlight)" opacity="0.9" />
+    <path d="M 68 46 L 118 46 C 146 46, 158 64, 158 84 C 158 94, 153 104, 142 112 C 134 100, 128 88, 118 80 C 106 70, 90 68, 68 68 Z" fill="url(#lkHighlight)" opacity="0.9" />
     <g filter="url(#lkShadow)">
       <circle cx="106" cy="85" r="20" fill="#FDFBF7" stroke="#ECE5D8" stroke-width="1.5" />
       <path d="M 97 85 L 103 91 L 116 77" fill="none" stroke="#CA6632" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
     </g>
   </g>
   <g transform="translate(140, 30)">
-    <text x="0" y="48" font-family="'Outfit', "Inter", -apple-system, sans-serif" font-size="44" font-weight="800" letter-spacing="3" fill="#1C2220">
+    <text x="0" y="48" font-family="'Outfit', 'Inter', -apple-system, sans-serif" font-size="44" font-weight="800" letter-spacing="3" fill="#1C2220">
       PROVEN<tspan fill="#CA6632">A</tspan>NCE
     </text>
     <text x="2" y="76" font-family="'Inter', -apple-system, sans-serif" font-size="15" font-weight="500" letter-spacing="0.5" fill="#586460">
