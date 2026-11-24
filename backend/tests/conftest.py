@@ -1,8 +1,12 @@
 import os
 import sys
-from pathlib import Path
 
 # Tests must not depend on a developer's local .env (for example a real GROQ_API_KEY).
+# Uploaded test projects go to a throwaway folder instead of projects/imported.
+import tempfile
+from pathlib import Path
+
+os.environ["PROVENANCE_IMPORTED_DIR"] = tempfile.mkdtemp(prefix="provenance-test-imports-")
 os.environ["PROVENANCE_SKIP_DOTENV"] = "1"
 os.environ.pop("GROQ_API_KEY", None)
 

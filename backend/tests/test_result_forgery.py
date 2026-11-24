@@ -4,7 +4,7 @@ import uuid
 
 import pytest
 
-from provenance.core.projects import get_projects_dir
+from provenance.core.projects import get_imported_dir
 from provenance.verification.runners import VerificationStatus as S, run_t2_verification, run_t3_g_verification
 
 
@@ -23,7 +23,7 @@ def _forging_body(payload: str) -> str:
 @pytest.fixture
 def forging_project():
     pid = f"custom-forgery-test-{uuid.uuid4().hex[:6]}"
-    root = get_projects_dir() / "imported" / pid
+    root = get_imported_dir() / pid
     (root / "verification").mkdir(parents=True)
     yield pid, root
     shutil.rmtree(root, ignore_errors=True)

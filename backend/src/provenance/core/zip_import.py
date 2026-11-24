@@ -6,7 +6,6 @@ import stat
 import zipfile
 from pathlib import Path
 
-from ..config import ROOT_DIR
 from ..security.sandbox import validate_safe_path
 
 # Configurable limits
@@ -33,7 +32,9 @@ def sanitize_project_name(name: str) -> str:
     return slug[:32] or "project"
 
 def get_imported_projects_dir() -> Path:
-    d = ROOT_DIR / "projects" / "imported"
+    from .projects import get_imported_dir
+
+    d = get_imported_dir()
     d.mkdir(parents=True, exist_ok=True)
     return d
 

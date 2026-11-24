@@ -42,6 +42,12 @@ DEMO_PROJECTS = {
 def get_projects_dir() -> Path:
     return ROOT_DIR / "projects"
 
+
+def get_imported_dir() -> Path:
+    """Where uploaded projects are stored (PROVENANCE_IMPORTED_DIR, default projects/imported)."""
+    override = os.getenv("PROVENANCE_IMPORTED_DIR")
+    return Path(override) if override else get_projects_dir() / "imported"
+
 _PROJECT_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$")
 
 
@@ -59,7 +65,7 @@ def get_project_dir(project_id: str) -> Path | None:
             return p
 
     # Check imported projects
-    imported_dir = get_projects_dir() / "imported" / project_id
+    imported_dir = get_imported_dir() / project_id
     if imported_dir.is_dir():
         return imported_dir
 
@@ -221,7 +227,7 @@ def list_projects() -> list[dict]:
     res = [get_project(pid) for pid in DEMO_PROJECTS if get_project(pid) is not None]
 
     # List any imported projects
-    imported_base = get_projects_dir() / "imported"
+    imported_base = get_imported_dir()
     if imported_base.is_dir():
         for item in imported_base.iterdir():
             if item.is_dir() and item.name not in DEMO_PROJECTS:
