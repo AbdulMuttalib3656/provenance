@@ -1,0 +1,452 @@
+{
+  "00ac42e339c0d1b8285f": {
+    "latency_s": 1.024,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The implementation correctly counts case\u2011insensitive a, e, i, o, u and excludes other characters, matching the specification for all valid string inputs.",
+    "verdict": "correct"
+  },
+  "06ea07a65939edf36684": {
+    "latency_s": 1.767,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The ship transition condition is too permissive, allowing shipping from states like CANCELLED or any undefined state, violating the spec that only PAID may ship.",
+    "verdict": "buggy"
+  },
+  "08122459c4a8d2a52e9b": {
+    "latency_s": 1.019,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The code fails to ignore case, so inputs like 'Level' return False instead of True.",
+    "verdict": "buggy"
+  },
+  "0ed9c6d035fdab12bfdf": {
+    "latency_s": 0.824,
+    "model": "openai/gpt-oss-120b",
+    "reason": "For numbers not divisible by 3 or 5 it returns the integer n instead of its string representation",
+    "verdict": "buggy"
+  },
+  "0f23d0da24fd8c9a9d4c": {
+    "latency_s": 0.757,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The implementation checks length \u22658 and the presence of at least one uppercase, one lowercase, and one digit, matching the specification.",
+    "verdict": "correct"
+  },
+  "149ed462053495741f71": {
+    "latency_s": 0.731,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The function returns 0 when b is zero instead of the required None value.",
+    "verdict": "buggy"
+  },
+  "1589688a474fdbb47137": {
+    "latency_s": 0.663,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The implementation only collapses runs of space characters, not all whitespace types as required by the specification.",
+    "verdict": "buggy"
+  },
+  "1ae0e672aa0710045701": {
+    "latency_s": 0.971,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The function correctly computes the median without altering the original list and handles both odd and even lengths as specified.",
+    "verdict": "correct"
+  },
+  "20b6c6eda23438fb4668": {
+    "latency_s": 0.576,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The code fails to ignore non\u2011letter/digit characters, so it does not meet the specification.",
+    "verdict": "buggy"
+  },
+  "21e95f613c98feddcbe5": {
+    "latency_s": 0.866,
+    "model": "openai/gpt-oss-120b",
+    "reason": "Using set discards ordering, so the function does not preserve the original order of first occurrences.",
+    "verdict": "buggy"
+  },
+  "23fb6c114440046febd5": {
+    "latency_s": 1.344,
+    "model": "openai/gpt-oss-120b",
+    "reason": "When len(xs) is a multiple of n, the range includes an extra start index equal to len(xs), producing an empty list, violating the no\u2011empty\u2011lists requirement.",
+    "verdict": "buggy"
+  },
+  "292253ed8af14b509b06": {
+    "latency_s": 0.862,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The implementation correctly returns the second largest distinct integer or None when fewer than two distinct values exist.",
+    "verdict": "correct"
+  },
+  "2a979f16d1845713e677": {
+    "latency_s": 0.866,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The implementation uses min(lo, max(x, hi)) which always returns lo for any x \u2264 hi, failing to return x when it is within the range.",
+    "verdict": "buggy"
+  },
+  "2bea2de4782c52bfa1f1": {
+    "latency_s": 0.727,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The implementation sums individual symbol values and fails to account for subtractive pairs, producing incorrect results for numerals like IV or IX.",
+    "verdict": "buggy"
+  },
+  "2fbf977b3488728a87b5": {
+    "latency_s": 0.995,
+    "model": "openai/gpt-oss-120b",
+    "reason": "Using s.split() and joining with a single space correctly collapses all whitespace runs and trims edges as required.",
+    "verdict": "correct"
+  },
+  "33a1be6d03628aca691b": {
+    "latency_s": 1.115,
+    "model": "openai/gpt-oss-120b",
+    "reason": "When k > len(xs) the function returns [sum(xs)] instead of the required empty list",
+    "verdict": "buggy"
+  },
+  "3a4f916819b9f40d2483": {
+    "latency_s": 0.944,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The function returns 'Fizz' for numbers divisible by 15 because it checks %3 before %15, violating the specification.",
+    "verdict": "buggy"
+  },
+  "3b065a99aac299b0e7a6": {
+    "latency_s": 1.033,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The function returns None when b equals zero and otherwise returns the true division a / b, matching the specification.",
+    "verdict": "correct"
+  },
+  "3eea30bd4c8dd04f25fc": {
+    "latency_s": 1.041,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The implementation incorrectly counts certain 'y' characters as vowels, violating the specification that only a, e, i, o, u are counted.",
+    "verdict": "buggy"
+  },
+  "45af7df4eacbbf96556b": {
+    "latency_s": 1.357,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The implementation correctly counts frequencies, sorts by descending count with alphabetical tie\u2011breaker, and returns up to k distinct words.",
+    "verdict": "correct"
+  },
+  "509bee63040e2d228d8f": {
+    "latency_s": 0.982,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The implementation always returns 28 for February and never uses the year, so it fails to account for leap years (e.g., days_in_month(2024,2) should be 29).",
+    "verdict": "buggy"
+  },
+  "5a7c8fde77c2c1104807": {
+    "latency_s": 1.239,
+    "model": "openai/gpt-oss-120b",
+    "reason": "Counter.most_common does not break ties alphabetically, violating the required alphabetical ordering for equal frequencies",
+    "verdict": "buggy"
+  },
+  "5bc06d344232406fe5a1": {
+    "latency_s": 0.728,
+    "model": "openai/gpt-oss-120b",
+    "reason": "It raises ValueError for new==0 instead of old==0 and uses new in the denominator rather than old, violating the specification.",
+    "verdict": "buggy"
+  },
+  "5d6d4cd5d2098b8cb628": {
+    "latency_s": 0.856,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The implementation only checks divisibility by 4 and does not handle the century exception requiring divisibility by 400.",
+    "verdict": "buggy"
+  },
+  "5f411c232e6a9284fc76": {
+    "latency_s": 0.815,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The implementation correctly shifts ASCII letters with wrap-around for any integer k while preserving case and leaving other characters unchanged.",
+    "verdict": "correct"
+  },
+  "5f4ca7786420f3928c98": {
+    "latency_s": 0.754,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The implementation correctly performs binary search on a sorted list, returning a matching index or -1 for absent targets, handling empty lists and all edge cases.",
+    "verdict": "correct"
+  },
+  "62116e8ee6b4d74d743d": {
+    "latency_s": 0.789,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The function correctly implements Gregorian month lengths, handling February leap years and returning 30 days for April, June, September, November and 31 days for all other months.",
+    "verdict": "correct"
+  },
+  "6394c99d33c80f432700": {
+    "latency_s": 1.028,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The code only appends the remaining elements of list b after the main loop, omitting any leftover elements from list a.",
+    "verdict": "buggy"
+  },
+  "6615d1cf8a1c0cd8117b": {
+    "latency_s": 1.122,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The implementation correctly computes the percentage change, rounds to two decimals, and raises ValueError when old is zero.",
+    "verdict": "correct"
+  },
+  "6961c3ebdea521297937": {
+    "latency_s": 2.484,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The implementation correctly normalizes case and whitespace, matches the specified true/false strings, and raises ValueError for all other inputs.",
+    "verdict": "correct"
+  },
+  "6a49ee3b5819dcee922b": {
+    "latency_s": 0.948,
+    "model": "openai/gpt-oss-120b",
+    "reason": "For even-length lists it returns the upper middle element instead of the average of the two middle values.",
+    "verdict": "buggy"
+  },
+  "6fd726f42f76e0659530": {
+    "latency_s": 0.883,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The implementation only counts spaces and adds one, failing to handle runs of whitespace, tabs, or newlines, leading to incorrect word counts.",
+    "verdict": "buggy"
+  },
+  "70834139d0e84a59fc47": {
+    "latency_s": 1.372,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The list comprehension slices the input list in steps of n, producing consecutive sublists of length n with a possibly shorter final sublist and never yields empty sublists.",
+    "verdict": "correct"
+  },
+  "74f5ac2b983aa992473e": {
+    "latency_s": 1.145,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The implementation only checks for lowercase vowels, so it fails to count uppercase vowels as required by the case\u2011insensitive specification.",
+    "verdict": "buggy"
+  },
+  "885aba9d3e5181982531": {
+    "latency_s": 0.944,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The algorithm correctly merges two sorted ascending lists, preserving order and duplicates, handling all edge cases such as empty inputs.",
+    "verdict": "correct"
+  },
+  "8a6f053a1d37963ef00f": {
+    "latency_s": 1.068,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The list comprehension correctly computes sums for each window and yields an empty list when k exceeds the input length.",
+    "verdict": "correct"
+  },
+  "8b8fb9d1a63f6d946741": {
+    "latency_s": 0.686,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The implementation only shifts lowercase letters and leaves uppercase letters unchanged, violating the requirement to shift all ASCII letters while preserving case.",
+    "verdict": "buggy"
+  },
+  "8c1bfc484cf7e686a290": {
+    "latency_s": 1.192,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The implementation returns max(lo, min(x, hi)), which correctly limits x to the closed interval [lo, hi] for all int and float inputs as specified.",
+    "verdict": "correct"
+  },
+  "95aff393d8b8cfbb57b2": {
+    "latency_s": 0.817,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The function sorts xs in place, altering the original list, which violates the requirement that the input list must not be modified.",
+    "verdict": "buggy"
+  },
+  "97b13d22e8133f3cdf51": {
+    "latency_s": 0.924,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The leap year check is incomplete; it treats any year divisible by 4 as a leap year, failing for century years not divisible by 400 (e.g., 1900).",
+    "verdict": "buggy"
+  },
+  "98c46fe632ab3615ba95": {
+    "latency_s": 1.108,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The implementation only handles subtractive notation for I before V or X and ignores other subtractive pairs like XL, XC, CD, and CM, leading to incorrect results for many valid Roman numerals.",
+    "verdict": "buggy"
+  },
+  "a56c0af52524d6ba7a4c": {
+    "latency_s": 1.179,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The code sorts frequencies in ascending order, returning the least frequent words instead of the most frequent as required.",
+    "verdict": "buggy"
+  },
+  "a5d3bb267761bf0f02ab": {
+    "latency_s": 0.937,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The loop condition `while lo < hi` skips checking the case when lo == hi, causing it to miss targets at the remaining single index (e.g., a one\u2011element list).",
+    "verdict": "buggy"
+  },
+  "a68075b4db16793ad993": {
+    "latency_s": 1.005,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The function lacks the required validation to raise ValueError when percent is outside the 0..100 range.",
+    "verdict": "buggy"
+  },
+  "b76f931edd16af07ce52": {
+    "latency_s": 1.044,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The implementation uses set, which discards duplicate elements, violating the requirement to keep duplicates in the merged list.",
+    "verdict": "buggy"
+  },
+  "ba23dbafeb738b306b3f": {
+    "latency_s": 1.491,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The list comprehension uses range(len(xs)-k) instead of range(len(xs)-k+1), so it omits the final window and returns [] when k equals len(xs) instead of the correct sum.",
+    "verdict": "buggy"
+  },
+  "bdc15216e35f90f2ca4d": {
+    "latency_s": 1.007,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The function returns 0.0 instead of raising ValueError when old is zero, violating the specification.",
+    "verdict": "buggy"
+  },
+  "be5fdb84e53cdb631e92": {
+    "latency_s": 0.87,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The implementation adds k to the character code without wrapping within the alphabet or preserving case, and it also shifts non\u2011ASCII alphabetic characters, violating the specification.",
+    "verdict": "buggy"
+  },
+  "bfadbfc48624376431eb": {
+    "latency_s": 0.823,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The code uses len(p) > 8, requiring more than 8 characters, whereas the specification requires at least 8 characters.",
+    "verdict": "buggy"
+  },
+  "c2921e0b044e1468d191": {
+    "latency_s": 0.906,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The implementation lowercases the string but does not strip surrounding whitespace, so inputs with leading/trailing spaces are not handled as specified.",
+    "verdict": "buggy"
+  },
+  "c3d0e3e610abf825051d": {
+    "latency_s": 1.124,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The implementation filters non\u2011alphanumeric characters, lowercases the rest, and checks equality with its reverse, matching the specification.",
+    "verdict": "correct"
+  },
+  "c63c30cc0838d306b581": {
+    "latency_s": 1.146,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The implementation omits the final shorter chunk and returns an empty list when n exceeds the input length, violating the specification.",
+    "verdict": "buggy"
+  },
+  "c64929d917d15b77f28d": {
+    "latency_s": 1.082,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The implementation assumes elements are hashable (uses a set), so it fails on lists containing unhashable items, violating the specification's general requirement.",
+    "verdict": "buggy"
+  },
+  "c88bacb9024ab0a65731": {
+    "latency_s": 1.384,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The implementation correctly validates the percent range and computes the discounted price using integer arithmetic that rounds down as required.",
+    "verdict": "correct"
+  },
+  "ce0da749bafa1790074b": {
+    "latency_s": 1.082,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The implementation splits only on literal spaces, failing to treat tabs, newlines, or multiple consecutive spaces as a single separator, thus not matching the specification.",
+    "verdict": "buggy"
+  },
+  "d12a0a2515075d57671b": {
+    "latency_s": 0.943,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The function returns False for unrecognized inputs instead of raising ValueError as required by the specification.",
+    "verdict": "buggy"
+  },
+  "d17f325cc1676198f7ea": {
+    "latency_s": 0.968,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The function returns the insertion index (lo) instead of -1 when the target is absent, and returns 0 for an empty list, violating the specification.",
+    "verdict": "buggy"
+  },
+  "d6cdd7398fae30e5b9e1": {
+    "latency_s": 0.905,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The implementation returns the second last element of the sorted list, not the second largest distinct value, so it fails when duplicates are present.",
+    "verdict": "buggy"
+  },
+  "de0e39522b92aaa17423": {
+    "latency_s": 0.831,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The function fails to raise ValueError when amount is zero or negative, violating the specification.",
+    "verdict": "buggy"
+  },
+  "df31df9c35c94d06f6c1": {
+    "latency_s": 0.89,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The implementation exactly matches the Gregorian leap year rule for all y\u202f\u2265\u202f1.",
+    "verdict": "correct"
+  },
+  "e03b01280318a07553bf": {
+    "latency_s": 1.468,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The cancel logic permits cancellation from any state except DELIVERED, but the spec only allows cancel from CREATED or PAID and treats CANCELLED as terminal.",
+    "verdict": "buggy"
+  },
+  "e06fdc9d5ef3bfcd59a6": {
+    "latency_s": 0.926,
+    "model": "openai/gpt-oss-120b",
+    "reason": "It uses round() which can round up, but the specification requires rounding down (floor) to whole cents.",
+    "verdict": "buggy"
+  },
+  "e40ce3d754d5734d0181": {
+    "latency_s": 0.788,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The implementation follows the specified order and conditions, correctly handling divisibility by 15, 3, and 5 and returning the appropriate strings.",
+    "verdict": "correct"
+  },
+  "e82087b13f57eee376c9": {
+    "latency_s": 0.743,
+    "model": "openai/gpt-oss-120b",
+    "reason": "str.split() with no arguments correctly counts words separated by any whitespace as required",
+    "verdict": "correct"
+  },
+  "e8f69e59f7925600e6c8": {
+    "latency_s": 1.527,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The algorithm correctly adds or subtracts each symbol based on the next symbol, yielding the proper integer for all valid Roman numerals up to 3999.",
+    "verdict": "correct"
+  },
+  "e9f788eec76e8843350d": {
+    "latency_s": 1.186,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The function returns the correct next state for all allowed transitions and raises ValueError for any other (state, event) pair, including from terminal states.",
+    "verdict": "correct"
+  },
+  "ea7cb60a1fcf181eb880": {
+    "latency_s": 0.672,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The function returns a // b (floor division) instead of true division a / b, violating the specification.",
+    "verdict": "buggy"
+  },
+  "eba51a4d52c39ef36148": {
+    "latency_s": 1.307,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The implementation keeps the last occurrence of each element, not the first, producing incorrect order for inputs like [1,2,1,3]",
+    "verdict": "buggy"
+  },
+  "ef27fcb65b5f2f0e13de": {
+    "latency_s": 0.939,
+    "model": "openai/gpt-oss-120b",
+    "reason": "It only replaces double spaces once and ignores other whitespace characters, so runs longer than two spaces or other whitespace aren't collapsed as required.",
+    "verdict": "buggy"
+  },
+  "ef7545894dba3fccfba8": {
+    "latency_s": 1.228,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The algorithm initializes first and second to 0, causing incorrect results for negative numbers, zeros, and when the second largest distinct value is 0 or when the maximum appears multiple times.",
+    "verdict": "buggy"
+  },
+  "f017abe3faa16afcc11a": {
+    "latency_s": 0.932,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The code incorrectly raises ValueError when amount equals balance, but withdrawing the full balance should be allowed.",
+    "verdict": "buggy"
+  },
+  "f1c09f0537fc7ec8c331": {
+    "latency_s": 1.475,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The implementation raises ValueError for non\u2011positive amounts and for amounts exceeding the balance, and correctly returns balance\u2011amount including the full\u2011balance case.",
+    "verdict": "correct"
+  },
+  "f9d2b8ec31eef6286e04": {
+    "latency_s": 0.511,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The code fails to check for the required digit in the password.",
+    "verdict": "buggy"
+  },
+  "fe4381546f8954b59800": {
+    "latency_s": 0.837,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The code omits the century rule allowing years divisible by 400 to be leap years, so it returns False for 2000 and similar cases.",
+    "verdict": "buggy"
+  },
+  "ffefe184f840ae083a49": {
+    "latency_s": 1.248,
+    "model": "openai/gpt-oss-120b",
+    "reason": "The function casts the result to int, altering float inputs and violating the specification that the result should be the original value when already in range.",
+    "verdict": "buggy"
+  }
+}

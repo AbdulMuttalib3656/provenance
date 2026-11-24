@@ -1,0 +1,1810 @@
+{
+  "generated_at": "2026-11-24T15:03:05+00:00",
+  "python": "3.13.5",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "hypothesis_examples_per_property": 200,
+  "llm_mode": "offline",
+  "llm_model": "openai/gpt-oss-120b",
+  "cases": [
+    {
+      "task": "clamp",
+      "variant": "correct",
+      "buggy": false,
+      "examples": {
+        "detected": false,
+        "reason": "3 examples passed",
+        "check_seconds": 0.0001,
+        "wall_seconds": 1.128
+      },
+      "properties": {
+        "detected": false,
+        "reason": "all properties held for 200 generated inputs each",
+        "check_seconds": 0.4688,
+        "wall_seconds": 1.412
+      },
+      "llm": {
+        "verdict": "correct",
+        "reason": "The implementation returns max(lo, min(x, hi)), which correctly limits x to the closed interval [lo, hi] for all int and float inputs as specified.",
+        "cached": true,
+        "latency_s": 1.192,
+        "detected": false
+      }
+    },
+    {
+      "task": "clamp",
+      "variant": "swapped_min_max",
+      "buggy": true,
+      "examples": {
+        "detected": true,
+        "reason": "clamp(5, 0, 10) returned 0, expected 5",
+        "check_seconds": 0.0002,
+        "wall_seconds": 1.179
+      },
+      "properties": {
+        "detected": true,
+        "reason": "AssertionError: ",
+        "check_seconds": 0.1843,
+        "wall_seconds": 1.264
+      },
+      "llm": {
+        "verdict": "buggy",
+        "reason": "The implementation uses min(lo, max(x, hi)) which always returns lo for any x \u2264 hi, failing to return x when it is within the range.",
+        "cached": true,
+        "latency_s": 0.866,
+        "detected": true
+      }
+    },
+    {
+      "task": "clamp",
+      "variant": "truncates_floats",
+      "buggy": true,
+      "examples": {
+        "detected": false,
+        "reason": "3 examples passed",
+        "check_seconds": 0.0002,
+        "wall_seconds": 0.982
+      },
+      "properties": {
+        "detected": true,
+        "reason": "ExceptionGroup: Hypothesis found 3 distinct failures. (3 sub-exceptions)",
+        "check_seconds": 0.4779,
+        "wall_seconds": 1.563
+      },
+      "llm": {
+        "verdict": "buggy",
+        "reason": "The function casts the result to int, altering float inputs and violating the specification that the result should be the original value when already in range.",
+        "cached": true,
+        "latency_s": 1.248,
+        "detected": true
+      }
+    },
+    {
+      "task": "is_leap_year",
+      "variant": "correct",
+      "buggy": false,
+      "examples": {
+        "detected": false,
+        "reason": "3 examples passed",
+        "check_seconds": 0.0002,
+        "wall_seconds": 0.842
+      },
+      "properties": {
+        "detected": false,
+        "reason": "all properties held for 200 generated inputs each",
+        "check_seconds": 0.3331,
+        "wall_seconds": 1.183
+      },
+      "llm": {
+        "verdict": "correct",
+        "reason": "The implementation exactly matches the Gregorian leap year rule for all y\u202f\u2265\u202f1.",
+        "cached": true,
+        "latency_s": 0.89,
+        "detected": false
+      }
+    },
+    {
+      "task": "is_leap_year",
+      "variant": "missing_century_rule",
+      "buggy": true,
+      "examples": {
+        "detected": false,
+        "reason": "3 examples passed",
+        "check_seconds": 0.0001,
+        "wall_seconds": 0.875
+      },
+      "properties": {
+        "detected": true,
+        "reason": "AssertionError: ",
+        "check_seconds": 0.2818,
+        "wall_seconds": 1.401
+      },
+      "llm": {
+        "verdict": "buggy",
+        "reason": "The implementation only checks divisibility by 4 and does not handle the century exception requiring divisibility by 400.",
+        "cached": true,
+        "latency_s": 0.856,
+        "detected": true
+      }
+    },
+    {
+      "task": "is_leap_year",
+      "variant": "missing_400_rule",
+      "buggy": true,
+      "examples": {
+        "detected": true,
+        "reason": "is_leap_year(2000,) returned False, expected True",
+        "check_seconds": 0.0002,
+        "wall_seconds": 0.876
+      },
+      "properties": {
+        "detected": true,
+        "reason": "AssertionError: ",
+        "check_seconds": 0.7034,
+        "wall_seconds": 2.966
+      },
+      "llm": {
+        "verdict": "buggy",
+        "reason": "The code omits the century rule allowing years divisible by 400 to be leap years, so it returns False for 2000 and similar cases.",
+        "cached": true,
+        "latency_s": 0.837,
+        "detected": true
+      }
+    },
+    {
+      "task": "median",
+      "variant": "correct",
+      "buggy": false,
+      "examples": {
+        "detected": false,
+        "reason": "3 examples passed",
+        "check_seconds": 0.0002,
+        "wall_seconds": 1.345
+      },
+      "properties": {
+        "detected": false,
+        "reason": "all properties held for 200 generated inputs each",
+        "check_seconds": 0.5728,
+        "wall_seconds": 1.601
+      },
+      "llm": {
+        "verdict": "correct",
+        "reason": "The function correctly computes the median without altering the original list and handles both odd and even lengths as specified.",
+        "cached": true,
+        "latency_s": 0.971,
+        "detected": false
+      }
+    },
+    {
+      "task": "median",
+      "variant": "even_length_upper_middle",
+      "buggy": true,
+      "examples": {
+        "detected": true,
+        "reason": "median([1, 2, 3, 4],) returned 3, expected 2.5",
+        "check_seconds": 0.0003,
+        "wall_seconds": 0.878
+      },
+      "properties": {
+        "detected": true,
+        "reason": "AssertionError: ",
+        "check_seconds": 0.2557,
+        "wall_seconds": 1.183
+      },
+      "llm": {
+        "verdict": "buggy",
+        "reason": "For even-length lists it returns the upper middle element instead of the average of the two middle values.",
+        "cached": true,
+        "latency_s": 0.948,
+        "detected": true
+      }
+    },
+    {
+      "task": "median",
+      "variant": "sorts_input_in_place",
+      "buggy": true,
+      "examples": {
+        "detected": false,
+        "reason": "3 examples passed",
+        "check_seconds": 0.0002,
+        "wall_seconds": 0.947
+      },
+      "properties": {
+        "detected": true,
+        "reason": "AssertionError: input list was modified",
+        "check_seconds": 0.3098,
+        "wall_seconds": 1.262
+      },
+      "llm": {
+        "verdict": "buggy",
+        "reason": "The function sorts xs in place, altering the original list, which violates the requirement that the input list must not be modified.",
+        "cached": true,
+        "latency_s": 0.817,
+        "detected": true
+      }
+    },
+    {
+      "task": "safe_divide",
+      "variant": "correct",
+      "buggy": false,
+      "examples": {
+        "detected": false,
+        "reason": "2 examples passed",
+        "check_seconds": 0.0002,
+        "wall_seconds": 0.894
+      },
+      "properties": {
+        "detected": false,
+        "reason": "all properties held for 200 generated inputs each",
+        "check_seconds": 0.3793,
+        "wall_seconds": 1.337
+      },
+      "llm": {
+        "verdict": "correct",
+        "reason": "The function returns None when b equals zero and otherwise returns the true division a / b, matching the specification.",
+        "cached": true,
+        "latency_s": 1.033,
+        "detected": false
+      }
+    },
+    {
+      "task": "safe_divide",
+      "variant": "floor_division",
+      "buggy": true,
+      "examples": {
+        "detected": false,
+        "reason": "2 examples passed",
+        "check_seconds": 0.0003,
+        "wall_seconds": 0.933
+      },
+      "properties": {
+        "detected": true,
+        "reason": "AssertionError: ",
+        "check_seconds": 0.2707,
+        "wall_seconds": 1.189
+      },
+      "llm": {
+        "verdict": "buggy",
+        "reason": "The function returns a // b (floor division) instead of true division a / b, violating the specification.",
+        "cached": true,
+        "latency_s": 0.672,
+        "detected": true
+      }
+    },
+    {
+      "task": "safe_divide",
+      "variant": "zero_instead_of_none",
+      "buggy": true,
+      "examples": {
+        "detected": true,
+        "reason": "safe_divide(1, 0) returned 0, expected None",
+        "check_seconds": 0.0002,
+        "wall_seconds": 0.926
+      },
+      "properties": {
+        "detected": true,
+        "reason": "AssertionError: ",
+        "check_seconds": 0.86,
+        "wall_seconds": 1.802
+      },
+      "llm": {
+        "verdict": "buggy",
+        "reason": "The function returns 0 when b is zero instead of the required None value.",
+        "cached": true,
+        "latency_s": 0.731,
+        "detected": true
+      }
+    },
+    {
+      "task": "percent_change",
+      "variant": "correct",
+      "buggy": false,
+      "examples": {
+        "detected": false,
+        "reason": "2 examples passed",
+        "check_seconds": 0.0002,
+        "wall_seconds": 0.901
+      },
+      "properties": {
+        "detected": false,
+        "reason": "all properties held for 200 generated inputs each",
+        "check_seconds": 0.4074,
+        "wall_seconds": 1.35
+      },
+      "llm": {
+        "verdict": "correct",
+        "reason": "The implementation correctly computes the percentage change, rounds to two decimals, and raises ValueError when old is zero.",
+        "cached": true,
+        "latency_s": 1.122,
+        "detected": false
+      }
+    },
+    {
+      "task": "percent_change",
+      "variant": "divides_by_new",
+      "buggy": true,
+      "examples": {
+        "detected": true,
+        "reason": "percent_change(100, 110) returned 9.09, expected 10.0",
+        "check_seconds": 0.0003,
+        "wall_seconds": 0.943
+      },
+      "properties": {
+        "detected": true,
+        "reason": "ExceptionGroup: Hypothesis found 3 distinct failures. (3 sub-exceptions)",
+        "check_seconds": 0.5791,
+        "wall_seconds": 1.562
+      },
+      "llm": {
+        "verdict": "buggy",
+        "reason": "It raises ValueError for new==0 instead of old==0 and uses new in the denominator rather than old, violating the specification.",
+        "cached": true,
+        "latency_s": 0.728,
+        "detected": true
+      }
+    },
+    {
+      "task": "percent_change",
+      "variant": "zero_returns_zero",
+      "buggy": true,
+      "examples": {
+        "detected": false,
+        "reason": "2 examples passed",
+        "check_seconds": 0.0002,
+        "wall_seconds": 0.929
+      },
+      "properties": {
+        "detected": true,
+        "reason": "AssertionError: expected ValueError for old == 0",
+        "check_seconds": 0.8235,
+        "wall_seconds": 2.029
+      },
+      "llm": {
+        "verdict": "buggy",
+        "reason": "The function returns 0.0 instead of raising ValueError when old is zero, violating the specification.",
+        "cached": true,
+        "latency_s": 1.007,
+        "detected": true
+      }
+    },
+    {
+      "task": "days_in_month",
+      "variant": "correct",
+      "buggy": false,
+      "examples": {
+        "detected": false,
+        "reason": "3 examples passed",
+        "check_seconds": 0.0002,
+        "wall_seconds": 0.964
+      },
+      "properties": {
+        "detected": false,
+        "reason": "all properties held for 200 generated inputs each",
+        "check_seconds": 0.4176,
+        "wall_seconds": 1.334
+      },
+      "llm": {
+        "verdict": "correct",
+        "reason": "The function correctly implements Gregorian month lengths, handling February leap years and returning 30 days for April, June, September, November and 31 days for all other months.",
+        "cached": true,
+        "latency_s": 0.789,
+        "detected": false
+      }
+    },
+    {
+      "task": "days_in_month",
+      "variant": "february_always_28",
+      "buggy": true,
+      "examples": {
+        "detected": false,
+        "reason": "3 examples passed",
+        "check_seconds": 0.0002,
+        "wall_seconds": 0.876
+      },
+      "properties": {
+        "detected": true,
+        "reason": "AssertionError: ",
+        "check_seconds": 0.4836,
+        "wall_seconds": 1.443
+      },
+      "llm": {
+        "verdict": "buggy",
+        "reason": "The implementation always returns 28 for February and never uses the year, so it fails to account for leap years (e.g., days_in_month(2024,2) should be 29).",
+        "cached": true,
+        "latency_s": 0.982,
+        "detected": true
+      }
+    },
+    {
+      "task": "days_in_month",
+      "variant": "simplified_leap_rule",
+      "buggy": true,
+      "examples": {
+        "detected": false,
+        "reason": "3 examples passed",
+        "check_seconds": 0.0002,
+        "wall_seconds": 0.938
+      },
+      "properties": {
+        "detected": false,
+        "reason": "all properties held for 200 generated inputs each",
+        "check_seconds": 0.4671,
+        "wall_seconds": 1.44
+      },
+      "llm": {
+        "verdict": "buggy",
+        "reason": "The leap year check is incomplete; it treats any year divisible by 4 as a leap year, failing for century years not divisible by 400 (e.g., 1900).",
+        "cached": true,
+        "latency_s": 0.924,
+        "detected": true
+      }
+    },
+    {
+      "task": "apply_discount",
+      "variant": "correct",
+      "buggy": false,
+      "examples": {
+        "detected": false,
+        "reason": "3 examples passed",
+        "check_seconds": 0.0002,
+        "wall_seconds": 0.939
+      },
+      "properties": {
+        "detected": false,
+        "reason": "all properties held for 200 generated inputs each",
+        "check_seconds": 0.4099,
+        "wall_seconds": 1.346
+      },
+      "llm": {
+        "verdict": "correct",
+        "reason": "The implementation correctly validates the percent range and computes the discounted price using integer arithmetic that rounds down as required.",
+        "cached": true,
+        "latency_s": 1.384,
+        "detected": false
+      }
+    },
+    {
+      "task": "apply_discount",
+      "variant": "float_rounding",
+      "buggy": true,
+      "examples": {
+        "detected": false,
+        "reason": "3 examples passed",
+        "check_seconds": 0.0002,
+        "wall_seconds": 0.928
+      },
+      "properties": {
+        "detected": true,
+        "reason": "AssertionError: ",
+        "check_seconds": 0.2755,
+        "wall_seconds": 1.184
+      },
+      "llm": {
+        "verdict": "buggy",
+        "reason": "It uses round() which can round up, but the specification requires rounding down (floor) to whole cents.",
+        "cached": true,
+        "latency_s": 0.926,
+        "detected": true
+      }
+    },
+    {
+      "task": "apply_discount",
+      "variant": "no_range_check",
+      "buggy": true,
+      "examples": {
+        "detected": false,
+        "reason": "3 examples passed",
+        "check_seconds": 0.0001,
+        "wall_seconds": 0.875
+      },
+      "properties": {
+        "detected": true,
+        "reason": "AssertionError: expected ValueError for percent outside 0..100",
+        "check_seconds": 0.7598,
+        "wall_seconds": 1.696
+      },
+      "llm": {
+        "verdict": "buggy",
+        "reason": "The function lacks the required validation to raise ValueError when percent is outside the 0..100 range.",
+        "cached": true,
+        "latency_s": 1.005,
+        "detected": true
+      }
+    },
+    {
+      "task": "binary_search",
+      "variant": "correct",
+      "buggy": false,
+      "examples": {
+        "detected": false,
+        "reason": "3 examples passed",
+        "check_seconds": 0.0004,
+        "wall_seconds": 1.047
+      },
+      "properties": {
+        "detected": false,
+        "reason": "all properties held for 200 generated inputs each",
+        "check_seconds": 0.6041,
+        "wall_seconds": 1.657
+      },
+      "llm": {
+        "verdict": "correct",
+        "reason": "The implementation correctly performs binary search on a sorted list, returning a matching index or -1 for absent targets, handling empty lists and all edge cases.",
+        "cached": true,
+        "latency_s": 0.754,
+        "detected": false
+      }
+    },
+    {
+      "task": "binary_search",
+      "variant": "loop_condition_off_by_one",
+      "buggy": true,
+      "examples": {
+        "detected": false,
+        "reason": "3 examples passed",
+        "check_seconds": 0.0002,
+        "wall_seconds": 0.983
+      },
+      "properties": {
+        "detected": true,
+        "reason": "AssertionError: ",
+        "check_seconds": 0.0925,
+        "wall_seconds": 0.987
+      },
+      "llm": {
+        "verdict": "buggy",
+        "reason": "The loop condition `while lo < hi` skips checking the case when lo == hi, causing it to miss targets at the remaining single index (e.g., a one\u2011element list).",
+        "cached": true,
+        "latency_s": 0.937,
+        "detected": true
+      }
+    },
+    {
+      "task": "binary_search",
+      "variant": "returns_insertion_point",
+      "buggy": true,
+      "examples": {
+        "detected": true,
+        "reason": "binary_search([1, 3, 5, 7], 4) returned 2, expected -1",
+        "check_seconds": 0.0002,
+        "wall_seconds": 0.893
+      },
+      "properties": {
+        "detected": true,
+        "reason": "AssertionError: ",
+        "check_seconds": 0.8191,
+        "wall_seconds": 1.797
+      },
+      "llm": {
+        "verdict": "buggy",
+        "reason": "The function returns the insertion index (lo) instead of -1 when the target is absent, and returns 0 for an empty list, violating the specification.",
+        "cached": true,
+        "latency_s": 0.968,
+        "detected": true
+      }
+    },
+    {
+      "task": "dedupe",
+      "variant": "correct",
+      "buggy": false,
+      "examples": {
+        "detected": false,
+        "reason": "2 examples passed",
+        "check_seconds": 0.0002,
+        "wall_seconds": 0.879
+      },
+      "properties": {
+        "detected": false,
+        "reason": "all properties held for 200 generated inputs each",
+        "check_seconds": 0.4826,
+        "wall_seconds": 1.349
+      },
+      "llm": {
+        "verdict": "buggy",
+        "reason": "The implementation assumes elements are hashable (uses a set), so it fails on lists containing unhashable items, violating the specification's general requirement.",
+        "cached": true,
+        "latency_s": 1.082,
+        "detected": true
+      }
+    },
+    {
+      "task": "dedupe",
+      "variant": "set_loses_order",
+      "buggy": true,
+      "examples": {
+        "detected": false,
+        "reason": "2 examples passed",
+        "check_seconds": 0.0001,
+        "wall_seconds": 0.982
+      },
+      "properties": {
+        "detected": true,
+        "reason": "AssertionError: ",
+        "check_seconds": 0.464,
+        "wall_seconds": 1.436
+      },
+      "llm": {
+        "verdict": "buggy",
+        "reason": "Using set discards ordering, so the function does not preserve the original order of first occurrences.",
+        "cached": true,
+        "latency_s": 0.866,
+        "detected": true
+      }
+    },
+    {
+      "task": "dedupe",
+      "variant": "keeps_last_occurrence",
+      "buggy": true,
+      "examples": {
+        "detected": false,
+        "reason": "2 examples passed",
+        "check_seconds": 0.0002,
+        "wall_seconds": 0.889
+      },
+      "properties": {
+        "detected": true,
+        "reason": "AssertionError: ",
+        "check_seconds": 0.4605,
+        "wall_seconds": 1.398
+      },
+      "llm": {
+        "verdict": "buggy",
+        "reason": "The implementation keeps the last occurrence of each element, not the first, producing incorrect order for inputs like [1,2,1,3]",
+        "cached": true,
+        "latency_s": 1.307,
+        "detected": true
+      }
+    },
+    {
+      "task": "rolling_sum",
+      "variant": "correct",
+      "buggy": false,
+      "examples": {
+        "detected": false,
+        "reason": "2 examples passed",
+        "check_seconds": 0.0002,
+        "wall_seconds": 0.994
+      },
+      "properties": {
+        "detected": false,
+        "reason": "all properties held for 200 generated inputs each",
+        "check_seconds": 0.5497,
+        "wall_seconds": 1.498
+      },
+      "llm": {
+        "verdict": "correct",
+        "reason": "The list comprehension correctly computes sums for each window and yields an empty list when k exceeds the input length.",
+        "cached": true,
+        "latency_s": 1.068,
+        "detected": false
+      }
+    },
+    {
+      "task": "rolling_sum",
+      "variant": "misses_last_window",
+      "buggy": true,
+      "examples": {
+        "detected": true,
+        "reason": "rolling_sum([1, 2, 3, 4], 2) returned [3, 5], expected [3, 5, 7]",
+        "check_seconds": 0.0002,
+        "wall_seconds": 0.854
+      },
+      "properties": {
+        "detected": true,
+        "reason": "AssertionError: ",
+        "check_seconds": 0.2696,
+        "wall_seconds": 1.15
+      },
+      "llm": {
+        "verdict": "buggy",
+        "reason": "The list comprehension uses range(len(xs)-k) instead of range(len(xs)-k+1), so it omits the final window and returns [] when k equals len(xs) instead of the correct sum.",
+        "cached": true,
+        "latency_s": 1.491,
+        "detected": true
+      }
+    },
+    {
+      "task": "rolling_sum",
+      "variant": "short_input_sums_all",
+      "buggy": true,
+      "examples": {
+        "detected": false,
+        "reason": "2 examples passed",
+        "check_seconds": 0.0002,
+        "wall_seconds": 0.937
+      },
+      "properties": {
+        "detected": true,
+        "reason": "AssertionError: ",
+        "check_seconds": 0.4077,
+        "wall_seconds": 1.445
+      },
+      "llm": {
+        "verdict": "buggy",
+        "reason": "When k > len(xs) the function returns [sum(xs)] instead of the required empty list",
+        "cached": true,
+        "latency_s": 1.115,
+        "detected": true
+      }
+    },
+    {
+      "task": "chunk",
+      "variant": "correct",
+      "buggy": false,
+      "examples": {
+        "detected": false,
+        "reason": "1 examples passed",
+        "check_seconds": 0.0002,
+        "wall_seconds": 0.878
+      },
+      "properties": {
+        "detected": false,
+        "reason": "all properties held for 200 generated inputs each",
+        "check_seconds": 0.5119,
+        "wall_seconds": 1.491
+      },
+      "llm": {
+        "verdict": "correct",
+        "reason": "The list comprehension slices the input list in steps of n, producing consecutive sublists of length n with a possibly shorter final sublist and never yields empty sublists.",
+        "cached": true,
+        "latency_s": 1.372,
+        "detected": false
+      }
+    },
+    {
+      "task": "chunk",
+      "variant": "drops_remainder",
+      "buggy": true,
+      "examples": {
+        "detected": false,
+        "reason": "1 examples passed",
+        "check_seconds": 0.0003,
+        "wall_seconds": 0.949
+      },
+      "properties": {
+        "detected": true,
+        "reason": "AssertionError: ",
+        "check_seconds": 0.4674,
+        "wall_seconds": 1.438
+      },
+      "llm": {
+        "verdict": "buggy",
+        "reason": "The implementation omits the final shorter chunk and returns an empty list when n exceeds the input length, violating the specification.",
+        "cached": true,
+        "latency_s": 1.146,
+        "detected": true
+      }
+    },
+    {
+      "task": "chunk",
+      "variant": "trailing_empty_chunk",
+      "buggy": true,
+      "examples": {
+        "detected": true,
+        "reason": "chunk([1, 2, 3, 4], 2) returned [[1, 2], [3, 4], []], expected [[1, 2], [3, 4]]",
+        "check_seconds": 0.0002,
+        "wall_seconds": 0.93
+      },
+      "properties": {
+        "detected": true,
+        "reason": "AssertionError: ",
+        "check_seconds": 1.1503,
+        "wall_seconds": 2.053
+      },
+      "llm": {
+        "verdict": "buggy",
+        "reason": "When len(xs) is a multiple of n, the range includes an extra start index equal to len(xs), producing an empty list, violating the no\u2011empty\u2011lists requirement.",
+        "cached": true,
+        "latency_s": 1.344,
+        "detected": true
+      }
+    },
+    {
+      "task": "merge_sorted",
+      "variant": "correct",
+      "buggy": false,
+      "examples": {
+        "detected": false,
+        "reason": "1 examples passed",
+        "check_seconds": 0.0003,
+        "wall_seconds": 0.893
+      },
+      "properties": {
+        "detected": false,
+        "reason": "all properties held for 200 generated inputs each",
+        "check_seconds": 0.8384,
+        "wall_seconds": 1.904
+      },
+      "llm": {
+        "verdict": "correct",
+        "reason": "The algorithm correctly merges two sorted ascending lists, preserving order and duplicates, handling all edge cases such as empty inputs.",
+        "cached": true,
+        "latency_s": 0.944,
+        "detected": false
+      }
+    },
+    {
+      "task": "merge_sorted",
+      "variant": "drops_tail_of_first_list",
+      "buggy": true,
+      "examples": {
+        "detected": false,
+        "reason": "1 examples passed",
+        "check_seconds": 0.0004,
+        "wall_seconds": 1.25
+      },
+      "properties": {
+        "detected": true,
+        "reason": "AssertionError: ",
+        "check_seconds": 0.1184,
+        "wall_seconds": 1.09
+      },
+      "llm": {
+        "verdict": "buggy",
+        "reason": "The code only appends the remaining elements of list b after the main loop, omitting any leftover elements from list a.",
+        "cached": true,
+        "latency_s": 1.028,
+        "detected": true
+      }
+    },
+    {
+      "task": "merge_sorted",
+      "variant": "removes_duplicates",
+      "buggy": true,
+      "examples": {
+        "detected": false,
+        "reason": "1 examples passed",
+        "check_seconds": 0.0002,
+        "wall_seconds": 1.147
+      },
+      "properties": {
+        "detected": true,
+        "reason": "AssertionError: ",
+        "check_seconds": 0.5283,
+        "wall_seconds": 1.92
+      },
+      "llm": {
+        "verdict": "buggy",
+        "reason": "The implementation uses set, which discards duplicate elements, violating the requirement to keep duplicates in the merged list.",
+        "cached": true,
+        "latency_s": 1.044,
+        "detected": true
+      }
+    },
+    {
+      "task": "second_largest",
+      "variant": "correct",
+      "buggy": false,
+      "examples": {
+        "detected": false,
+        "reason": "2 examples passed",
+        "check_seconds": 0.0009,
+        "wall_seconds": 0.929
+      },
+      "properties": {
+        "detected": false,
+        "reason": "all properties held for 200 generated inputs each",
+        "check_seconds": 0.4752,
+        "wall_seconds": 1.344
+      },
+      "llm": {
+        "verdict": "correct",
+        "reason": "The implementation correctly returns the second largest distinct integer or None when fewer than two distinct values exist.",
+        "cached": true,
+        "latency_s": 0.862,
+        "detected": false
+      }
+    },
+    {
+      "task": "second_largest",
+      "variant": "ignores_distinctness",
+      "buggy": true,
+      "examples": {
+        "detected": false,
+        "reason": "2 examples passed",
+        "check_seconds": 0.0002,
+        "wall_seconds": 0.877
+      },
+      "properties": {
+        "detected": true,
+        "reason": "AssertionError: ",
+        "check_seconds": 0.302,
+        "wall_seconds": 1.132
+      },
+      "llm": {
+        "verdict": "buggy",
+        "reason": "The implementation returns the second last element of the sorted list, not the second largest distinct value, so it fails when duplicates are present.",
+        "cached": true,
+        "latency_s": 0.905,
+        "detected": true
+      }
+    },
+    {
+      "task": "second_largest",
+      "variant": "zero_initialised",
+      "buggy": true,
+      "examples": {
+        "detected": false,
+        "reason": "2 examples passed",
+        "check_seconds": 0.0008,
+        "wall_seconds": 1.043
+      },
+      "properties": {
+        "detected": true,
+        "reason": "AssertionError: ",
+        "check_seconds": 0.2069,
+        "wall_seconds": 1.492
+      },
+      "llm": {
+        "verdict": "buggy",
+        "reason": "The algorithm initializes first and second to 0, causing incorrect results for negative numbers, zeros, and when the second largest distinct value is 0 or when the maximum appears multiple times.",
+        "cached": true,
+        "latency_s": 1.228,
+        "detected": true
+      }
+    },
+    {
+      "task": "top_k_frequent",
+      "variant": "correct",
+      "buggy": false,
+      "examples": {
+        "detected": false,
+        "reason": "1 examples passed",
+        "check_seconds": 0.0003,
+        "wall_seconds": 0.825
+      },
+      "properties": {
+        "detected": false,
+        "reason": "all properties held for 200 generated inputs each",
+        "check_seconds": 0.5706,
+        "wall_seconds": 1.437
+      },
+      "llm": {
+        "verdict": "correct",
+        "reason": "The implementation correctly counts frequencies, sorts by descending count with alphabetical tie\u2011breaker, and returns up to k distinct words.",
+        "cached": true,
+        "latency_s": 1.357,
+        "detected": false
+      }
+    },
+    {
+      "task": "top_k_frequent",
+      "variant": "no_alphabetical_tiebreak",
+      "buggy": true,
+      "examples": {
+        "detected": false,
+        "reason": "1 examples passed",
+        "check_seconds": 0.0003,
+        "wall_seconds": 0.879
+      },
+      "properties": {
+        "detected": true,
+        "reason": "AssertionError: ",
+        "check_seconds": 0.2425,
+        "wall_seconds": 1.161
+      },
+      "llm": {
+        "verdict": "buggy",
+        "reason": "Counter.most_common does not break ties alphabetically, violating the required alphabetical ordering for equal frequencies",
+        "cached": true,
+        "latency_s": 1.239,
+        "detected": true
+      }
+    },
+    {
+      "task": "top_k_frequent",
+      "variant": "ascending_frequency",
+      "buggy": true,
+      "examples": {
+        "detected": true,
+        "reason": "top_k_frequent(['a', 'b', 'a'], 1) returned ['b'], expected ['a']",
+        "check_seconds": 0.0003,
+        "wall_seconds": 0.877
+      },
+      "properties": {
+        "detected": true,
+        "reason": "AssertionError: ",
+        "check_seconds": 0.4446,
+        "wall_seconds": 1.443
+      },
+      "llm": {
+        "verdict": "buggy",
+        "reason": "The code sorts frequencies in ascending order, returning the least frequent words instead of the most frequent as required.",
+        "cached": true,
+        "latency_s": 1.179,
+        "detected": true
+      }
+    },
+    {
+      "task": "word_count",
+      "variant": "correct",
+      "buggy": false,
+      "examples": {
+        "detected": false,
+        "reason": "2 examples passed",
+        "check_seconds": 0.0001,
+        "wall_seconds": 0.93
+      },
+      "properties": {
+        "detected": false,
+        "reason": "all properties held for 200 generated inputs each",
+        "check_seconds": 0.3941,
+        "wall_seconds": 1.261
+      },
+      "llm": {
+        "verdict": "correct",
+        "reason": "str.split() with no arguments correctly counts words separated by any whitespace as required",
+        "cached": true,
+        "latency_s": 0.743,
+        "detected": false
+      }
+    },
+    {
+      "task": "word_count",
+      "variant": "splits_on_single_space",
+      "buggy": true,
+      "examples": {
+        "detected": false,
+        "reason": "2 examples passed",
+        "check_seconds": 0.0001,
+        "wall_seconds": 0.827
+      },
+      "properties": {
+        "detected": true,
+        "reason": "AssertionError: ",
+        "check_seconds": 0.0973,
+        "wall_seconds": 0.941
+      },
+      "llm": {
+        "verdict": "buggy",
+        "reason": "The implementation splits only on literal spaces, failing to treat tabs, newlines, or multiple consecutive spaces as a single separator, thus not matching the specification.",
+        "cached": true,
+        "latency_s": 1.082,
+        "detected": true
+      }
+    },
+    {
+      "task": "word_count",
+      "variant": "counts_spaces",
+      "buggy": true,
+      "examples": {
+        "detected": false,
+        "reason": "2 examples passed",
+        "check_seconds": 0.0001,
+        "wall_seconds": 0.881
+      },
+      "properties": {
+        "detected": true,
+        "reason": "AssertionError: ",
+        "check_seconds": 0.1043,
+        "wall_seconds": 1.122
+      },
+      "llm": {
+        "verdict": "buggy",
+        "reason": "The implementation only counts spaces and adds one, failing to handle runs of whitespace, tabs, or newlines, leading to incorrect word counts.",
+        "cached": true,
+        "latency_s": 0.883,
+        "detected": true
+      }
+    },
+    {
+      "task": "fizzbuzz",
+      "variant": "correct",
+      "buggy": false,
+      "examples": {
+        "detected": false,
+        "reason": "3 examples passed",
+        "check_seconds": 0.0002,
+        "wall_seconds": 0.888
+      },
+      "properties": {
+        "detected": false,
+        "reason": "all properties held for 200 generated inputs each",
+        "check_seconds": 0.7284,
+        "wall_seconds": 1.83
+      },
+      "llm": {
+        "verdict": "correct",
+        "reason": "The implementation follows the specified order and conditions, correctly handling divisibility by 15, 3, and 5 and returning the appropriate strings.",
+        "cached": true,
+        "latency_s": 0.788,
+        "detected": false
+      }
+    },
+    {
+      "task": "fizzbuzz",
+      "variant": "checks_three_first",
+      "buggy": true,
+      "examples": {
+        "detected": false,
+        "reason": "3 examples passed",
+        "check_seconds": 0.0002,
+        "wall_seconds": 0.986
+      },
+      "properties": {
+        "detected": true,
+        "reason": "AssertionError: ",
+        "check_seconds": 0.2513,
+        "wall_seconds": 1.138
+      },
+      "llm": {
+        "verdict": "buggy",
+        "reason": "The function returns 'Fizz' for numbers divisible by 15 because it checks %3 before %15, violating the specification.",
+        "cached": true,
+        "latency_s": 0.944,
+        "detected": true
+      }
+    },
+    {
+      "task": "fizzbuzz",
+      "variant": "returns_int",
+      "buggy": true,
+      "examples": {
+        "detected": true,
+        "reason": "fizzbuzz(7,) returned 7, expected '7'",
+        "check_seconds": 0.0002,
+        "wall_seconds": 0.899
+      },
+      "properties": {
+        "detected": true,
+        "reason": "AssertionError: ",
+        "check_seconds": 0.2314,
+        "wall_seconds": 1.103
+      },
+      "llm": {
+        "verdict": "buggy",
+        "reason": "For numbers not divisible by 3 or 5 it returns the integer n instead of its string representation",
+        "cached": true,
+        "latency_s": 0.824,
+        "detected": true
+      }
+    },
+    {
+      "task": "parse_bool",
+      "variant": "correct",
+      "buggy": false,
+      "examples": {
+        "detected": false,
+        "reason": "3 examples passed",
+        "check_seconds": 0.0002,
+        "wall_seconds": 0.893
+      },
+      "properties": {
+        "detected": false,
+        "reason": "all properties held for 200 generated inputs each",
+        "check_seconds": 0.5502,
+        "wall_seconds": 1.441
+      },
+      "llm": {
+        "verdict": "correct",
+        "reason": "The implementation correctly normalizes case and whitespace, matches the specified true/false strings, and raises ValueError for all other inputs.",
+        "cached": true,
+        "latency_s": 2.484,
+        "detected": false
+      }
+    },
+    {
+      "task": "parse_bool",
+      "variant": "ignores_whitespace_rule",
+      "buggy": true,
+      "examples": {
+        "detected": false,
+        "reason": "3 examples passed",
+        "check_seconds": 0.0002,
+        "wall_seconds": 0.878
+      },
+      "properties": {
+        "detected": true,
+        "reason": "ValueError: not a boolean: 'true '",
+        "check_seconds": 0.8382,
+        "wall_seconds": 1.689
+      },
+      "llm": {
+        "verdict": "buggy",
+        "reason": "The implementation lowercases the string but does not strip surrounding whitespace, so inputs with leading/trailing spaces are not handled as specified.",
+        "cached": true,
+        "latency_s": 0.906,
+        "detected": true
+      }
+    },
+    {
+      "task": "parse_bool",
+      "variant": "unknown_is_false",
+      "buggy": true,
+      "examples": {
+        "detected": false,
+        "reason": "3 examples passed",
+        "check_seconds": 0.0002,
+        "wall_seconds": 0.826
+      },
+      "properties": {
+        "detected": true,
+        "reason": "AssertionError: expected ValueError for 'maybe'",
+        "check_seconds": 0.6284,
+        "wall_seconds": 1.502
+      },
+      "llm": {
+        "verdict": "buggy",
+        "reason": "The function returns False for unrecognized inputs instead of raising ValueError as required by the specification.",
+        "cached": true,
+        "latency_s": 0.943,
+        "detected": true
+      }
+    },
+    {
+      "task": "normalize_whitespace",
+      "variant": "correct",
+      "buggy": false,
+      "examples": {
+        "detected": false,
+        "reason": "1 examples passed",
+        "check_seconds": 0.0001,
+        "wall_seconds": 0.876
+      },
+      "properties": {
+        "detected": false,
+        "reason": "all properties held for 200 generated inputs each",
+        "check_seconds": 0.3819,
+        "wall_seconds": 1.339
+      },
+      "llm": {
+        "verdict": "correct",
+        "reason": "Using s.split() and joining with a single space correctly collapses all whitespace runs and trims edges as required.",
+        "cached": true,
+        "latency_s": 0.995,
+        "detected": false
+      }
+    },
+    {
+      "task": "normalize_whitespace",
+      "variant": "single_replace_pass",
+      "buggy": true,
+      "examples": {
+        "detected": false,
+        "reason": "1 examples passed",
+        "check_seconds": 0.0001,
+        "wall_seconds": 0.931
+      },
+      "properties": {
+        "detected": true,
+        "reason": "AssertionError: ",
+        "check_seconds": 0.1479,
+        "wall_seconds": 1.056
+      },
+      "llm": {
+        "verdict": "buggy",
+        "reason": "It only replaces double spaces once and ignores other whitespace characters, so runs longer than two spaces or other whitespace aren't collapsed as required.",
+        "cached": true,
+        "latency_s": 0.939,
+        "detected": true
+      }
+    },
+    {
+      "task": "normalize_whitespace",
+      "variant": "spaces_only",
+      "buggy": true,
+      "examples": {
+        "detected": false,
+        "reason": "1 examples passed",
+        "check_seconds": 0.0003,
+        "wall_seconds": 1.046
+      },
+      "properties": {
+        "detected": true,
+        "reason": "AssertionError: ",
+        "check_seconds": 0.1278,
+        "wall_seconds": 1.148
+      },
+      "llm": {
+        "verdict": "buggy",
+        "reason": "The implementation only collapses runs of space characters, not all whitespace types as required by the specification.",
+        "cached": true,
+        "latency_s": 0.663,
+        "detected": true
+      }
+    },
+    {
+      "task": "count_vowels",
+      "variant": "correct",
+      "buggy": false,
+      "examples": {
+        "detected": false,
+        "reason": "2 examples passed",
+        "check_seconds": 0.0002,
+        "wall_seconds": 0.876
+      },
+      "properties": {
+        "detected": false,
+        "reason": "all properties held for 200 generated inputs each",
+        "check_seconds": 0.378,
+        "wall_seconds": 1.181
+      },
+      "llm": {
+        "verdict": "correct",
+        "reason": "The implementation correctly counts case\u2011insensitive a, e, i, o, u and excludes other characters, matching the specification for all valid string inputs.",
+        "cached": true,
+        "latency_s": 1.024,
+        "detected": false
+      }
+    },
+    {
+      "task": "count_vowels",
+      "variant": "case_sensitive",
+      "buggy": true,
+      "examples": {
+        "detected": false,
+        "reason": "2 examples passed",
+        "check_seconds": 0.0002,
+        "wall_seconds": 0.905
+      },
+      "properties": {
+        "detected": true,
+        "reason": "AssertionError: ",
+        "check_seconds": 0.0957,
+        "wall_seconds": 0.979
+      },
+      "llm": {
+        "verdict": "buggy",
+        "reason": "The implementation only checks for lowercase vowels, so it fails to count uppercase vowels as required by the case\u2011insensitive specification.",
+        "cached": true,
+        "latency_s": 1.145,
+        "detected": true
+      }
+    },
+    {
+      "task": "count_vowels",
+      "variant": "counts_y_after_consonant",
+      "buggy": true,
+      "examples": {
+        "detected": true,
+        "reason": "count_vowels('xyz',) returned 1, expected 0",
+        "check_seconds": 0.0002,
+        "wall_seconds": 0.896
+      },
+      "properties": {
+        "detected": true,
+        "reason": "AssertionError: ",
+        "check_seconds": 0.1423,
+        "wall_seconds": 1.185
+      },
+      "llm": {
+        "verdict": "buggy",
+        "reason": "The implementation incorrectly counts certain 'y' characters as vowels, violating the specification that only a, e, i, o, u are counted.",
+        "cached": true,
+        "latency_s": 1.041,
+        "detected": true
+      }
+    },
+    {
+      "task": "is_palindrome",
+      "variant": "correct",
+      "buggy": false,
+      "examples": {
+        "detected": false,
+        "reason": "3 examples passed",
+        "check_seconds": 0.0002,
+        "wall_seconds": 0.93
+      },
+      "properties": {
+        "detected": false,
+        "reason": "all properties held for 200 generated inputs each",
+        "check_seconds": 0.3428,
+        "wall_seconds": 1.18
+      },
+      "llm": {
+        "verdict": "correct",
+        "reason": "The implementation filters non\u2011alphanumeric characters, lowercases the rest, and checks equality with its reverse, matching the specification.",
+        "cached": true,
+        "latency_s": 1.124,
+        "detected": false
+      }
+    },
+    {
+      "task": "is_palindrome",
+      "variant": "no_character_filter",
+      "buggy": true,
+      "examples": {
+        "detected": false,
+        "reason": "3 examples passed",
+        "check_seconds": 0.0001,
+        "wall_seconds": 0.876
+      },
+      "properties": {
+        "detected": true,
+        "reason": "AssertionError: ",
+        "check_seconds": 0.1112,
+        "wall_seconds": 0.991
+      },
+      "llm": {
+        "verdict": "buggy",
+        "reason": "The code fails to ignore non\u2011letter/digit characters, so it does not meet the specification.",
+        "cached": true,
+        "latency_s": 0.576,
+        "detected": true
+      }
+    },
+    {
+      "task": "is_palindrome",
+      "variant": "case_sensitive",
+      "buggy": true,
+      "examples": {
+        "detected": true,
+        "reason": "is_palindrome('Level',) returned False, expected True",
+        "check_seconds": 0.0002,
+        "wall_seconds": 0.832
+      },
+      "properties": {
+        "detected": true,
+        "reason": "AssertionError: ",
+        "check_seconds": 0.1387,
+        "wall_seconds": 0.98
+      },
+      "llm": {
+        "verdict": "buggy",
+        "reason": "The code fails to ignore case, so inputs like 'Level' return False instead of True.",
+        "cached": true,
+        "latency_s": 1.019,
+        "detected": true
+      }
+    },
+    {
+      "task": "roman_to_int",
+      "variant": "correct",
+      "buggy": false,
+      "examples": {
+        "detected": false,
+        "reason": "2 examples passed",
+        "check_seconds": 0.0003,
+        "wall_seconds": 0.939
+      },
+      "properties": {
+        "detected": false,
+        "reason": "all properties held for 200 generated inputs each",
+        "check_seconds": 0.3855,
+        "wall_seconds": 1.337
+      },
+      "llm": {
+        "verdict": "correct",
+        "reason": "The algorithm correctly adds or subtracts each symbol based on the next symbol, yielding the proper integer for all valid Roman numerals up to 3999.",
+        "cached": true,
+        "latency_s": 1.527,
+        "detected": false
+      }
+    },
+    {
+      "task": "roman_to_int",
+      "variant": "ignores_subtractive_pairs",
+      "buggy": true,
+      "examples": {
+        "detected": false,
+        "reason": "2 examples passed",
+        "check_seconds": 0.0002,
+        "wall_seconds": 0.826
+      },
+      "properties": {
+        "detected": true,
+        "reason": "AssertionError: ",
+        "check_seconds": 0.3676,
+        "wall_seconds": 1.198
+      },
+      "llm": {
+        "verdict": "buggy",
+        "reason": "The implementation sums individual symbol values and fails to account for subtractive pairs, producing incorrect results for numerals like IV or IX.",
+        "cached": true,
+        "latency_s": 0.727,
+        "detected": true
+      }
+    },
+    {
+      "task": "roman_to_int",
+      "variant": "subtractive_i_only",
+      "buggy": true,
+      "examples": {
+        "detected": false,
+        "reason": "2 examples passed",
+        "check_seconds": 0.0002,
+        "wall_seconds": 0.824
+      },
+      "properties": {
+        "detected": true,
+        "reason": "AssertionError: ",
+        "check_seconds": 0.2361,
+        "wall_seconds": 1.082
+      },
+      "llm": {
+        "verdict": "buggy",
+        "reason": "The implementation only handles subtractive notation for I before V or X and ignores other subtractive pairs like XL, XC, CD, and CM, leading to incorrect results for many valid Roman numerals.",
+        "cached": true,
+        "latency_s": 1.108,
+        "detected": true
+      }
+    },
+    {
+      "task": "validate_password",
+      "variant": "correct",
+      "buggy": false,
+      "examples": {
+        "detected": false,
+        "reason": "3 examples passed",
+        "check_seconds": 0.0002,
+        "wall_seconds": 0.827
+      },
+      "properties": {
+        "detected": false,
+        "reason": "all properties held for 200 generated inputs each",
+        "check_seconds": 0.4148,
+        "wall_seconds": 1.249
+      },
+      "llm": {
+        "verdict": "correct",
+        "reason": "The implementation checks length \u22658 and the presence of at least one uppercase, one lowercase, and one digit, matching the specification.",
+        "cached": true,
+        "latency_s": 0.757,
+        "detected": false
+      }
+    },
+    {
+      "task": "validate_password",
+      "variant": "length_strictly_greater",
+      "buggy": true,
+      "examples": {
+        "detected": false,
+        "reason": "3 examples passed",
+        "check_seconds": 0.0004,
+        "wall_seconds": 0.835
+      },
+      "properties": {
+        "detected": true,
+        "reason": "AssertionError: ",
+        "check_seconds": 0.4728,
+        "wall_seconds": 1.352
+      },
+      "llm": {
+        "verdict": "buggy",
+        "reason": "The code uses len(p) > 8, requiring more than 8 characters, whereas the specification requires at least 8 characters.",
+        "cached": true,
+        "latency_s": 0.823,
+        "detected": true
+      }
+    },
+    {
+      "task": "validate_password",
+      "variant": "missing_digit_check",
+      "buggy": true,
+      "examples": {
+        "detected": false,
+        "reason": "3 examples passed",
+        "check_seconds": 0.0002,
+        "wall_seconds": 0.99
+      },
+      "properties": {
+        "detected": true,
+        "reason": "AssertionError: ",
+        "check_seconds": 0.4044,
+        "wall_seconds": 1.481
+      },
+      "llm": {
+        "verdict": "buggy",
+        "reason": "The code fails to check for the required digit in the password.",
+        "cached": true,
+        "latency_s": 0.511,
+        "detected": true
+      }
+    },
+    {
+      "task": "caesar_shift",
+      "variant": "correct",
+      "buggy": false,
+      "examples": {
+        "detected": false,
+        "reason": "2 examples passed",
+        "check_seconds": 0.0003,
+        "wall_seconds": 0.954
+      },
+      "properties": {
+        "detected": false,
+        "reason": "all properties held for 200 generated inputs each",
+        "check_seconds": 0.3973,
+        "wall_seconds": 1.239
+      },
+      "llm": {
+        "verdict": "correct",
+        "reason": "The implementation correctly shifts ASCII letters with wrap-around for any integer k while preserving case and leaving other characters unchanged.",
+        "cached": true,
+        "latency_s": 0.815,
+        "detected": false
+      }
+    },
+    {
+      "task": "caesar_shift",
+      "variant": "no_wraparound",
+      "buggy": true,
+      "examples": {
+        "detected": false,
+        "reason": "2 examples passed",
+        "check_seconds": 0.0003,
+        "wall_seconds": 0.826
+      },
+      "properties": {
+        "detected": true,
+        "reason": "ExceptionGroup: Hypothesis found 3 distinct failures. (3 sub-exceptions)",
+        "check_seconds": 1.493,
+        "wall_seconds": 2.354
+      },
+      "llm": {
+        "verdict": "buggy",
+        "reason": "The implementation adds k to the character code without wrapping within the alphabet or preserving case, and it also shifts non\u2011ASCII alphabetic characters, violating the specification.",
+        "cached": true,
+        "latency_s": 0.87,
+        "detected": true
+      }
+    },
+    {
+      "task": "caesar_shift",
+      "variant": "lowercase_only",
+      "buggy": true,
+      "examples": {
+        "detected": true,
+        "reason": "caesar_shift('Hello', 1) returned 'Hfmmp', expected 'Ifmmp'",
+        "check_seconds": 0.0002,
+        "wall_seconds": 0.928
+      },
+      "properties": {
+        "detected": true,
+        "reason": "AssertionError: 'A' shifted by 1 gave 'A'",
+        "check_seconds": 0.4003,
+        "wall_seconds": 1.297
+      },
+      "llm": {
+        "verdict": "buggy",
+        "reason": "The implementation only shifts lowercase letters and leaves uppercase letters unchanged, violating the requirement to shift all ASCII letters while preserving case.",
+        "cached": true,
+        "latency_s": 0.686,
+        "detected": true
+      }
+    },
+    {
+      "task": "order_transition",
+      "variant": "correct",
+      "buggy": false,
+      "examples": {
+        "detected": false,
+        "reason": "3 examples passed",
+        "check_seconds": 0.0002,
+        "wall_seconds": 0.83
+      },
+      "properties": {
+        "detected": false,
+        "reason": "all properties held for 200 generated inputs each",
+        "check_seconds": 0.495,
+        "wall_seconds": 1.437
+      },
+      "llm": {
+        "verdict": "correct",
+        "reason": "The function returns the correct next state for all allowed transitions and raises ValueError for any other (state, event) pair, including from terminal states.",
+        "cached": true,
+        "latency_s": 1.186,
+        "detected": false
+      }
+    },
+    {
+      "task": "order_transition",
+      "variant": "ships_cancelled_orders",
+      "buggy": true,
+      "examples": {
+        "detected": false,
+        "reason": "3 examples passed",
+        "check_seconds": 0.0002,
+        "wall_seconds": 0.828
+      },
+      "properties": {
+        "detected": true,
+        "reason": "AssertionError: ship from CANCELLED gave SHIPPED, expected ValueError",
+        "check_seconds": 0.23,
+        "wall_seconds": 1.09
+      },
+      "llm": {
+        "verdict": "buggy",
+        "reason": "The ship transition condition is too permissive, allowing shipping from states like CANCELLED or any undefined state, violating the spec that only PAID may ship.",
+        "cached": true,
+        "latency_s": 1.767,
+        "detected": true
+      }
+    },
+    {
+      "task": "order_transition",
+      "variant": "cancel_after_shipping",
+      "buggy": true,
+      "examples": {
+        "detected": false,
+        "reason": "3 examples passed",
+        "check_seconds": 0.0002,
+        "wall_seconds": 0.826
+      },
+      "properties": {
+        "detected": true,
+        "reason": "AssertionError: cancel from SHIPPED gave CANCELLED, expected ValueError",
+        "check_seconds": 0.2306,
+        "wall_seconds": 1.032
+      },
+      "llm": {
+        "verdict": "buggy",
+        "reason": "The cancel logic permits cancellation from any state except DELIVERED, but the spec only allows cancel from CREATED or PAID and treats CANCELLED as terminal.",
+        "cached": true,
+        "latency_s": 1.468,
+        "detected": true
+      }
+    },
+    {
+      "task": "withdraw",
+      "variant": "correct",
+      "buggy": false,
+      "examples": {
+        "detected": false,
+        "reason": "3 examples passed",
+        "check_seconds": 0.0002,
+        "wall_seconds": 0.875
+      },
+      "properties": {
+        "detected": false,
+        "reason": "all properties held for 200 generated inputs each",
+        "check_seconds": 0.4654,
+        "wall_seconds": 1.438
+      },
+      "llm": {
+        "verdict": "correct",
+        "reason": "The implementation raises ValueError for non\u2011positive amounts and for amounts exceeding the balance, and correctly returns balance\u2011amount including the full\u2011balance case.",
+        "cached": true,
+        "latency_s": 1.475,
+        "detected": false
+      }
+    },
+    {
+      "task": "withdraw",
+      "variant": "rejects_exact_balance",
+      "buggy": true,
+      "examples": {
+        "detected": false,
+        "reason": "3 examples passed",
+        "check_seconds": 0.0004,
+        "wall_seconds": 0.94
+      },
+      "properties": {
+        "detected": true,
+        "reason": "ValueError: insufficient funds",
+        "check_seconds": 0.2641,
+        "wall_seconds": 1.138
+      },
+      "llm": {
+        "verdict": "buggy",
+        "reason": "The code incorrectly raises ValueError when amount equals balance, but withdrawing the full balance should be allowed.",
+        "cached": true,
+        "latency_s": 0.932,
+        "detected": true
+      }
+    },
+    {
+      "task": "withdraw",
+      "variant": "accepts_non_positive_amounts",
+      "buggy": true,
+      "examples": {
+        "detected": true,
+        "reason": "withdraw(100, 0) returned 100, expected raises ValueError",
+        "check_seconds": 0.0001,
+        "wall_seconds": 0.877
+      },
+      "properties": {
+        "detected": true,
+        "reason": "AssertionError: expected ValueError for withdraw(0, 0)",
+        "check_seconds": 0.8389,
+        "wall_seconds": 1.664
+      },
+      "llm": {
+        "verdict": "buggy",
+        "reason": "The function fails to raise ValueError when amount is zero or negative, violating the specification.",
+        "cached": true,
+        "latency_s": 0.831,
+        "detected": true
+      }
+    }
+  ]
+}
