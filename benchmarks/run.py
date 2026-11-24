@@ -100,7 +100,8 @@ def main(argv: list[str] | None = None) -> int:
         "llm_model": model if args.llm != "off" else None,
         "cases": rows,
     }
-    (RESULTS_DIR / "results.json").write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
+    with open(RESULTS_DIR / "results.json", "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(json.dumps(results, indent=2) + "\n")
 
     from benchmarks.report import write_report
 
