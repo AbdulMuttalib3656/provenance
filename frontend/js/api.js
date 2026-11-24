@@ -139,6 +139,7 @@ export const api = {
 
   // Research Lab & Benchmark Corpus
   getResearchStats: () => request('/api/research/stats'),
+  getMethodBenchmark: () => request('/api/research/method-benchmark'),
   getResearchTasks: () => request('/api/research/tasks'),
   getResearchTask: (taskId) => request(`/api/research/tasks/${encodeURIComponent(taskId)}`),
   getTaskMutants: (taskId) => request(`/api/research/tasks/${encodeURIComponent(taskId)}/mutants`),

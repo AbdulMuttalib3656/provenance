@@ -191,158 +191,95 @@ export class ResearchLabView {
   }
 
   // ============================================================================
-  // TAB 2: METHOD COMPARISON (Rigorous Epistemic Framing, No Hardcoded Stats)
+  // TAB 2: METHOD COMPARISON (recorded output of `python -m benchmarks.run`)
   // ============================================================================
-  renderMethodComparisonTab(container) {
+  async renderMethodComparisonTab(container) {
+    container.innerHTML = `<div class="card" style="padding: 24px;">Loading recorded benchmark...</div>`;
+    let data;
+    try {
+      data = await api.getMethodBenchmark();
+    } catch (err) {
+      container.innerHTML = `<div class="card" style="padding: 24px;">Could not load benchmark results: ${escapeHtml(err.message)}</div>`;
+      return;
+    }
+    if (!data.available) {
+      container.innerHTML = `<div class="card" style="padding: 24px;">${escapeHtml(data.message)}</div>`;
+      return;
+    }
+
+    const pct = (x) => (x === null || x === undefined ? 'n/a' : `${(x * 100).toFixed(1)}%`);
+    const ci = (c) => (c ? ` <span style="color: var(--text-muted);">(${Math.round(c[0] * 100)}-${Math.round(c[1] * 100)}%)</span>` : '');
+    const secs = (x) => (x === null || x === undefined ? 'n/a' : `${x.toFixed(2)} s`);
+    const order = ['examples', 'properties', 'provenance', 'llm'];
+    const mark = (f) => (f === null ? '<span style="color: var(--text-muted);">-</span>'
+      : f ? '<span class="badge badge-fail" style="font-size: 10.5px;">flagged</span>'
+          : '<span style="color: var(--text-muted);">pass</span>');
+
+    const summaryRows = order.map((key) => {
+      const m = data.metrics[key];
+      if (!m || !m.available) {
+        return `<tr><td><strong>${escapeHtml(m ? m.label : key)}</strong></td><td colspan="4">not run</td></tr>`;
+      }
+      const highlight = key === 'provenance' ? ' style="background: var(--bg-surface-subtle);"' : '';
+      return `
+        <tr${highlight}>
+          <td><strong>${escapeHtml(m.label)}</strong></td>
+          <td>${m.detected}/${m.buggy_total}</td>
+          <td>${pct(m.detection_rate)}${ci(m.detection_ci)}</td>
+          <td>${m.false_alarms}/${m.clean_total} &nbsp;${pct(m.false_positive_rate)}${ci(m.false_positive_ci)}</td>
+          <td>${secs(m.median_wall_s)}</td>
+        </tr>`;
+    }).join('');
+
+    const missed = data.cases.filter((c) => c.buggy && !c.flags.provenance);
+    const caseRows = data.cases.map((c) => `
+      <tr>
+        <td><code>${escapeHtml(c.task)}</code></td>
+        <td>${c.buggy ? escapeHtml(c.variant) : '<em>correct version</em>'}</td>
+        ${order.map((k) => `<td>${mark(c.flags[k])}</td>`).join('')}
+        <td style="font-size: 11.5px; color: var(--text-secondary);">${escapeHtml(c.evidence || (c.buggy ? 'not detected' : ''))}</td>
+      </tr>`).join('');
+
     container.innerHTML = `
-      <div style="margin-bottom: 24px;">
-        <div class="page-title-group" style="margin-bottom: 8px;">
-          <h2 style="font-size: 16px; font-weight: 800; text-transform: uppercase;">Active Verification Method Comparison</h2>
-          <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.5;">
-            Verification Method Breakdown: Theoretical foundations, evaluation criteria, and comparative empirical status across verification methods.
-          </p>
-        </div>
+      <div style="margin-bottom: 18px;">
+        <h2 style="font-size: 16px; font-weight: 800; margin-bottom: 6px;">How well does each method catch bugs?</h2>
+        <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.55; max-width: 900px;">
+          ${data.task_count} small Python tasks, each with a correct version and buggy versions written to mimic
+          common mistakes in generated code (${data.case_count} cases, ${data.buggy_count} buggy). Every case runs
+          in the same subprocess sandbox the Workstation uses. Recorded ${escapeHtml(data.generated_at)};
+          LLM judge: ${escapeHtml(data.llm_model || 'not run')}.
+        </p>
+      </div>
 
-        <!-- Epistemic Grounding & Population Integrity Notice -->
-        <div style="font-size: 12px; color: var(--text-secondary); padding: 14px 16px; background: var(--bg-surface-alt); border-radius: var(--radius-sm); border: 1px solid var(--border-light); line-height: 1.6; margin-bottom: 18px;">
-          <strong style="color: var(--text-primary);">Fault-Detection Rate Definition:</strong><br>
-          <code>Fault-Detection Rate = Correctly Detected Eligible Faulty Candidates / Eligible Faulty Candidates Evaluated</code><br>
-          <span style="display: block; margin-top: 6px;">
-            Methods can only be meaningfully compared when evaluated across the same eligible candidate population under controlled conditions. Conflating disparate populations or demo runs into composite percentages produces misleading claims. Where systematic comparative benchmark data is absent, PROVENANCE reports <em>Insufficient comparable evaluation data</em>.
-          </span>
-        </div>
+      <div class="table-card" style="margin-bottom: 18px;">
+        <div class="table-heading-bar">Summary</div>
+        <table class="data-table">
+          <thead><tr>
+            <th>Method</th><th>Bugs caught</th><th>Detection rate (95% CI)</th>
+            <th>False alarms on correct code</th><th>Median time / case</th>
+          </tr></thead>
+          <tbody>${summaryRows}</tbody>
+        </table>
+      </div>
 
-        <!-- Method Cards Grid (Zero Hardcoded Statistics) -->
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-bottom: 20px;">
-          <!-- T1 -->
-          <div class="card" style="padding: 18px;">
-            <div style="font-size: 11px; font-weight: 800; color: var(--accent-primary); letter-spacing: 0.8px;">T1 &bull; CONVENTIONAL TESTING</div>
-            <div style="font-size: 14px; font-weight: 700; color: var(--text-primary); margin: 4px 0 8px 0;">Deterministic Unit & Boundary Execution</div>
-            <p style="font-size: 12px; color: var(--text-secondary); line-height: 1.5; margin-bottom: 12px;">
-              Directly executes candidate test suites via subprocess pytest runner. Detects deterministic invariant regressions and assertion violations within configured fixtures.
-            </p>
-            <div style="font-size: 11.5px; background: var(--bg-surface-subtle); padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-light); margin-bottom: 10px;">
-              <div style="font-weight: 700; color: var(--text-secondary); margin-bottom: 4px;">Comparative Benchmark Status:</div>
-              <span class="badge badge-neutral" style="font-size: 11px;">Insufficient comparable evaluation data</span>
-              <div style="font-size: 11px; color: var(--text-muted); margin-top: 6px; line-height: 1.4;">
-                A standardized batch evaluation of T1 across the 80 benchmark mutants has not been recorded. T1 results are recorded for individual Workstation demonstration fixtures, which do not constitute a cross-corpus comparative benchmark.
-              </div>
-            </div>
-            <div style="font-size: 11px; color: var(--text-muted); line-height: 1.4;">
-              <strong>Limitations:</strong> Evaluates only explicitly coded test assertions within declared fixtures; unasserted execution paths remain unverified.
-            </div>
-          </div>
+      <div class="card" style="padding: 16px 18px; margin-bottom: 18px; font-size: 12.5px; line-height: 1.6; color: var(--text-secondary);">
+        <strong style="color: var(--text-primary);">Reading this table.</strong>
+        The spec examples alone miss most bugs because they only cover the happy path. Hypothesis properties
+        catch almost all of them and every flag comes with a failing input you can re-run.
+        ${missed.length ? `Missed by PROVENANCE: ${missed.map((c) => `<code>${escapeHtml(c.task)} / ${escapeHtml(c.variant)}</code>`).join(', ')} (the bug only shows on rare inputs that random sampling did not reach).` : ''}
+        The LLM judge gives an opinion without evidence and is not reproducible across models. T3-G (Z3) needs a
+        hand-written model per project and is not part of this benchmark. Bugs and properties were written by the
+        same author, so treat the property numbers as an upper bound. Reproduce with <code>python -m benchmarks.run</code>.
+      </div>
 
-          <!-- T2 -->
-          <div class="card" style="padding: 18px;">
-            <div style="font-size: 11px; font-weight: 800; color: var(--accent-primary); letter-spacing: 0.8px;">T2 &bull; PROPERTY-BASED TESTING</div>
-            <div style="font-size: 14px; font-weight: 700; color: var(--text-primary); margin: 4px 0 8px 0;">Hypothesis State-Machine Exploration</div>
-            <p style="font-size: 12px; color: var(--text-secondary); line-height: 1.5; margin-bottom: 12px;">
-              Executes property-based search across randomized command sequences with automated shrinking, isolating minimal reproducing counterexamples.
-            </p>
-            <div style="font-size: 11.5px; background: var(--bg-surface-subtle); padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-light); margin-bottom: 10px;">
-              <div style="font-weight: 700; color: var(--text-secondary); margin-bottom: 4px;">Comparative Benchmark Status:</div>
-              <span class="badge badge-neutral" style="font-size: 11px;">Insufficient comparable evaluation data</span>
-              <div style="font-size: 11px; color: var(--text-muted); margin-top: 6px; line-height: 1.4;">
-                Systematic Hypothesis exploration has not been batch-executed across the benchmark mutant suite with recorded iteration budgets and state-space coverage logs.
-              </div>
-            </div>
-            <div style="font-size: 11px; color: var(--text-muted); line-height: 1.4;">
-              <strong>Limitations:</strong> Stochastic sequence search bounded by iteration budget (default 100 sequences). Finite fuzzing does not guarantee absence of rare edge-case defects.
-            </div>
-          </div>
-
-          <!-- T3-G -->
-          <div class="card" style="padding: 18px;">
-            <div style="font-size: 11px; font-weight: 800; color: var(--accent-primary); letter-spacing: 0.8px;">T3-G &bull; SMT BOUNDED PROOF</div>
-            <div style="font-size: 14px; font-weight: 700; color: var(--text-primary); margin: 4px 0 8px 0;">Z3 Discrete Transition Model Checking</div>
-            <p style="font-size: 12px; color: var(--text-secondary); line-height: 1.5; margin-bottom: 12px;">
-              Encodes system transitions into symbolic logic and invokes Z3 solver over discrete horizon K=6. Proves absence of invariant violations within the bounded step horizon.
-            </p>
-            <div style="font-size: 11.5px; background: var(--bg-surface-subtle); padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-light); margin-bottom: 10px;">
-              <div style="font-weight: 700; color: var(--text-secondary); margin-bottom: 4px;">Solver Semantics & Declared Bounds:</div>
-              <div style="font-size: 11px; color: var(--text-primary); margin-bottom: 4px;">
-                <strong>SAT:</strong> Countermodel isolated &bull; <strong>UNSAT:</strong> Safe within modeled K=6 horizon
-              </div>
-              <div style="font-size: 11px; color: var(--text-muted); line-height: 1.4;">
-                Comparative evaluation across all 20 benchmark tasks is not recorded. Bounded UNSAT proves absence of violations only for the modeled transition relation; it does not prove unbounded code correctness without formal source correspondence proofs.
-              </div>
-            </div>
-            <div style="font-size: 11px; color: var(--text-muted); line-height: 1.4;">
-              <strong>Epistemic Boundary:</strong> UNSAT model proof is strictly bounded by K=6 horizon and modeled abstractions.
-            </div>
-          </div>
-
-          <!-- T3-L -->
-          <div class="card" style="padding: 18px;">
-            <div style="font-size: 11px; font-weight: 800; color: var(--accent-primary); letter-spacing: 0.8px;">T3-L &bull; LLM FORMALIZATION</div>
-            <div style="font-size: 14px; font-weight: 700; color: var(--text-primary); margin: 4px 0 8px 0;">LLM-Assisted Contract Synthesis</div>
-            <p style="font-size: 12px; color: var(--text-secondary); line-height: 1.5; margin-bottom: 12px;">
-              Synthesizes formal candidate invariants and specification repair suggestions using language models. Marked as heuristic and configuration-dependent.
-            </p>
-            <div style="font-size: 11.5px; background: var(--bg-surface-subtle); padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-light); margin-bottom: 10px;">
-              <div style="font-weight: 700; color: var(--text-secondary); margin-bottom: 4px;">Workflow Status:</div>
-              <span class="badge badge-warn" style="font-size: 11px;">Heuristic Specification Synthesis</span>
-              <div style="font-size: 11px; color: var(--text-muted); margin-top: 6px; line-height: 1.4;">
-                T3-L is an invariant generator, NOT an independent proof engine. Generated specifications require automated Z3 solver verification or human review before adoption.
-              </div>
-            </div>
-            <div style="font-size: 11px; color: var(--text-muted); line-height: 1.4;">
-              <strong>Limitations:</strong> Unverified proposals can hallucinate constraints; no independent statistical proof claim exists.
-            </div>
-          </div>
-        </div>
-
-        <!-- Comparative Method Matrix (Zero Hardcoded Statistics) -->
-        <div class="table-card" style="margin-bottom: 20px;">
-          <div class="table-heading-bar">Empirical Method Comparison Matrix</div>
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th style="width: 12%;">METHOD</th>
-                <th style="width: 20%;">THEORETICAL FOUNDATION</th>
-                <th style="width: 22%;">COMPARATIVE BENCHMARK STATUS</th>
-                <th style="width: 22%;">EVALUATION SCOPE & SOLVER SEMANTICS</th>
-                <th style="width: 24%;">MISSING COMPARATIVE EVIDENCE</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>T1</strong></td>
-                <td>Subprocess Pytest Runner</td>
-                <td><span class="badge badge-neutral">Insufficient comparable evaluation data</span></td>
-                <td>Deterministic boundary assertions within fixed fixtures.</td>
-                <td>Requires standardized batch execution of test suites across the 80 benchmark mutants.</td>
-              </tr>
-              <tr>
-                <td><strong>T2</strong></td>
-                <td>Hypothesis State Exploration</td>
-                <td><span class="badge badge-neutral">Insufficient comparable evaluation data</span></td>
-                <td>Stochastic sequence exploration bounded by iteration budget.</td>
-                <td>Requires systematic property-based search across all benchmark mutant suites.</td>
-              </tr>
-              <tr>
-                <td><strong>T3-G</strong></td>
-                <td>Z3 SMT Solver (Bounded)</td>
-                <td><span class="badge badge-neutral">Insufficient comparable evaluation data</span></td>
-                <td>Exhaustive within K=6 horizon; SAT isolates countermodel, UNSAT proves bounded model safety.</td>
-                <td>Requires formal state-transition encodings for all benchmark tasks with source-level correspondence proofs.</td>
-              </tr>
-              <tr>
-                <td><strong>T3-L</strong></td>
-                <td>External LLM Provider</td>
-                <td><span class="badge badge-warn">Heuristic Specification Synthesis</span></td>
-                <td>Synthesizes candidate specifications; requires solver or human validation.</td>
-                <td>Generative synthesis engine; not an independent verification oracle.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <!-- Workstation Demonstration Note -->
-        <div style="font-size: 11.5px; color: var(--text-secondary); padding: 14px 16px; background: var(--bg-surface-alt); border-radius: var(--radius-sm); border: 1px solid var(--border-light); line-height: 1.5;">
-          <strong>Note on Workstation Demonstrations:</strong> Individual project verification runs in the Workstation (such as Order Service V1 with 7 detected faults across T1/T2/T3-G and V2 scope-verified) demonstrate engine functionality on specific project fixtures. They do not constitute an empirical cross-method benchmark across an eligible mutant corpus.
-        </div>
+      <div class="table-card">
+        <div class="table-heading-bar">Every case</div>
+        <table class="data-table">
+          <thead><tr>
+            <th>Task</th><th>Variant</th><th>Unit tests</th><th>Properties</th><th>PROVENANCE</th><th>LLM</th><th>Evidence</th>
+          </tr></thead>
+          <tbody>${caseRows}</tbody>
+        </table>
       </div>
     `;
   }
