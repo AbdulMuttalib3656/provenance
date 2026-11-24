@@ -63,3 +63,12 @@ def test_json_formatter_includes_extra_fields():
     out = json.loads(JsonFormatter().format(rec))
     assert out["msg"] == "GET /api/x 200"
     assert out["request_id"] == "r1" and out["status"] == 200 and out["level"] == "INFO"
+
+
+def test_health_reports_dependency_checks():
+    body = client.get("/api/health").json()
+    assert body["status"] == "healthy"
+    assert body["checks"]["database"] == "ok"
+    assert body["checks"]["z3"].startswith("ok")
+    assert body["checks"]["hypothesis"].startswith("ok")
+    assert "version" in body

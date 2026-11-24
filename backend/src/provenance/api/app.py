@@ -88,7 +88,32 @@ class ExperimentRunRequest(BaseModel):
 
 @app.get("/api/health")
 def health_check():
-    return {"status": "healthy", "platform": "PROVENANCE", "version": "1.0.0"}
+    """Liveness and readiness in one call: 200 only when the database and solvers are usable."""
+    from fastapi.responses import JSONResponse
+    from ..storage.db import init_db
+
+    checks: dict[str, str] = {}
+    try:
+        init_db()
+        checks["database"] = "ok"
+    except Exception as e:  # noqa: BLE001 - report, do not crash the probe
+        checks["database"] = f"error: {type(e).__name__}"
+    try:
+        import z3
+        checks["z3"] = f"ok ({z3.get_version_string()})"
+    except Exception as e:  # noqa: BLE001
+        checks["z3"] = f"error: {type(e).__name__}"
+    try:
+        import hypothesis
+        checks["hypothesis"] = f"ok ({hypothesis.__version__})"
+    except Exception as e:  # noqa: BLE001
+        checks["hypothesis"] = f"error: {type(e).__name__}"
+    checks["frontend"] = "ok" if (ROOT_DIR / "frontend" / "index.html").is_file() else "missing"
+
+    healthy = all(v.startswith("ok") for k, v in checks.items() if k != "frontend")
+    body = {"status": "healthy" if healthy else "unhealthy", "platform": "PROVENANCE",
+            "version": app.version, "checks": checks}
+    return JSONResponse(body, status_code=200 if healthy else 503)
 
 @app.get("/api/config")
 def get_api_config():
