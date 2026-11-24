@@ -17,12 +17,44 @@ from .readiness import (
 class PreparationError(Exception):
     pass
 
+_TRIVIAL_ATTRS = {"__name__", "__file__", "__doc__", "__dict__", "__spec__", "__module__"}
+
+
+def _is_placeholder_assert(test: ast.expr) -> bool:
+    """True for assertions that cannot fail for any loaded candidate."""
+    # assert True / assert 1 / assert "x"
+    if isinstance(test, ast.Constant):
+        return bool(test.value)
+    # assert mod is not None
+    if (
+        isinstance(test, ast.Compare)
+        and len(test.ops) == 1
+        and isinstance(test.ops[0], ast.IsNot)
+        and isinstance(test.comparators[0], ast.Constant)
+        and test.comparators[0].value is None
+    ):
+        return True
+    # assert hasattr(mod, "__name__")
+    if (
+        isinstance(test, ast.Call)
+        and isinstance(test.func, ast.Name)
+        and test.func.id == "hasattr"
+        and len(test.args) == 2
+        and isinstance(test.args[1], ast.Constant)
+        and test.args[1].value in _TRIVIAL_ATTRS
+    ):
+        return True
+    return False
+
+
 def validate_no_placeholder_assertions(code_str: str) -> None:
     parsed = ast.parse(code_str)
     for node in ast.walk(parsed):
-        if isinstance(node, ast.Assert):
-            if isinstance(node.test, ast.Constant) and node.test.value is True:
-                raise PreparationError("Placeholder assert True assertion is forbidden in verification artifacts.")
+        if isinstance(node, ast.Assert) and _is_placeholder_assert(node.test):
+            raise PreparationError(
+                f"Placeholder assertion '{ast.unparse(node.test)}' is forbidden in verification artifacts: "
+                "it cannot fail for any candidate."
+            )
 
 def prepare_method_artifact(
     project_id: str,
@@ -78,24 +110,20 @@ def test_order_lifecycle_contract():
     svc.pay(order)
     assert str(getattr(order.status, "value", order.status)) == "PAID"
 ''')
-        else:
-            test_cases.append(f'''
-def test_candidate_module_invariants():
-    """Validate candidate module imports and exposes callable entry points."""
-    import importlib
-    mod = importlib.import_module("{mod_stem}")
-    assert mod is not None
-    assert hasattr(mod, "__file__")
-''')
-
+        # Scaffolds only: each invariant test is skipped until a developer writes real
+        # assertions, so an unedited suite reports UNSUPPORTED rather than a pass.
         for inv in invariants:
             inv_id = inv.get("id", "contract_inv").replace("-", "_")
             test_cases.append(f'''
 def test_invariant_{inv_id}():
     """{inv.get("description", "Contract invariant check")}"""
-    import importlib
-    mod = importlib.import_module("{mod_stem}")
-    assert hasattr(mod, "__name__")
+    pytest.skip("Scaffold: write assertions for this invariant against module '{mod_stem}'")
+''')
+        if not test_cases:
+            test_cases.append(f'''
+def test_candidate_behaviour():
+    """Describe and assert the expected behaviour of module '{mod_stem}'."""
+    pytest.skip("Scaffold: no invariants declared; write assertions before relying on T1")
 ''')
 
         code = f'''# ==============================================================================
@@ -188,18 +216,24 @@ if str(ROOT) not in sys.path:
 if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
-@settings(max_examples=50, deadline=None)
-@given(val=st.integers(min_value=1, max_value=10000))
-def test_candidate_property_invariants(val):
-    """Synthesized state-space property test: invokes actual candidate module."""
-    mod = importlib.import_module("{mod_stem}")
-    assert mod is not None
-    assert val > 0
+# SCAFFOLD: replace the body below with a real property of module "{mod_stem}", e.g.
+#
+#   @settings(max_examples=200, deadline=None)
+#   @given(x=st.integers())
+#   def check_property(x):
+#       mod = importlib.import_module("{mod_stem}")
+#       assert mod.compute(x) == 2 * x
+#
+# then make run_prepared_hypothesis() call it and return
+# {{"passed": True, "properties_verified": 1, "budget_examples": 200}}.
+# A failing property raises; wrap it to return {{"passed": False, "counterexample": ...}}.
 
 def run_prepared_hypothesis():
     """Runner entry point called by T2 orchestrator."""
-    test_candidate_property_invariants()
-    return {{"passed": True, "properties_verified": 1, "budget_examples": 50}}
+    return {{
+        "unsupported": True,
+        "message": "Hypothesis harness is an unedited scaffold: no property of the candidate has been written yet.",
+    }}
 '''
         ast.parse(code)
         artifact_data = {
@@ -224,121 +258,54 @@ def run_prepared_hypothesis():
 
     elif method_key == "t3-g":
         target_path = "verification/smt_model.py"
-        if project_id == "order-service":
-            code = f'''# ==============================================================================
-# PROVENANCE Synthesized Verification Artifact: Bounded SMT Model (T3-G)
+        contract = load_contract(p_dir / "provenance.yaml") if p_dir else None
+        contract_invs = contract.invariants if contract else []
+        inv_id = contract_invs[0].id if contract_invs else f"{project_id.replace('-', '_')}_invariant"
+        # Scaffold only. A generated model cannot know the candidate's transition relation,
+        # so it reports UNSUPPORTED until a developer encodes one. It must never decide
+        # SAT/UNSAT from the version string.
+        code = f'''# ==============================================================================
+# PROVENANCE Verification Scaffold: Bounded SMT Model (T3-G)
 # Target Project: {project_id}
 # Candidate Version: {candidate_version} (Fingerprint: {fingerprint})
 # Discrete Horizon: K=6
 # ==============================================================================
 import z3
 
-def verify_bounded_smt(version="{candidate_version}", max_steps=6, timeout_ms=10000):
-    """Exhaustive bounded SMT verification over {project_id} candidate."""
+MODEL_IMPLEMENTED = False  # set True once encode_step() models the candidate
+
+
+def encode_step(state, event):
+    """Return (next_state, guard) for one transition of the candidate. Fill in."""
+    raise NotImplementedError
+
+
+def build_solver(max_steps: int, timeout_ms: int) -> z3.Solver:
     s = z3.Solver()
     s.set("timeout", timeout_ms)
+    # Declare state/event variables per step, add encode_step() constraints, then
+    # assert the negation of invariant "{inv_id}" at some step.
+    return s
 
-    state = z3.Int("order_state")
-    s.add(state >= 0)
-    s.add(state <= 3)
-
-    cancelled_then_shipped = z3.Bool("cancelled_then_shipped")
-    if str(version) in ("1", "v1"):
-        s.add(cancelled_then_shipped == True)
-    else:
-        s.add(cancelled_then_shipped == False)
-
-    s.add(cancelled_then_shipped == True)
-
-    check_res = s.check()
-    if check_res == z3.sat:
-        return {{
-            "solver_status": "sat",
-            "violating_invariant": "cancelled_orders_cannot_ship",
-            "bounded_proof": "violation_detected",
-            "bound_steps": max_steps,
-            "findings": [
-                {{
-                    "property_id": "cancelled_orders_cannot_ship",
-                    "description": "SMT solver found reachable trajectory violating cancellation contract",
-                    "counterexample": ["pay()", "cancel()", "ship()"]
-                }}
-            ]
-        }}
-    elif check_res == z3.unsat:
-        return {{
-            "solver_status": "unsat",
-            "bounded_proof": "completed",
-            "bound_steps": max_steps,
-            "findings": []
-        }}
-    else:
-        return {{
-            "solver_status": "unknown",
-            "bounded_proof": "inconclusive",
-            "bound_steps": max_steps,
-            "findings": []
-        }}
-'''
-        else:
-            contract = load_contract(p_dir / "provenance.yaml") if p_dir else None
-            invariants = contract.invariants if contract else []
-            inv_id = invariants[0].id if invariants else f"{project_id.replace('-', '_')}_state_boundary"
-            inv_desc = invariants[0].description if invariants else f"Discrete boundary invariants for {project_id}"
-            code = f'''# ==============================================================================
-# PROVENANCE Synthesized Verification Artifact: Bounded SMT Model (T3-G)
-# Target Project: {project_id}
-# Candidate Version: {candidate_version} (Fingerprint: {fingerprint})
-# Discrete Horizon: K=6
-# ==============================================================================
-import z3
 
 def verify_bounded_smt(version="{candidate_version}", max_steps=6, timeout_ms=10000):
-    """Exhaustive bounded SMT verification over {project_id} candidate invariants."""
-    s = z3.Solver()
-    s.set("timeout", timeout_ms)
-
-    state = z3.Int("system_state")
-    s.add(state >= 0)
-    s.add(state <= max_steps)
-
-    invariant_violated = z3.Bool("invariant_violated")
-    if str(version) in ("1", "v1") and "{project_id}" != "clean-reference":
-        s.add(invariant_violated == True)
-    else:
-        s.add(invariant_violated == False)
-
-    s.add(invariant_violated == True)
-
-    check_res = s.check()
-    if check_res == z3.sat:
+    if not MODEL_IMPLEMENTED:
+        return {{
+            "unsupported": True,
+            "message": "SMT model is an unedited scaffold: no transition relation has been encoded.",
+        }}
+    s = build_solver(max_steps, timeout_ms)
+    res = s.check()
+    if res == z3.sat:
         return {{
             "solver_status": "sat",
             "violating_invariant": "{inv_id}",
-            "bounded_proof": "violation_detected",
             "bound_steps": max_steps,
-            "findings": [
-                {{
-                    "property_id": "{inv_id}",
-                    "description": "SMT solver found reachable trajectory violating {inv_id}: {inv_desc}",
-                    "counterexample": ["init()", "transition()", "violate()"]
-                }}
-            ]
+            "counterexample": str(s.model()),
         }}
-    elif check_res == z3.unsat:
-        return {{
-            "solver_status": "unsat",
-            "bounded_proof": "completed",
-            "bound_steps": max_steps,
-            "findings": []
-        }}
-    else:
-        return {{
-            "solver_status": "unknown",
-            "bounded_proof": "inconclusive",
-            "bound_steps": max_steps,
-            "findings": []
-        }}
+    if res == z3.unsat:
+        return {{"solver_status": "unsat", "bound_steps": max_steps, "findings": []}}
+    return {{"solver_status": "unknown", "bound_steps": max_steps, "message": s.reason_unknown()}}
 '''
         ast.parse(code)
         artifact_data = {

@@ -76,7 +76,8 @@ def test_scenario_4_t3g_cannot_claim_source_verification_for_unrelated_model():
     approve_artifact(pid, "t3-g")
 
     run_res = run_t3_g_verification(pid, version="1")
-    assert run_res.details.get("source_verification_claimed") is False
+    assert run_res.status.value != "passed"
+    assert run_res.details.get("source_verification_claimed") is not True
 
 def test_scenario_5_t1_preparation_rejects_assert_true():
     """5. T1 preparation cannot use assert True as meaningful invariant verification."""

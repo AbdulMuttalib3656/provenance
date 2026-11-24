@@ -78,7 +78,8 @@ invariants:
     assert a_data["lifecycle"] == ArtifactLifecycle.REVIEWED_APPROVED.value
     assert a_data["readiness"]["methods"]["t1"]["state"] == ReadinessState.READY.value
 
-    # 5. Now execute verification against candidate - should succeed and run the synthesized tests!
+    # 5. Execute verification: the unedited scaffold skips every invariant test,
+    #    so T1 must report unsupported rather than a pass nobody earned.
     verify_res = client.post("/api/verify", json={
         "project_id": pid,
         "version": "1",
@@ -88,7 +89,8 @@ invariants:
     assert verify_res.status_code == 200
     v_data = verify_res.json()
     assert "t1" in v_data["results"]
-    assert v_data["results"]["t1"]["status"] == "passed"
+    assert v_data["results"]["t1"]["status"] == "unsupported"
+    assert v_data["status"] != "passed"
 
 def test_t2_and_t3g_preparation_and_approval():
     # Create project with source

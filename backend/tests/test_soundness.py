@@ -48,3 +48,64 @@ def test_t3l_never_passes_without_doing_work(monkeypatch):
         get_settings.cache_clear()
     assert res.status != S.PASSED
     assert res.details.get("verification_performed") is False
+
+
+def _import_generic_project(client):
+    import io
+    import zipfile
+
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as zf:
+        zf.writestr("src/service.py", "def compute(x):\n    return x * 2\n")
+    res = client.post("/api/product/projects/import-zip", files={"file": ("svc.zip", buf.getvalue(), "application/zip")})
+    assert res.status_code == 200
+    return res.json()["project_id"]
+
+
+def test_generated_scaffolds_cannot_produce_pass_or_fake_findings():
+    from fastapi.testclient import TestClient
+    from provenance.api.app import app
+    from provenance.core.preparation import approve_artifact, prepare_artifact
+
+    client = TestClient(app)
+    pid = _import_generic_project(client)
+    for m in ("t1", "t2", "t3-g"):
+        prepare_artifact(pid, m)
+        approve_artifact(pid, m)
+
+    data = client.post("/api/verify", json={"project_id": pid, "version": "1", "methods": ["t1", "t2", "t3-g"]}).json()
+    statuses = {m: r["status"] for m, r in data["results"].items()}
+    assert statuses == {"t1": "unsupported", "t2": "unsupported", "t3-g": "unsupported"}, statuses
+    assert data["status"] != "passed"
+    assert data["fault_count"] == 0
+
+
+def test_order_service_smt_scaffold_is_not_a_proof(monkeypatch):
+    from provenance.core import preparation
+
+    # Do not persist preparation state for the shared demo project.
+    monkeypatch.setattr(preparation, "save_preparation_meta", lambda *a, **k: None)
+    code = preparation.prepare_artifact("order-service", "t3-g", candidate_version="2")["code"]
+    scope: dict = {}
+    exec(compile(code, "smt_scaffold", "exec"), scope)
+    assert scope["verify_bounded_smt"](version="2").get("unsupported") is True
+
+
+@pytest.mark.parametrize("body", [
+    "assert 1",
+    "assert 'x'",
+    "import os\n    assert os is not None",
+    "import os\n    assert hasattr(os, '__name__')",
+    "import os\n    assert hasattr(os, '__file__')",
+])
+def test_placeholder_detector_rejects_tautologies(body):
+    from provenance.core.preparation import PreparationError, validate_no_placeholder_assertions
+
+    with pytest.raises(PreparationError):
+        validate_no_placeholder_assertions(f"def test_x():\n    {body}\n")
+
+
+def test_placeholder_detector_accepts_real_assertion():
+    from provenance.core.preparation import validate_no_placeholder_assertions
+
+    validate_no_placeholder_assertions("def test_x():\n    assert sorted([2, 1]) == [1, 2]\n")
