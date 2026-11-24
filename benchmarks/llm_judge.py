@@ -99,10 +99,13 @@ def judge(spec: str, code: str, model: str, mode: str, api_key: str | None, cach
     key = cache_key(model, prompt)
     if key in cache:
         entry = cache[key]
-        return {"verdict": entry["verdict"], "reason": entry["reason"], "cached": True}
+        return {"verdict": entry["verdict"], "reason": entry["reason"], "cached": True,
+                "latency_s": entry.get("latency_s")}
     if mode != "live" or not api_key:
         return None
+    t0 = time.perf_counter()
     raw = ask_groq(api_key, model, prompt)
+    latency = round(time.perf_counter() - t0, 3)
     verdict, reason = parse_verdict(raw)
-    cache[key] = {"model": model, "verdict": verdict, "reason": reason}
-    return {"verdict": verdict, "reason": reason, "cached": False}
+    cache[key] = {"model": model, "verdict": verdict, "reason": reason, "latency_s": latency}
+    return {"verdict": verdict, "reason": reason, "cached": False, "latency_s": latency}

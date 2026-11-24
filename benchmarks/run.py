@@ -76,12 +76,10 @@ def main(argv: list[str] | None = None) -> int:
         for method in SANDBOX_METHODS:
             row[method] = run_sandboxed(task.id, variant, method)
         if args.llm != "off":
-            t0 = time.perf_counter()
             verdict = llm_judge.judge(task.spec, variant_source(task, variant), model, args.llm, api_key, cache)
             if verdict is not None:
                 # An unparseable reply is not a flag; it is counted separately in the report.
                 verdict["detected"] = verdict["verdict"] == "buggy"
-                verdict["wall_seconds"] = None if verdict["cached"] else round(time.perf_counter() - t0, 3)
                 if not verdict["cached"]:
                     llm_judge.save_cache(cache)
                     time.sleep(2.0)  # stay under free-tier rate limits

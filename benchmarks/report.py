@@ -68,7 +68,7 @@ def compute_metrics(results: dict) -> dict[str, dict]:
                 (r["examples"]["check_seconds"] or 0) + (r["properties"]["check_seconds"] or 0) for r, _ in judged
             )
         else:
-            live = [r["llm"]["wall_seconds"] for r, _ in judged if r["llm"].get("wall_seconds")]
+            live = [r["llm"]["latency_s"] for r, _ in judged if r["llm"].get("latency_s")]
             m["median_wall_s"] = statistics.median(live) if live else None
             m["median_check_s"] = None
             m["unparsed"] = sum(1 for r, _ in judged if r["llm"]["verdict"] is None)
@@ -134,7 +134,8 @@ def render(results: dict) -> str:
     llm = metrics["llm"]
     if llm["available"]:
         out.append(
-            f"- LLM-only judge: median {_secs(llm['median_wall_s'])} per uncached API call; "
+            f"- LLM-only judge: median {_secs(llm['median_wall_s'])} per API call, measured when the verdict was "
+            f"recorded (replays from the cache take no time); "
             f"{llm['unparsed']} replies could not be parsed and were counted as not flagged"
         )
     out += [
@@ -174,6 +175,9 @@ def render(results: dict) -> str:
         "century years in `days_in_month`) can be missed, as the per-case table shows.",
         "- The LLM verdicts are a single temperature-0 call per case and are cached; a different model or "
         "prompt will give different numbers.",
+        "- An LLM verdict is an opinion with a one-sentence reason. A PROVENANCE flag comes with a concrete "
+        "failing input (shown in the table above) that anyone can re-run, and a pass is reproducible because "
+        "the Hypothesis search is derandomized.",
         "- This benchmark covers T1 and T2. T3-G (bounded Z3) needs a hand-written transition model per "
         "project and is not exercised here; see the README for what each method can and cannot verify.",
         "",
