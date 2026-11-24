@@ -18,6 +18,6 @@ projects/imported
 projects/verification-demo
 **/.provenance_meta.json
 **/.provenance_prep.json
-benchmarks/results
+benchmarks/cache
 AUDIT.md
 NOTES_LOCAL.md

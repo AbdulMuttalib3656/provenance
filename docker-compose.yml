@@ -12,8 +12,8 @@ services:
       APP_ENV: production
       LOG_FORMAT: json
     volumes:
+      # Run history (SQLite) and uploaded projects.
       - provenance-data:/data
-      - provenance-uploads:/app/projects/imported
     restart: unless-stopped
     # Candidate code runs inside this container: keep it small and unprivileged.
     security_opt:
@@ -25,4 +25,3 @@ services:
 
 volumes:
   provenance-data:
-  provenance-uploads:

@@ -8,7 +8,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     APP_ENV=production \
     HOST=0.0.0.0 \
     PORT=8000 \
-    PROVENANCE_DB_PATH=/data/provenance.db
+    PROVENANCE_DB_PATH=/data/provenance.db \
+    PROVENANCE_IMPORTED_DIR=/data/imported
 
 WORKDIR /app
 
@@ -22,15 +23,17 @@ COPY projects/order-service ./projects/order-service
 COPY projects/access-control ./projects/access-control
 COPY projects/clean-reference ./projects/clean-reference
 COPY research ./research
+# Recorded benchmark run shown on the home page and in the Research Lab.
+COPY benchmarks ./benchmarks
 
 # Run as an unprivileged user. Candidate code runs in subprocesses of this user, so it
-# cannot write outside /app/projects and /data.
+# can only write to /app/projects (demo state) and /data.
 RUN useradd --create-home --uid 10001 provenance \
-    && mkdir -p /data /app/projects/imported \
+    && mkdir -p /data/imported \
     && chown -R provenance:provenance /data /app/projects
 USER provenance
 
-VOLUME ["/data", "/app/projects/imported"]
+VOLUME ["/data"]
 EXPOSE 8000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
