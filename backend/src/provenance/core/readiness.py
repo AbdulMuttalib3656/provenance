@@ -309,14 +309,14 @@ def assess_readiness(project_id: str, candidate_version: str = "1") -> dict[str,
 
     if has_provider:
         methods_readiness["t3-l"] = {
-            "state": ReadinessState.READY.value,
-            "lifecycle": ArtifactLifecycle.READY_FOR_EXECUTION.value,
-            "reason": "Configured LLM provider ready for live contract proposal extraction.",
+            "state": ReadinessState.UNSUPPORTED.value,
+            "lifecycle": t3l_lifecycle,
+            "reason": "Provider key found, but live LLM formalization is not implemented. T3-L only checks contract syntax and never verifies the candidate.",
             "can_prepare": False,
-            "requires_user_approval": True,
-            "next_action": "Execute T3-L formalization proposal generation.",
-            "scope": "Contract discovery, invariant extraction, and formalization proposals.",
-            "limitations": "Model outputs remain proposals until structurally and semantically reviewed; AI correctness assertion is never proof."
+            "requires_user_approval": False,
+            "next_action": "Use T1, T2 or T3-G for verification. The key is still used for repair suggestions.",
+            "scope": "Offline contract syntax check and proposal list.",
+            "limitations": "Produces no verification result."
         }
     else:
         methods_readiness["t3-l"] = {

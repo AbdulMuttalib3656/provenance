@@ -110,3 +110,16 @@ def test_placeholder_detector_accepts_real_assertion():
     from provenance.core.preparation import validate_no_placeholder_assertions
 
     validate_no_placeholder_assertions("def test_x():\n    assert sorted([2, 1]) == [1, 2]\n")
+
+
+def test_t3l_is_not_reported_ready_when_a_key_exists(monkeypatch):
+    from provenance.config import get_settings
+    from provenance.core.readiness import ReadinessState, assess_readiness
+
+    monkeypatch.setenv("GROQ_API_KEY", "dummy")
+    get_settings.cache_clear()
+    try:
+        state = assess_readiness("order-service")["methods"]["t3-l"]["state"]
+    finally:
+        get_settings.cache_clear()
+    assert state == ReadinessState.UNSUPPORTED.value
