@@ -575,10 +575,17 @@ body {
   color: var(--status-fail);
 }
 
-.faults-summary-banner.clean {
+.faults-summary-banner.clean,
+.faults-summary-banner.clean-pass {
   background: var(--status-pass-bg);
   border-color: var(--status-pass-border);
   color: var(--status-pass);
+}
+
+.faults-summary-banner.not-verified {
+  background: var(--status-warn-bg, #fbf3e4);
+  border-color: var(--status-warn-border, #e8cf9f);
+  color: var(--status-warn, #8a5a12);
 }
 
 .methods-table-compact {

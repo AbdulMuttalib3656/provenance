@@ -548,7 +548,7 @@ export class WorkstationView {
       banner.className = 'faults-summary-banner clean-pass';
       banner.textContent = `Passed: ${names} found no violations. This covers only the methods that ran and their declared bounds.`;
     } else {
-      banner.className = 'faults-summary-banner has-faults';
+      banner.className = 'faults-summary-banner not-verified';
       const notes = executedMethods
         .filter((m) => resMap[m].status !== 'passed')
         .map((m) => `${m.toUpperCase()}: ${resMap[m].status}${resMap[m].error_message ? ` (${resMap[m].error_message})` : ''}`);
