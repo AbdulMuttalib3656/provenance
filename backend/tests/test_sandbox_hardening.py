@@ -26,12 +26,21 @@ def test_credential_like_variables_are_removed():
 @pytest.mark.skipif(sys.platform == "win32", reason="Windows already kills the tree with taskkill /T")
 def test_timeout_kills_grandchildren(tmp_path):
     flag = tmp_path / "survived"
-    child = (
-        "import subprocess, sys; "
-        f"subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(3); open({str(flag)!r}, \"w\").write(\"x\")']); "
-        "import time; time.sleep(30)"
+    # Scripts live in files so no path ends up nested inside quoted source.
+    grandchild = tmp_path / "grandchild.py"
+    grandchild.write_text(
+        "import sys, time\ntime.sleep(3)\nopen(sys.argv[1], 'w').write('x')\n", encoding="utf-8"
+    )
+    child = tmp_path / "child.py"
+    child.write_text(
+        "import subprocess, sys, time\n"
+        "subprocess.Popen([sys.executable, sys.argv[1], sys.argv[2]])\n"
+        "time.sleep(30)\n",
+        encoding="utf-8",
     )
     with pytest.raises(TimeoutError):
-        run_isolated_command([sys.executable, "-c", child], cwd=tmp_path, timeout_s=1)
+        run_isolated_command(
+            [sys.executable, str(child), str(grandchild), str(flag)], cwd=tmp_path, timeout_s=1
+        )
     time.sleep(4)
     assert not flag.exists()
