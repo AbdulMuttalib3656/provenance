@@ -49,7 +49,7 @@ def validate_and_extract_zip(
     try:
         archive = zipfile.ZipFile(io.BytesIO(zip_bytes))
     except zipfile.BadZipFile as e:
-        raise ZipValidationError(f"Invalid or corrupted ZIP archive: {e}")
+        raise ZipValidationError(f"Invalid or corrupted ZIP archive: {e}") from e
 
     infolist = archive.infolist()
     if not infolist:
@@ -221,4 +221,4 @@ def validate_and_extract_zip(
         if target_dir.exists():
             import shutil
             shutil.rmtree(target_dir, ignore_errors=True)
-        raise ZipValidationError(f"Failed to extract archive safely: {e}")
+        raise ZipValidationError(f"Failed to extract archive safely: {e}") from e

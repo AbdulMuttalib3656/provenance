@@ -382,7 +382,7 @@ def approve_artifact(project_id: str, method: str, approved_code: str | None = N
         try:
             validate_no_placeholder_assertions(code_to_save)
         except Exception as e:
-            raise PreparationError(f"Validation failed for approved code: {e}")
+            raise PreparationError(f"Validation failed for approved code: {e}") from e
 
     target_file = p_dir / Path(target_rel)
     target_file.parent.mkdir(parents=True, exist_ok=True)

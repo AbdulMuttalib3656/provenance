@@ -357,7 +357,7 @@ def _caesar_props(f):
         r = f(s, k)
         assert len(r) == len(s)
         assert f(r, -k) == s
-        for a, b in zip(s, r):
+        for a, b in zip(s, r, strict=True):
             if not a.isalpha():
                 assert a == b
             else:

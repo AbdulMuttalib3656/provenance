@@ -128,7 +128,7 @@ def test_candidate_creation_preserves_base_version_and_records_runs():
     assert apply_res.status_code == 200
     app_data = apply_res.json()
     assert app_data["success"] is True
-    new_ver = app_data["new_version"]
+    assert app_data["new_version"]
 
     # Verify original V1 file is untouched
     v1_file = get_project_file("order-service", "src/order_service.py")

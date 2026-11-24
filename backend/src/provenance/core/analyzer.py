@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 from pathlib import Path
 from typing import Any
 
@@ -37,8 +38,8 @@ def analyze_project(project_id: str) -> dict[str, Any]:
         ".toml": "TOML",
     }
     for f in all_files:
-        l = ext_map.get(f.suffix.lower(), "Other")
-        langs[l] = langs.get(l, 0) + 1
+        lang = ext_map.get(f.suffix.lower(), "Other")
+        langs[lang] = langs.get(lang, 0) + 1
 
     primary_lang = "Python" if langs.get("Python", 0) > 0 else (list(langs.keys())[0] if langs else "Unknown")
 
@@ -105,7 +106,6 @@ def analyze_project(project_id: str) -> dict[str, Any]:
     }
 
 
-import hashlib
 
 
 def get_candidate_fingerprint(project_id: str, version: str = "1") -> str:

@@ -172,10 +172,10 @@ async def api_import_project_zip(
         res = validate_and_extract_zip(content, project_name=project_name)
         return res
     except ZipValidationError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
     except Exception as e:
         logger.error(f"ZIP import unexpected error: {e}")
-        raise HTTPException(status_code=500, detail=f"Import failed: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Import failed: {str(e)}") from e
 
 @app.get("/api/product/projects/{project_id}/file")
 def api_get_project_file_query(project_id: str, path: str):
@@ -254,10 +254,10 @@ def api_get_project_analysis(project_id: str):
     try:
         return analyze_project(project_id)
     except ValueError as e:
-        raise HTTPException(status_code=404, detail=str(e))
+        raise HTTPException(status_code=404, detail=str(e)) from e
     except Exception as e:
         logger.error(f"Project analysis failed: {e}")
-        raise HTTPException(status_code=500, detail=f"Analysis failed: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Analysis failed: {str(e)}") from e
 
 @app.get("/api/product/projects/{project_id}/readiness")
 def api_get_project_readiness(project_id: str, candidate_version: str = "1"):
@@ -265,10 +265,10 @@ def api_get_project_readiness(project_id: str, candidate_version: str = "1"):
     try:
         return assess_readiness(project_id, candidate_version=candidate_version)
     except ValueError as e:
-        raise HTTPException(status_code=404, detail=str(e))
+        raise HTTPException(status_code=404, detail=str(e)) from e
     except Exception as e:
         logger.error(f"Readiness assessment failed: {e}")
-        raise HTTPException(status_code=500, detail=f"Readiness assessment failed: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Readiness assessment failed: {str(e)}") from e
 
 @app.post("/api/product/projects/{project_id}/prepare")
 def api_prepare_project_artifact(project_id: str, req: PrepareRequest):
@@ -276,10 +276,10 @@ def api_prepare_project_artifact(project_id: str, req: PrepareRequest):
     try:
         return prepare_artifact(project_id, req.method, req.options)
     except PreparationError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
     except Exception as e:
         logger.error(f"Artifact preparation failed: {e}")
-        raise HTTPException(status_code=500, detail=f"Artifact preparation failed: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Artifact preparation failed: {str(e)}") from e
 
 @app.post("/api/product/projects/{project_id}/approve-artifact")
 def api_approve_project_artifact(project_id: str, req: ApproveArtifactRequest):
@@ -287,10 +287,10 @@ def api_approve_project_artifact(project_id: str, req: ApproveArtifactRequest):
     try:
         return approve_artifact(project_id, req.method, req.approved_code)
     except PreparationError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
     except Exception as e:
         logger.error(f"Artifact approval failed: {e}")
-        raise HTTPException(status_code=500, detail=f"Artifact approval failed: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Artifact approval failed: {str(e)}") from e
 
 
 def _require_runtime_key_config() -> None:
@@ -560,13 +560,13 @@ def api_verify(request: VerificationRequest):
         )
         return result
     except VerificationRequestError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
     except Exception as e:
         logger.error(f"Verification pipeline unexpected error: {e}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="An error occurred during verification pipeline execution."
-        )
+        ) from e
 
 @app.get("/api/runs")
 def api_list_runs(project_id: str | None = None):
@@ -612,13 +612,13 @@ def api_research_evaluate_oracle(req: OracleEvaluationRequest):
             test_inputs=req.test_inputs,
         )
     except OracleEvaluationError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
     except Exception as e:
         logger.error(f"Oracle evaluation unexpected error: {e}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="An error occurred during independent oracle evaluation."
-        )
+        ) from e
 
 @app.post("/api/research/experiments/run")
 def api_research_run_experiment(req: ExperimentRunRequest):
@@ -629,7 +629,7 @@ def api_research_run_experiment(req: ExperimentRunRequest):
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="An error occurred while executing the benchmark experiment."
-        )
+        ) from e
 
 @app.get("/api/research/experiments")
 def api_research_list_experiments():
