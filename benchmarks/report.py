@@ -84,18 +84,26 @@ def render(results: dict) -> str:
             f"recorded (replays from the cache take no time); "
             f"{llm['unparsed']} replies could not be parsed and were counted as not flagged"
         )
+    gen = metrics.get("llm_tests", {})
+    if gen.get("available"):
+        broken = gen["broken_suites"]
+        out.append(
+            f"- LLM-written unit tests: median {_secs(gen['median_wall_s'])} per case to run the suite; "
+            f"{broken} of {len({r['task'] for r in rows})} generated suites did not run at all"
+            + (f" ({', '.join(gen['broken_suite_tasks'])}) and were counted as not flagged" if broken else "")
+        )
     out += [
         "",
         "## Per-case outcomes",
         "",
         "`X` = flagged as defective, `.` = not flagged, `-` = not run. A flag on a correct case is a false alarm.",
         "",
-        "| Task | Variant | Unit tests | Properties | PROVENANCE | LLM | Evidence (first failing check) |",
-        "|---|---|---|---|---|---|---|",
+        "| Task | Variant | Spec examples | LLM tests | Properties | PROVENANCE | LLM judge | Evidence (first failing check) |",
+        "|---|---|---|---|---|---|---|---|",
     ]
     for r in rows:
         marks = []
-        for method in ("examples", "properties", "provenance", "llm"):
+        for method in ("examples", "llm_tests", "properties", "provenance", "llm"):
             f = _flag(r, method)
             marks.append("-" if f is None else ("X" if f else "."))
         evidence = _evidence(r).replace("|", "\\|").replace("\n", " ")[:110]
@@ -110,8 +118,10 @@ def render(results: dict) -> str:
         "- During dataset validation one property (`caesar_shift`) was found not to encode the shift rule "
         "from its spec and was strengthened before the recorded run. No other property was changed after "
         "seeing results.",
-        "- \"Unit tests only\" means the worked examples printed in each spec. Real projects may have "
-        "stronger unit tests.",
+        "- \"Unit tests only\" means the worked examples printed in each spec, the weakest realistic test "
+        "suite. \"LLM-written unit tests\" is the stronger baseline: the same model wrote a pytest suite for "
+        "each task from the spec alone, without seeing any implementation, and that one suite was run "
+        "unchanged against every variant. A suite that fails the correct version produces a false alarm.",
         "- Hypothesis samples inputs at random within fixed bounds. Bugs that need rare inputs (for example "
         "century years in `days_in_month`) can be missed, as the per-case table shows.",
         "- The LLM verdicts are a single temperature-0 call per case and are cached; a different model or "

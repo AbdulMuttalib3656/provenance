@@ -13,6 +13,7 @@ import argparse
 import json
 import platform
 import sys
+import tempfile
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -21,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend" / "src"))
 sys.path.insert(0, str(ROOT))
 
-from benchmarks import llm_judge  # noqa: E402
+from benchmarks import llm_judge, llm_tests  # noqa: E402
 from benchmarks.dataset import all_cases, variant_source  # noqa: E402
 from provenance.security.sandbox import run_isolated_command  # noqa: E402
 
@@ -29,11 +30,11 @@ RESULTS_DIR = Path(__file__).resolve().parent / "results"
 SANDBOX_METHODS = ("examples", "properties")
 
 
-def run_sandboxed(task_id: str, variant: str, method: str) -> dict:
+def run_sandboxed(task_id: str, variant: str, method: str, *extra: str) -> dict:
     t0 = time.perf_counter()
     try:
         proc = run_isolated_command(
-            [sys.executable, "-m", "benchmarks.worker", task_id, variant, method],
+            [sys.executable, "-m", "benchmarks.worker", task_id, variant, method, *extra],
             cwd=ROOT,
             timeout_s=120,
             extra_env={"PYTHONPATH": str(ROOT)},
@@ -66,6 +67,25 @@ def main(argv: list[str] | None = None) -> int:
 
     cache = llm_judge.load_cache()
     cases = all_cases()
+
+    # One LLM-written suite per task, generated from the spec only and reused for every variant.
+    suites: dict[str, Path | None] = {}
+    suite_meta: dict[str, dict | None] = {}
+    if args.llm != "off":
+        tests_cache = llm_tests.load_cache()
+        suite_dir = Path(tempfile.mkdtemp(prefix="provenance-llm-suites-"))
+        for task in {t.id: t for t, _ in cases}.values():
+            gen = llm_tests.generate(task.spec, task.entry, model, args.llm, api_key, tests_cache)
+            if gen is not None and not gen["cached"]:
+                llm_tests.save_cache(tests_cache)
+                time.sleep(2.0)
+            suite_meta[task.id] = gen
+            if gen is not None and gen.get("code"):
+                path = suite_dir / f"{task.id}.py"
+                path.write_text(gen["code"], encoding="utf-8")
+                suites[task.id] = path
+            else:
+                suites[task.id] = None
     rows = []
     for i, (task, variant) in enumerate(cases, 1):
         row = {
@@ -75,6 +95,18 @@ def main(argv: list[str] | None = None) -> int:
         }
         for method in SANDBOX_METHODS:
             row[method] = run_sandboxed(task.id, variant, method)
+        if args.llm != "off":
+            suite = suites.get(task.id)
+            meta = suite_meta.get(task.id)
+            if suite is not None:
+                row["llm_tests"] = run_sandboxed(task.id, variant, "llm_tests", str(suite))
+                row["llm_tests"]["generation_latency_s"] = meta.get("latency_s")
+            elif meta is not None:
+                # The model replied without usable tests: a broken suite, not a detection.
+                row["llm_tests"] = {"detected": False, "reason": "model returned no tests", "suite_error": True,
+                                    "check_seconds": None, "wall_seconds": None}
+            else:
+                row["llm_tests"] = None
         if args.llm != "off":
             verdict = llm_judge.judge(task.spec, variant_source(task, variant), model, args.llm, api_key, cache)
             if verdict is not None:
@@ -88,6 +120,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"[{i:>3}/{len(cases)}] {task.id:<22} {variant:<30} "
               f"examples={'X' if row['examples']['detected'] else '.'} "
               f"properties={'X' if row['properties']['detected'] else '.'} "
+              f"llm_tests={_mark(row.get('llm_tests'))} "
               f"llm={_llm_mark(row.get('llm'))}")
 
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -108,6 +141,10 @@ def main(argv: list[str] | None = None) -> int:
     path = write_report(results)
     print(f"wrote {RESULTS_DIR / 'results.json'} and {path}")
     return 0
+
+
+def _mark(v: dict | None) -> str:
+    return "-" if v is None else ("X" if v["detected"] else ".")
 
 
 def _llm_mark(v: dict | None) -> str:

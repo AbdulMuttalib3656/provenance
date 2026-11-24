@@ -52,3 +52,27 @@ def test_report_renders_from_minimal_results():
     })
     assert "| Hypothesis properties only (T2) | 1/1 |" in text
     assert "| LLM-only judge | not run |" in text
+
+
+def test_extract_code_takes_the_python_block():
+    from benchmarks.llm_tests import extract_code
+
+    reply = "Here you go:\n```python\nimport pytest\n\ndef test_a():\n    assert clamp(1, 0, 2) == 1\n```\nDone."
+    assert extract_code(reply).startswith("import pytest")
+    assert extract_code("I cannot write tests for that.") is None
+
+
+def test_generated_suite_runner_detects_bugs_and_reports_broken_suites(tmp_path):
+    from benchmarks.dataset import get_task
+
+    task = get_task("clamp")
+    good = tmp_path / "good.py"
+    good.write_text("def test_mid():\n    assert clamp(5, 0, 10) == 5\n\ndef test_float():\n    assert clamp(0.5, 0, 1) == 0.5\n")
+    assert worker.run_generated_tests(task, "correct", str(good))["detected"] is False
+    hit = worker.run_generated_tests(task, "truncates_floats", str(good))
+    assert hit["detected"] is True and "test_float" in hit["reason"]
+
+    broken = tmp_path / "broken.py"
+    broken.write_text("def test_x(:\n    pass\n")
+    res = worker.run_generated_tests(task, "correct", str(broken))
+    assert res["detected"] is False and res["suite_error"] is True

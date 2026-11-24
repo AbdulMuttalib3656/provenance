@@ -75,10 +75,45 @@ def run_properties(task, f) -> tuple[bool, str]:
     return False, "all properties held for 200 generated inputs each"
 
 
+def run_generated_tests(task, variant: str, tests_path: str) -> dict:
+    """Run an LLM-written pytest suite against one candidate.
+
+    The candidate source and the suite go into one module, so the tests call the function directly.
+    Exit code 1 means tests failed (a detection); any other non-zero code means the suite itself is
+    broken, which is reported separately and not counted as a detection.
+    """
+    import subprocess
+    import tempfile
+    from pathlib import Path
+
+    tests = Path(tests_path).read_text(encoding="utf-8")
+    with tempfile.TemporaryDirectory(prefix="prov-llm-tests-") as tmp:
+        module = Path(tmp) / "test_generated.py"
+        module.write_text(variant_source(task, variant) + "\n\n" + tests, encoding="utf-8")
+        proc = subprocess.run(
+            [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-rf", "--tb=line", str(module)],
+            cwd=tmp, capture_output=True, text=True, timeout=90,
+        )
+    out = proc.stdout + proc.stderr
+    if proc.returncode == 0:
+        return {"detected": False, "reason": "all generated tests passed", "suite_error": False}
+    if proc.returncode == 1:
+        failed = [ln[len("FAILED "):] for ln in out.splitlines() if ln.startswith("FAILED ")]
+        first = failed[0].split("::", 1)[-1] if failed else "tests failed"
+        return {"detected": True, "reason": f"{len(failed)} failed, first: {first}"[:200], "suite_error": False}
+    tail = [ln for ln in out.strip().splitlines() if ln.strip()][-1:] or ["no output"]
+    return {"detected": False, "reason": f"generated suite did not run: {tail[0][:160]}", "suite_error": True}
+
+
 def main() -> None:
     task_id, variant, method = sys.argv[1:4]
     task = get_task(task_id)
     t0 = time.perf_counter()
+    if method == "llm_tests":
+        out = run_generated_tests(task, variant, sys.argv[4])
+        out["check_seconds"] = round(time.perf_counter() - t0, 4)
+        print("RESULT:" + json.dumps(out))
+        return
     try:
         f = _load(task, variant)
         detected, reason = (run_examples if method == "examples" else run_properties)(task, f)

@@ -16,6 +16,7 @@ MISSING_MESSAGE = "No recorded benchmark run. Generate one with: python -m bench
 
 METHODS = [
     ("examples", "Unit tests only (spec examples)"),
+    ("llm_tests", "LLM-written unit tests (from the spec)"),
     ("properties", "Hypothesis properties only (T2)"),
     ("provenance", "PROVENANCE T1 + T2 (examples or properties)"),
     ("llm", "LLM-only judge"),
@@ -26,8 +27,8 @@ def flag(row: dict, method: str) -> bool | None:
     """Whether a method flagged this case as defective (None when the method did not run)."""
     if method == "provenance":
         return row["examples"]["detected"] or row["properties"]["detected"]
-    if method == "llm":
-        v = row.get("llm")
+    if method in ("llm", "llm_tests"):
+        v = row.get(method)
         return None if v is None else bool(v["detected"])
     return row[method]["detected"]
 
@@ -67,6 +68,13 @@ def compute_metrics(results: dict) -> dict[str, dict]:
         if method in ("examples", "properties"):
             m["median_wall_s"] = statistics.median(r[method]["wall_seconds"] for r, _ in judged)
             m["median_check_s"] = statistics.median(r[method]["check_seconds"] or 0 for r, _ in judged)
+        elif method == "llm_tests":
+            walls = [r[method]["wall_seconds"] for r, _ in judged if r[method].get("wall_seconds")]
+            m["median_wall_s"] = statistics.median(walls) if walls else None
+            m["median_check_s"] = None
+            broken = {r["task"] for r, _ in judged if r[method].get("suite_error")}
+            m["broken_suites"] = len(broken)
+            m["broken_suite_tasks"] = sorted(broken)
         elif method == "provenance":
             m["median_wall_s"] = statistics.median(
                 r["examples"]["wall_seconds"] + r["properties"]["wall_seconds"] for r, _ in judged

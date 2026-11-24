@@ -13,7 +13,8 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-CACHE_PATH = Path(__file__).resolve().parent / "cache" / "llm_judge.json"
+CACHE_DIR = Path(__file__).resolve().parent / "cache"
+CACHE_PATH = CACHE_DIR / "llm_judge.json"
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 
 SYSTEM_PROMPT = (
@@ -27,19 +28,31 @@ def build_prompt(spec: str, code: str) -> str:
     return f"Specification:\n{spec}\n\nCode:\n```python\n{code}```"
 
 
+def cache_key_for(model: str, system: str, prompt: str) -> str:
+    return hashlib.sha256(f"{model}\n{system}\n{prompt}".encode()).hexdigest()[:20]
+
+
 def cache_key(model: str, prompt: str) -> str:
-    return hashlib.sha256(f"{model}\n{SYSTEM_PROMPT}\n{prompt}".encode()).hexdigest()[:20]
+    return cache_key_for(model, SYSTEM_PROMPT, prompt)
+
+
+def load_json(name: str) -> dict:
+    path = CACHE_DIR / name
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+
+
+def save_json(name: str, data: dict) -> None:
+    CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    with open(CACHE_DIR / name, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(json.dumps(data, indent=2, sort_keys=True) + "\n")
 
 
 def load_cache() -> dict:
-    if CACHE_PATH.is_file():
-        return json.loads(CACHE_PATH.read_text(encoding="utf-8"))
-    return {}
+    return load_json(CACHE_PATH.name)
 
 
 def save_cache(cache: dict) -> None:
-    CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
-    CACHE_PATH.write_text(json.dumps(cache, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    save_json(CACHE_PATH.name, cache)
 
 
 def parse_verdict(text: str) -> tuple[str | None, str]:
@@ -61,11 +74,15 @@ def parse_verdict(text: str) -> tuple[str | None, str]:
 
 
 def ask_groq(api_key: str, model: str, prompt: str, retries: int = 4) -> str:
+    return ask_groq_messages(api_key, model, SYSTEM_PROMPT, prompt, retries)
+
+
+def ask_groq_messages(api_key: str, model: str, system: str, prompt: str, retries: int = 4) -> str:
     body = json.dumps({
         "model": model,
         "temperature": 0,
         "messages": [
-            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "system", "content": system},
             {"role": "user", "content": prompt},
         ],
     }).encode()
