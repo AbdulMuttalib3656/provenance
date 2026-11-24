@@ -58,7 +58,7 @@ Requires Python 3.10+.
 git clone <your-repo-url> provenance && cd provenance
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
-cp .env.example .env                                  # optional: add GROQ_API_KEY for repair suggestions
+echo GROQ_API_KEY=your-key > .env                     # optional: enables repair suggestions
 python -m uvicorn provenance.api.app:app --reload     # http://127.0.0.1:8000
 ```
 
@@ -160,8 +160,8 @@ Be precise about this before relying on a green result.
 
 ## Configuration
 
-All settings come from environment variables (or `.env` in development). See
-[`.env.example`](.env.example).
+All settings come from environment variables, or from a `.env` file in the project root during
+development (it is gitignored).
 
 | Variable | Default | Purpose |
 |---|---|---|

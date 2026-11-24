@@ -10,7 +10,6 @@ venv
 .ruff_cache
 .env
 .env.*
-!.env.example
 results
 scratch
 release_artifacts

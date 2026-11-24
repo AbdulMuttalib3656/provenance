@@ -83,7 +83,11 @@ On a small VM (for example an always-free cloud instance):
 
 ```bash
 git clone <your-repo-url> provenance && cd provenance
-cp .env.example .env        # set PROVENANCE_BASIC_AUTH and, optionally, GROQ_API_KEY
+cat > .env <<'EOF'
+PROVENANCE_BASIC_AUTH=demo:change-me
+GROQ_API_KEY=
+EOF
+# edit both values before starting
 docker compose up -d --build
 ```
 
@@ -93,8 +97,8 @@ The compose file keeps `/data` on a named volume, drops all Linux capabilities, 
 
 ## Configuration reference
 
-All settings are environment variables; the full list with defaults is in the README and in
-`.env.example`. The ones that matter for a deployment:
+All settings are environment variables; the full list with defaults is in the README. The ones
+that matter for a deployment:
 
 | Variable | Recommended | Why |
 |---|---|---|

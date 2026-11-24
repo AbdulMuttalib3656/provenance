@@ -24,7 +24,6 @@ projects/imported/custom-*
 
 # Secrets and local env
 .env.*
-!.env.example
 
 # Tooling caches
 .mypy_cache/
