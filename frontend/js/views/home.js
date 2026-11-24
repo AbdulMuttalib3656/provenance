@@ -1,3 +1,5 @@
+import { api } from '../api.js';
+
 export class HomeView {
   constructor(container, navigateTo) {
     this.container = container;
@@ -29,109 +31,81 @@ export class HomeView {
 
         <!-- 2. Hero Section -->
         <section class="landing-hero" aria-labelledby="hero-title">
-          <div class="hero-badge-tag">Independent AI Software Assurance</div>
+          <div class="hero-badge-tag">Evidence, not opinions</div>
           <h1 class="hero-headline" id="hero-title">
             Verify what AI builds. Trust what you ship.
           </h1>
           <p class="hero-subheading">
-            PROVENANCE proves that AI-generated software strictly satisfies formal behavioral contracts and security invariants before deployment. Multi-engine verification combines deterministic testing, property fuzzing, and bounded SMT proofs into an integrated, reproducible assurance pipeline.
+            PROVENANCE checks AI-written Python against a written spec. It runs the project's tests, searches for
+            failing inputs with Hypothesis, and model-checks state machines with Z3 up to a fixed depth. When something
+            is wrong you get the input that breaks it. When a check cannot run, it says so instead of passing.
           </p>
           <div class="hero-cta-group">
             <a href="#workstation" class="btn btn-primary hero-btn-main" id="home-hero-start-btn">Open Workstation</a>
-            <a href="#research-lab" class="btn btn-secondary hero-btn-sub" id="home-hero-research-btn">Explore Methodology</a>
+            <a href="#research-lab?tab=method-comparison" class="btn btn-secondary hero-btn-sub" id="home-hero-research-btn">See the benchmark</a>
           </div>
           <div class="hero-secondary-links" style="margin-top: 18px; font-size: 12px; color: var(--text-muted); display: flex; justify-content: center; gap: 16px;">
-            <span><a href="#start-verifying" style="color: var(--accent-primary); text-decoration: none; font-weight: 600;">&rarr; Direct Ingestion Workspace</a></span>
+            <span><a href="#start-verifying" style="color: var(--accent-primary); text-decoration: none; font-weight: 600;">&rarr; Upload a project (.zip)</a></span>
             <span>&bull;</span>
-            <span><a href="#docs" style="color: var(--text-secondary); text-decoration: none;">View Architecture Specifications</a></span>
+            <span><a href="#docs" style="color: var(--text-secondary); text-decoration: none;">How it works</a></span>
           </div>
         </section>
 
-        <!-- 3. Core Capabilities Grid (Full-Width Responsive 4-Column Grid) -->
-        <section class="landing-features" aria-label="Core Verification Capabilities">
-          <div class="feature-card">
-            <div class="feature-icon-badge">01</div>
-            <h3 class="feature-title">Multi-Engine Verification</h3>
-            <p class="feature-desc">
-              Orchestrates deterministic boundary unit tests (T1), property-based fuzzing (T2), and bounded Z3 SMT formal proofs (T3-G) in an integrated, multi-method pipeline.
-            </p>
-            <div class="feature-meta">T1 &bull; T2 &bull; T3-G Active Tiers</div>
-          </div>
-
-          <div class="feature-card">
-            <div class="feature-icon-badge">02</div>
-            <h3 class="feature-title">Independent Ground Truth</h3>
-            <p class="feature-desc">
-              Evaluates candidates against formal system contracts and an independent reference oracle, eliminating self-confirming LLM hallucinations and missed boundary regressions.
-            </p>
-            <div class="feature-meta">Strict Separation from LLMs</div>
-          </div>
-
-          <div class="feature-card">
-            <div class="feature-icon-badge">03</div>
-            <h3 class="feature-title">Counterexample & Repair</h3>
-            <p class="feature-desc">
-              Isolates minimal state transition trajectories that violate contracts, generating targeted repair diffs validated by immediate backend re-verification.
-            </p>
-            <div class="feature-meta">Bounded Proof & Trace Replay</div>
-          </div>
-
-          <a href="#research-lab" class="feature-card feature-card-link" style="text-decoration: none; color: inherit; display: block; cursor: pointer;">
-            <div class="feature-icon-badge">04</div>
-            <h3 class="feature-title">Empirical Research Lab</h3>
-            <p class="feature-desc">
-              Empirical benchmark evaluating verification methods across defined mutation suites and clean controls, reporting observed detection rates with explicit confidence intervals.
-            </p>
-            <div class="feature-meta" style="color: var(--accent-primary); font-weight: 600;">Explore Empirical Evidence &rarr;</div>
-          </a>
+        <!-- 3. Measured results (filled from /api/research/method-benchmark) -->
+        <section class="landing-features" aria-label="Benchmark results" id="home-stats">
+          <div class="feature-card"><div class="feature-desc">Loading benchmark results...</div></div>
         </section>
 
-        <!-- 4. Verification Architecture & Workflow Section -->
+        <!-- 4. How it works -->
         <section class="landing-architecture card" aria-labelledby="architecture-heading">
           <div class="landing-section-header">
             <div class="landing-section-intro">
-              <div class="section-tag">VERIFICATION ARCHITECTURE & WORKFLOW</div>
+              <div class="section-tag">HOW IT WORKS</div>
               <h2 class="section-title" id="architecture-heading">
-                Rigorous candidate assurance through independent formal contracts
+                Three independent checks, one honest verdict
               </h2>
               <p class="section-desc">
-                PROVENANCE evaluates AI-generated software against explicit behavioral contracts rather than self-evaluating LLM prompts. By combining deterministic tests, property-based fuzzing, and SMT bounded solver proofs, defects are intercepted prior to production deployment.
+                The spec lives in <code>provenance.yaml</code>, separate from the code under test. Each method runs in its
+                own subprocess with a timeout and a scrubbed environment. A run only passes when every requested method
+                passes; inconclusive or unsupported results are reported as such.
               </p>
             </div>
             <div class="landing-section-actions">
               <a href="#workstation" class="btn btn-primary" style="font-size: 12.5px; padding: 8px 18px;">Open Workstation</a>
               <a href="#projects" class="btn btn-secondary" style="font-size: 12.5px; padding: 8px 18px;">Browse Projects</a>
-              <a href="#history" class="btn btn-secondary" style="font-size: 12.5px; padding: 8px 18px;">Audit History</a>
+              <a href="#history" class="btn btn-secondary" style="font-size: 12.5px; padding: 8px 18px;">Run History</a>
             </div>
           </div>
 
-          <!-- 3-Pillar Verification Flow -->
           <div class="workflow-pillars-grid">
             <div class="workflow-pillar-card">
-              <div class="pillar-tag">01 &bull; CONTRACT SPECIFICATION</div>
-              <div class="pillar-title">Independent Ground Truth</div>
+              <div class="pillar-tag">T1 &bull; UNIT TESTS</div>
+              <div class="pillar-title">Your tests, run in isolation</div>
               <p class="pillar-desc">
-                Specification contracts (provenance.yaml) define state machine invariants, monotonic properties, and boundary ranges completely separate from candidate implementation code.
+                Runs the project's pytest suite against the chosen candidate version and reports each failing test.
+                A crash or a suite with no tests is never counted as a pass.
               </p>
-              <div class="pillar-footer">Isolated Specification Boundary</div>
+              <div class="pillar-footer">Covers only the cases someone wrote down</div>
             </div>
 
             <div class="workflow-pillar-card">
-              <div class="pillar-tag">02 &bull; MULTI-METHOD DISPATCH</div>
-              <div class="pillar-title">Triple-Engine Analysis</div>
+              <div class="pillar-tag">T2 &bull; PROPERTY TESTING</div>
+              <div class="pillar-title">Hypothesis searches for a failing input</div>
               <p class="pillar-desc">
-                Subprocess workers execute pytest boundary suites (T1), Hypothesis property exploration with shrinking (T2), and Z3 discrete bounded proofs (T3-G) with strict process isolation.
+                Properties from the spec are checked on hundreds of generated inputs. A failure is shrunk to the
+                smallest input that still breaks the code, so you can paste it straight into a test.
               </p>
-              <div class="pillar-footer">Out-of-Process Worker Isolation</div>
+              <div class="pillar-footer">Random search can miss rare inputs</div>
             </div>
 
             <div class="workflow-pillar-card">
-              <div class="pillar-tag">03 &bull; AUDIT & RE-VERIFICATION</div>
-              <div class="pillar-title">Full Traceability</div>
+              <div class="pillar-tag">T3-G &bull; BOUNDED Z3</div>
+              <div class="pillar-title">Model checking for state machines</div>
               <p class="pillar-desc">
-                Counterexample trajectories are persisted in SQLite. Repaired candidates (Version 2) undergo immediate re-verification across all tiers to confirm regression-free resolution.
+                A hand-written transition model is checked with Z3 for every event sequence up to 6 steps. SAT gives a
+                concrete trace; UNSAT is a proof for that model and depth only.
               </p>
-              <div class="pillar-footer">Immutable Execution Records</div>
+              <div class="pillar-footer">Needs a model per project, not the source itself</div>
             </div>
           </div>
         </section>
@@ -139,16 +113,17 @@ export class HomeView {
         <!-- 5. Bottom Call to Action Section -->
         <section class="landing-cta-banner card" aria-label="Get Started">
           <div class="cta-banner-content">
-            <div class="section-tag" style="color: var(--accent-primary);">READY FOR CONTINUOUS VERIFICATION</div>
+            <div class="section-tag" style="color: var(--accent-primary);">TRY IT</div>
             <h2 style="font-size: 22px; font-weight: 800; color: var(--text-primary); margin: 6px 0 10px 0;">
-              Verify candidate software against mathematical contracts
+              Run the order-service demo in under a minute
             </h2>
             <p style="font-size: 13.5px; color: var(--text-secondary); max-width: 640px; margin: 0 auto 20px auto; line-height: 1.6;">
-              Inspect real candidate code, execute deterministic unit tests, explore Hypothesis properties, and prove bounded SMT theorems directly in the interactive Workstation.
+              Version 1 ships cancelled orders and captures payments twice. Run all three methods, read the
+              counterexamples, then verify the corrected Version 2.
             </p>
             <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
-              <a href="#workstation" class="btn btn-primary" style="padding: 10px 24px; font-weight: 700; font-size: 13.5px;">Launch Workstation</a>
-              <a href="#start-verifying" class="btn btn-secondary" style="padding: 10px 20px; font-weight: 600; font-size: 13.5px;">Ingest Project Archive</a>
+              <a href="#workstation" class="btn btn-primary" style="padding: 10px 24px; font-weight: 700; font-size: 13.5px;">Open the demo</a>
+              <a href="#start-verifying" class="btn btn-secondary" style="padding: 10px 20px; font-weight: 600; font-size: 13.5px;">Upload your own project</a>
             </div>
           </div>
         </section>
@@ -157,14 +132,14 @@ export class HomeView {
         <footer class="landing-footer" role="contentinfo">
           <div class="landing-footer-inner">
             <div class="footer-left">
-              <strong>PROVENANCE Verification Platform</strong> &bull; Independent Software Assurance & Empirical Verification
+              <strong>PROVENANCE</strong> &bull; Evidence-based verification for AI-written Python
             </div>
             <div class="footer-right">
               <a href="#workstation">Workstation</a>
               <a href="#projects">Projects</a>
-              <a href="#start-verifying">Ingestion</a>
+              <a href="#start-verifying">Upload</a>
               <a href="#research-lab">Research Lab</a>
-              <a href="#history">Audit History</a>
+              <a href="#history">History</a>
               <a href="#docs">Documentation</a>
             </div>
           </div>
@@ -173,6 +148,7 @@ export class HomeView {
     `;
 
     this.bindEvents();
+    this.loadStats();
   }
 
   bindEvents() {
@@ -182,7 +158,41 @@ export class HomeView {
     });
     this.container.querySelector('#home-hero-research-btn')?.addEventListener('click', (e) => {
       e.preventDefault();
-      window.location.hash = '#research-lab';
+      window.location.hash = '#research-lab?tab=method-comparison';
     });
+  }
+
+  async loadStats() {
+    const target = this.container.querySelector('#home-stats');
+    if (!target) return;
+    let data;
+    try {
+      data = await api.getMethodBenchmark();
+    } catch {
+      target.remove();
+      return;
+    }
+    if (!data.available) {
+      target.remove();
+      return;
+    }
+    const m = data.metrics;
+    const card = (value, title, desc) => `
+      <a href="#research-lab?tab=method-comparison" class="feature-card feature-card-link" style="text-decoration: none; color: inherit; display: block;">
+        <div style="font-size: 30px; font-weight: 800; color: var(--accent-primary); line-height: 1.1;">${value}</div>
+        <h3 class="feature-title" style="margin-top: 8px;">${title}</h3>
+        <p class="feature-desc">${desc}</p>
+      </a>`;
+    const llmAlarms = m.llm && m.llm.available ? `${m.llm.false_alarms}/${m.llm.clean_total}` : 'n/a';
+    target.innerHTML = [
+      card(`${m.provenance.detected}/${m.provenance.buggy_total}`, 'Bugs caught by T1 + T2',
+        `Seeded bugs across ${data.task_count} tasks, each flagged with the input that breaks it.`),
+      card(`${m.provenance.false_alarms}/${m.provenance.clean_total}`, 'False alarms on correct code',
+        `An LLM asked to judge the same code raised ${llmAlarms}, with no evidence attached.`),
+      card(`${m.examples.detected}/${m.examples.buggy_total}`, 'Caught by spec examples alone',
+        'What plain example-based unit tests found on the same cases.'),
+      card(`${m.provenance.median_wall_s.toFixed(1)} s`, 'Median time per case',
+        'Both checks in the sandbox, including Python start-up.'),
+    ].join('');
   }
 }
