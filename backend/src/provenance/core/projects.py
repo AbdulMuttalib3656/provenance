@@ -125,8 +125,8 @@ def get_project(project_id: str) -> dict | None:
         has_contract = contract is not None and len(contract.invariants) > 0
         verif_supported = len(discovered_tests) > 0 or has_contract
 
-        has_t2_harness = (p_dir / "verification" / "hypothesis_harness.py").is_file() or any("hypo" in f.lower() for f in files)
-        has_t3g_model = (p_dir / "verification" / "smt_model.py").is_file() or any("smt" in f.lower() for f in files)
+        has_t2_harness = (p_dir / "verification" / "hypothesis_harness.py").is_file() or any(f.endswith(".py") and "hypothesis" in f.lower() for f in files)
+        has_t3g_model = (p_dir / "verification" / "smt_model.py").is_file() or any(f.endswith(".py") and "smt" in f.lower() for f in files)
 
         supported_methods = {
             "t1": {
