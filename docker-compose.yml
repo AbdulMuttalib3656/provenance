@@ -1,0 +1,28 @@
+# Local production-like run:  docker compose up --build   ->  http://localhost:8000
+services:
+  provenance:
+    build: .
+    image: provenance:1.0.0
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      APP_ENV: production
+      LOG_FORMAT: json
+    volumes:
+      - provenance-data:/data
+      - provenance-uploads:/app/projects/imported
+    restart: unless-stopped
+    # Candidate code runs inside this container: keep it small and unprivileged.
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 1g
+    pids_limit: 256
+
+volumes:
+  provenance-data:
+  provenance-uploads:
