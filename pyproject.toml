@@ -5,9 +5,10 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "provenance"
 version = "1.0.0"
-description = "Independent software verification platform for AI-generated code."
+description = "Evidence-based verification of AI-generated Python: unit tests, Hypothesis properties and bounded Z3 checks."
 readme = "README.md"
 requires-python = ">=3.10"
+authors = [{ name = "Abdul Muttalib" }]
 dependencies = [
     "fastapi>=0.100.0",
     "uvicorn>=0.22.0",
@@ -15,18 +16,37 @@ dependencies = [
     "pyyaml>=6.0",
     "z3-solver>=4.12.0",
     "hypothesis>=6.80.0",
+    # T1 runs each project's tests with `python -m pytest`, so pytest is needed at runtime.
     "pytest>=7.4.0",
-    "httpx>=0.24.0",
-    "python-multipart>=0.0.9"
+    "python-multipart>=0.0.9",
 ]
 
 [project.optional-dependencies]
 dev = [
-    "pytest>=7.4.0",
     "httpx>=0.24.0",
-    "python-multipart>=0.0.9"
+    "ruff>=0.6.0",
 ]
+
+[tool.setuptools.packages.find]
+where = ["backend/src"]
 
 [tool.pytest.ini_options]
 testpaths = ["backend/tests"]
 python_files = ["test_*.py"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+extend-exclude = ["projects", "frontend", "scratch", "research"]
+
+[tool.ruff.lint]
+# Correctness-focused rules: pyflakes, pycodestyle errors, bugbear, import order.
+select = ["E", "F", "B", "I"]
+ignore = [
+    "E501",  # long string literals in specs and messages
+    "B008",  # FastAPI's File(...) / Form(...) defaults
+]
+
+[tool.ruff.lint.per-file-ignores]
+"backend/tests/*" = ["B011", "E402"]
+"benchmarks/dataset/*" = ["E702"]
