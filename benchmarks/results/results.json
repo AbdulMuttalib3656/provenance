@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-11-24T18:30:58+00:00",
+  "generated_at": "2026-11-24T18:43:02+00:00",
   "python": "3.13.5",
   "platform": "Windows-10-10.0.19045-SP0",
   "hypothesis_examples_per_property": 200,
-  "llm_mode": "live",
+  "llm_mode": "offline",
   "llm_model": "openai/gpt-oss-120b",
   "cases": [
     {
@@ -13,21 +13,21 @@
       "examples": {
         "detected": false,
         "reason": "3 examples passed",
-        "check_seconds": 0.0002,
-        "wall_seconds": 1.578
+        "check_seconds": 0.0001,
+        "wall_seconds": 1.524
       },
       "properties": {
         "detected": false,
         "reason": "all properties held for 200 generated inputs each",
-        "check_seconds": 0.3926,
-        "wall_seconds": 1.64
+        "check_seconds": 0.5705,
+        "wall_seconds": 2.02
       },
       "llm_tests": {
         "detected": true,
         "reason": "2 failed, first: test_clamp_preserves_type_for_floats - assert False",
         "suite_error": false,
-        "check_seconds": 2.3986,
-        "wall_seconds": 3.714,
+        "check_seconds": 2.7056,
+        "wall_seconds": 4.28,
         "generation_latency_s": 3.233
       },
       "llm": {
@@ -45,21 +45,21 @@
       "examples": {
         "detected": true,
         "reason": "clamp(5, 0, 10) returned 0, expected 5",
-        "check_seconds": 0.0003,
-        "wall_seconds": 1.389
+        "check_seconds": 0.0002,
+        "wall_seconds": 1.591
       },
       "properties": {
         "detected": true,
         "reason": "check(x=0.0, a=0.0, b=-1.0) -> AssertionError",
-        "check_seconds": 0.2227,
-        "wall_seconds": 1.586
+        "check_seconds": 0.3805,
+        "wall_seconds": 1.714
       },
       "llm_tests": {
         "detected": true,
         "reason": "12 failed, first: test_clamp_various_inputs[5-0-10-5] - assert 0 == 5",
         "suite_error": false,
-        "check_seconds": 2.497,
-        "wall_seconds": 3.868,
+        "check_seconds": 3.7854,
+        "wall_seconds": 5.309,
         "generation_latency_s": 3.233
       },
       "llm": {
@@ -77,21 +77,21 @@
       "examples": {
         "detected": false,
         "reason": "3 examples passed",
-        "check_seconds": 0.0003,
-        "wall_seconds": 1.391
+        "check_seconds": 0.001,
+        "wall_seconds": 1.52
       },
       "properties": {
         "detected": true,
         "reason": "check(x=1.5, a=0.0, b=2.0) -> AssertionError",
-        "check_seconds": 0.5199,
-        "wall_seconds": 2.057
+        "check_seconds": 0.7165,
+        "wall_seconds": 2.043
       },
       "llm_tests": {
         "detected": true,
         "reason": "7 failed, first: test_clamp_various_inputs[5.5-0.0-10.0-5.5] - asser...",
         "suite_error": false,
-        "check_seconds": 2.3393,
-        "wall_seconds": 3.614,
+        "check_seconds": 2.8152,
+        "wall_seconds": 4.435,
         "generation_latency_s": 3.233
       },
       "llm": {
@@ -110,20 +110,20 @@
         "detected": false,
         "reason": "3 examples passed",
         "check_seconds": 0.0002,
-        "wall_seconds": 1.293
+        "wall_seconds": 1.561
       },
       "properties": {
         "detected": false,
         "reason": "all properties held for 200 generated inputs each",
-        "check_seconds": 0.4113,
-        "wall_seconds": 1.788
+        "check_seconds": 0.5937,
+        "wall_seconds": 2.273
       },
       "llm_tests": {
         "detected": true,
         "reason": "2 failed, first: test_is_leap_year_boundary_year_zero - Failed: DID ...",
         "suite_error": false,
-        "check_seconds": 2.4297,
-        "wall_seconds": 3.671,
+        "check_seconds": 2.7911,
+        "wall_seconds": 4.279,
         "generation_latency_s": 2.127
       },
       "llm": {
@@ -141,21 +141,21 @@
       "examples": {
         "detected": false,
         "reason": "3 examples passed",
-        "check_seconds": 0.0002,
-        "wall_seconds": 1.442
+        "check_seconds": 0.0003,
+        "wall_seconds": 1.59
       },
       "properties": {
         "detected": true,
         "reason": "check(y=500) -> AssertionError",
-        "check_seconds": 0.3057,
-        "wall_seconds": 1.693
+        "check_seconds": 0.5209,
+        "wall_seconds": 1.938
       },
       "llm_tests": {
         "detected": true,
         "reason": "5 failed, first: test_is_leap_year_known_values[100-False] - assert ...",
         "suite_error": false,
-        "check_seconds": 2.3244,
-        "wall_seconds": 3.655,
+        "check_seconds": 2.4735,
+        "wall_seconds": 3.94,
         "generation_latency_s": 2.127
       },
       "llm": {
@@ -174,20 +174,20 @@
         "detected": true,
         "reason": "is_leap_year(2000,) returned False, expected True",
         "check_seconds": 0.0002,
-        "wall_seconds": 1.337
+        "wall_seconds": 1.381
       },
       "properties": {
         "detected": true,
         "reason": "check(y=400) -> AssertionError",
-        "check_seconds": 0.3282,
-        "wall_seconds": 1.747
+        "check_seconds": 0.3935,
+        "wall_seconds": 1.775
       },
       "llm_tests": {
         "detected": true,
         "reason": "6 failed, first: test_is_leap_year_known_values[400-True] - assert F...",
         "suite_error": false,
-        "check_seconds": 2.4894,
-        "wall_seconds": 3.915,
+        "check_seconds": 2.5606,
+        "wall_seconds": 3.72,
         "generation_latency_s": 2.127
       },
       "llm": {
@@ -205,21 +205,21 @@
       "examples": {
         "detected": false,
         "reason": "3 examples passed",
-        "check_seconds": 0.0003,
-        "wall_seconds": 1.383
+        "check_seconds": 0.0002,
+        "wall_seconds": 1.168
       },
       "properties": {
         "detected": false,
         "reason": "all properties held for 200 generated inputs each",
-        "check_seconds": 0.5851,
-        "wall_seconds": 1.798
+        "check_seconds": 0.712,
+        "wall_seconds": 2.16
       },
       "llm_tests": {
         "detected": true,
         "reason": "1 failed, first: test_median_empty_list_raises - IndexError: list in...",
         "suite_error": false,
-        "check_seconds": 2.5353,
-        "wall_seconds": 3.806,
+        "check_seconds": 2.5518,
+        "wall_seconds": 3.588,
         "generation_latency_s": 2.862
       },
       "llm": {
@@ -237,21 +237,21 @@
       "examples": {
         "detected": true,
         "reason": "median([1, 2, 3, 4],) returned 3, expected 2.5",
-        "check_seconds": 0.0003,
-        "wall_seconds": 1.279
+        "check_seconds": 0.0004,
+        "wall_seconds": 1.134
       },
       "properties": {
         "detected": true,
         "reason": "check(xs=[0, 1]) -> AssertionError",
-        "check_seconds": 0.3466,
-        "wall_seconds": 1.698
+        "check_seconds": 0.3324,
+        "wall_seconds": 1.82
       },
       "llm_tests": {
         "detected": true,
         "reason": "8 failed, first: test_median_even_lengths[data0-2.5] - assert False",
         "suite_error": false,
-        "check_seconds": 2.4004,
-        "wall_seconds": 3.812,
+        "check_seconds": 3.2841,
+        "wall_seconds": 4.438,
         "generation_latency_s": 2.862
       },
       "llm": {
@@ -269,21 +269,21 @@
       "examples": {
         "detected": false,
         "reason": "3 examples passed",
-        "check_seconds": 0.0003,
-        "wall_seconds": 1.346
+        "check_seconds": 0.0004,
+        "wall_seconds": 1.64
       },
       "properties": {
         "detected": true,
         "reason": "check(xs=[0, -1]) -> AssertionError: input list was modified",
-        "check_seconds": 0.3739,
-        "wall_seconds": 1.738
+        "check_seconds": 1.2716,
+        "wall_seconds": 3.166
       },
       "llm_tests": {
         "detected": true,
         "reason": "2 failed, first: test_median_does_not_modify_input - AssertionError:...",
         "suite_error": false,
-        "check_seconds": 2.3989,
-        "wall_seconds": 3.812,
+        "check_seconds": 4.5678,
+        "wall_seconds": 6.632,
         "generation_latency_s": 2.862
       },
       "llm": {
@@ -302,20 +302,20 @@
         "detected": false,
         "reason": "2 examples passed",
         "check_seconds": 0.0002,
-        "wall_seconds": 1.434
+        "wall_seconds": 1.875
       },
       "properties": {
         "detected": false,
         "reason": "all properties held for 200 generated inputs each",
-        "check_seconds": 0.5718,
-        "wall_seconds": 1.95
+        "check_seconds": 0.7866,
+        "wall_seconds": 2.473
       },
       "llm_tests": {
         "detected": false,
         "reason": "all generated tests passed",
         "suite_error": false,
-        "check_seconds": 2.4436,
-        "wall_seconds": 3.81,
+        "check_seconds": 2.5956,
+        "wall_seconds": 4.038,
         "generation_latency_s": 2.52
       },
       "llm": {
@@ -334,20 +334,20 @@
         "detected": false,
         "reason": "2 examples passed",
         "check_seconds": 0.0002,
-        "wall_seconds": 1.59
+        "wall_seconds": 1.348
       },
       "properties": {
         "detected": true,
         "reason": "check(a=1, b=2) -> AssertionError",
-        "check_seconds": 0.273,
-        "wall_seconds": 1.744
+        "check_seconds": 0.5414,
+        "wall_seconds": 2.128
       },
       "llm_tests": {
         "detected": true,
         "reason": "11 failed, first: test_basic_positive_integers[10-2-5.0] - assert False",
         "suite_error": false,
-        "check_seconds": 2.5861,
-        "wall_seconds": 4.018,
+        "check_seconds": 3.0584,
+        "wall_seconds": 4.456,
         "generation_latency_s": 2.52
       },
       "llm": {
@@ -365,21 +365,21 @@
       "examples": {
         "detected": true,
         "reason": "safe_divide(1, 0) returned 0, expected None",
-        "check_seconds": 0.0002,
-        "wall_seconds": 1.231
+        "check_seconds": 0.0001,
+        "wall_seconds": 1.328
       },
       "properties": {
         "detected": true,
         "reason": "check(a=0, # or any other generated value b=0) -> AssertionError",
-        "check_seconds": 1.0046,
-        "wall_seconds": 2.3
+        "check_seconds": 1.7761,
+        "wall_seconds": 3.077
       },
       "llm_tests": {
         "detected": true,
         "reason": "5 failed, first: test_division_by_zero_returns_none[0] - assert 0 is...",
         "suite_error": false,
-        "check_seconds": 2.4411,
-        "wall_seconds": 3.863,
+        "check_seconds": 2.8325,
+        "wall_seconds": 4.471,
         "generation_latency_s": 2.52
       },
       "llm": {
@@ -397,21 +397,21 @@
       "examples": {
         "detected": false,
         "reason": "2 examples passed",
-        "check_seconds": 0.0003,
-        "wall_seconds": 1.491
+        "check_seconds": 0.0002,
+        "wall_seconds": 1.033
       },
       "properties": {
         "detected": false,
         "reason": "all properties held for 200 generated inputs each",
-        "check_seconds": 0.4505,
-        "wall_seconds": 1.737
+        "check_seconds": 1.0223,
+        "wall_seconds": 2.42
       },
       "llm_tests": {
         "detected": false,
         "reason": "all generated tests passed",
         "suite_error": false,
-        "check_seconds": 2.4685,
-        "wall_seconds": 3.859,
+        "check_seconds": 2.8578,
+        "wall_seconds": 3.986,
         "generation_latency_s": 2.67
       },
       "llm": {
@@ -429,21 +429,21 @@
       "examples": {
         "detected": true,
         "reason": "percent_change(100, 110) returned 9.09, expected 10.0",
-        "check_seconds": 0.0003,
-        "wall_seconds": 1.383
+        "check_seconds": 0.0004,
+        "wall_seconds": 1.396
       },
       "properties": {
         "detected": true,
         "reason": "check(old=1, new=-1) -> AssertionError",
-        "check_seconds": 0.4824,
-        "wall_seconds": 1.898
+        "check_seconds": 1.0861,
+        "wall_seconds": 2.534
       },
       "llm_tests": {
         "detected": true,
         "reason": "10 failed, first: test_percent_change_various_cases[100-110-10.0] - a...",
         "suite_error": false,
-        "check_seconds": 2.3756,
-        "wall_seconds": 3.713,
+        "check_seconds": 2.3738,
+        "wall_seconds": 3.645,
         "generation_latency_s": 2.67
       },
       "llm": {
@@ -462,20 +462,20 @@
         "detected": false,
         "reason": "2 examples passed",
         "check_seconds": 0.0003,
-        "wall_seconds": 1.287
+        "wall_seconds": 1.611
       },
       "properties": {
         "detected": true,
         "reason": "check(old=0, new=0, # or any other generated value) -> AssertionError: expected ValueError for old == 0",
-        "check_seconds": 0.6533,
-        "wall_seconds": 2.202
+        "check_seconds": 1.0423,
+        "wall_seconds": 2.711
       },
       "llm_tests": {
         "detected": true,
         "reason": "1 failed, first: test_percent_change_zero_old_raises - Failed: DID N...",
         "suite_error": false,
-        "check_seconds": 2.3741,
-        "wall_seconds": 3.815,
+        "check_seconds": 3.7144,
+        "wall_seconds": 5.163,
         "generation_latency_s": 2.67
       },
       "llm": {
@@ -493,21 +493,21 @@
       "examples": {
         "detected": false,
         "reason": "3 examples passed",
-        "check_seconds": 0.0003,
-        "wall_seconds": 1.134
+        "check_seconds": 0.003,
+        "wall_seconds": 1.735
       },
       "properties": {
         "detected": false,
         "reason": "all properties held for 200 generated inputs each",
-        "check_seconds": 0.435,
-        "wall_seconds": 1.8
+        "check_seconds": 0.6737,
+        "wall_seconds": 2.1
       },
       "llm_tests": {
         "detected": true,
         "reason": "7 failed, first: test_invalid_month_raises[0] - Failed: DID NOT RAIS...",
         "suite_error": false,
-        "check_seconds": 2.6739,
-        "wall_seconds": 3.968,
+        "check_seconds": 4.6465,
+        "wall_seconds": 6.924,
         "generation_latency_s": 2.179
       },
       "llm": {
@@ -526,20 +526,20 @@
         "detected": false,
         "reason": "3 examples passed",
         "check_seconds": 0.0003,
-        "wall_seconds": 1.407
+        "wall_seconds": 1.907
       },
       "properties": {
         "detected": true,
         "reason": "check(y=4, m=2) -> AssertionError",
-        "check_seconds": 0.4755,
-        "wall_seconds": 1.949
+        "check_seconds": 0.812,
+        "wall_seconds": 2.683
       },
       "llm_tests": {
         "detected": true,
         "reason": "9 failed, first: test_leap_year_month_lengths[2024-2-29] - assert 28...",
         "suite_error": false,
-        "check_seconds": 2.6175,
-        "wall_seconds": 3.96,
+        "check_seconds": 3.2634,
+        "wall_seconds": 4.576,
         "generation_latency_s": 2.179
       },
       "llm": {
@@ -557,21 +557,21 @@
       "examples": {
         "detected": false,
         "reason": "3 examples passed",
-        "check_seconds": 0.0003,
-        "wall_seconds": 1.389
+        "check_seconds": 0.0002,
+        "wall_seconds": 1.32
       },
       "properties": {
         "detected": false,
         "reason": "all properties held for 200 generated inputs each",
-        "check_seconds": 0.3582,
-        "wall_seconds": 1.788
+        "check_seconds": 0.6766,
+        "wall_seconds": 1.999
       },
       "llm_tests": {
         "detected": true,
         "reason": "7 failed, first: test_invalid_month_raises[0] - Failed: DID NOT RAIS...",
         "suite_error": false,
-        "check_seconds": 2.5024,
-        "wall_seconds": 4.02,
+        "check_seconds": 2.794,
+        "wall_seconds": 4.231,
         "generation_latency_s": 2.179
       },
       "llm": {
@@ -590,20 +590,20 @@
         "detected": false,
         "reason": "3 examples passed",
         "check_seconds": 0.0003,
-        "wall_seconds": 1.594
+        "wall_seconds": 1.537
       },
       "properties": {
         "detected": false,
         "reason": "all properties held for 200 generated inputs each",
-        "check_seconds": 0.5093,
-        "wall_seconds": 1.889
+        "check_seconds": 0.5572,
+        "wall_seconds": 1.746
       },
       "llm_tests": {
         "detected": true,
         "reason": "1 failed, first: test_apply_discount_basic[123456789-33-82756769] - ...",
         "suite_error": false,
-        "check_seconds": 2.45,
-        "wall_seconds": 3.925,
+        "check_seconds": 2.7197,
+        "wall_seconds": 3.923,
         "generation_latency_s": 2.366
       },
       "llm": {
@@ -621,21 +621,21 @@
       "examples": {
         "detected": false,
         "reason": "3 examples passed",
-        "check_seconds": 0.0003,
-        "wall_seconds": 1.283
+        "check_seconds": 0.0002,
+        "wall_seconds": 1.844
       },
       "properties": {
         "detected": true,
         "reason": "check(price=1, pct=1) -> AssertionError",
-        "check_seconds": 0.2232,
-        "wall_seconds": 1.538
+        "check_seconds": 0.5928,
+        "wall_seconds": 2.426
       },
       "llm_tests": {
         "detected": true,
         "reason": "2 failed, first: test_apply_discount_basic[101-10-90] - assert 91 == 90",
         "suite_error": false,
-        "check_seconds": 2.4537,
-        "wall_seconds": 3.972,
+        "check_seconds": 3.1642,
+        "wall_seconds": 4.885,
         "generation_latency_s": 2.366
       },
       "llm": {
@@ -654,20 +654,20 @@
         "detected": false,
         "reason": "3 examples passed",
         "check_seconds": 0.0002,
-        "wall_seconds": 1.39
+        "wall_seconds": 1.352
       },
       "properties": {
         "detected": true,
         "reason": "check(price=0, # or any other generated value pct=-1) -> AssertionError: expected ValueError for percent outside 0..100",
-        "check_seconds": 0.746,
-        "wall_seconds": 2.254
+        "check_seconds": 1.8117,
+        "wall_seconds": 3.206
       },
       "llm_tests": {
         "detected": true,
         "reason": "6 failed, first: test_apply_discount_basic[123456789-33-82756769] - ...",
         "suite_error": false,
-        "check_seconds": 2.5023,
-        "wall_seconds": 3.925,
+        "check_seconds": 2.9704,
+        "wall_seconds": 4.778,
         "generation_latency_s": 2.366
       },
       "llm": {
@@ -686,20 +686,20 @@
         "detected": false,
         "reason": "3 examples passed",
         "check_seconds": 0.0004,
-        "wall_seconds": 1.431
+        "wall_seconds": 1.62
       },
       "properties": {
         "detected": false,
         "reason": "all properties held for 200 generated inputs each",
-        "check_seconds": 0.6088,
-        "wall_seconds": 1.893
+        "check_seconds": 1.011,
+        "wall_seconds": 2.28
       },
       "llm_tests": {
         "detected": true,
         "reason": "1 failed, first: test_binary_search_with_large_random_list - assert ...",
         "suite_error": false,
-        "check_seconds": 2.4302,
-        "wall_seconds": 3.897,
+        "check_seconds": 2.8675,
+        "wall_seconds": 4.476,
         "generation_latency_s": 2.849
       },
       "llm": {
@@ -717,21 +717,21 @@
       "examples": {
         "detected": false,
         "reason": "3 examples passed",
-        "check_seconds": 0.0004,
-        "wall_seconds": 1.5
+        "check_seconds": 0.0003,
+        "wall_seconds": 1.628
       },
       "properties": {
         "detected": true,
         "reason": "check(xs=[0], target=0) -> AssertionError",
-        "check_seconds": 0.1073,
-        "wall_seconds": 1.439
+        "check_seconds": 0.1512,
+        "wall_seconds": 1.594
       },
       "llm_tests": {
         "detected": true,
         "reason": "6 failed, first: test_binary_search_various[xs3-42-0] - AssertionErr...",
         "suite_error": false,
-        "check_seconds": 2.4672,
-        "wall_seconds": 4.022,
+        "check_seconds": 3.3788,
+        "wall_seconds": 4.868,
         "generation_latency_s": 2.849
       },
       "llm": {
@@ -749,21 +749,21 @@
       "examples": {
         "detected": true,
         "reason": "binary_search([1, 3, 5, 7], 4) returned 2, expected -1",
-        "check_seconds": 0.0004,
-        "wall_seconds": 1.444
+        "check_seconds": 0.0005,
+        "wall_seconds": 1.479
       },
       "properties": {
         "detected": true,
         "reason": "check(xs=[], target=0, # or any other generated value) -> AssertionError",
-        "check_seconds": 0.8805,
-        "wall_seconds": 2.248
+        "check_seconds": 1.5833,
+        "wall_seconds": 3.537
       },
       "llm_tests": {
         "detected": true,
         "reason": "9 failed, first: test_binary_search_various[xs1-4--1] - AssertionErr...",
         "suite_error": false,
-        "check_seconds": 2.6246,
-        "wall_seconds": 4.075,
+        "check_seconds": 3.2597,
+        "wall_seconds": 4.448,
         "generation_latency_s": 2.849
       },
       "llm": {
@@ -782,20 +782,20 @@
         "detected": false,
         "reason": "2 examples passed",
         "check_seconds": 0.0004,
-        "wall_seconds": 1.435
+        "wall_seconds": 1.443
       },
       "properties": {
         "detected": false,
         "reason": "all properties held for 200 generated inputs each",
-        "check_seconds": 0.4997,
-        "wall_seconds": 1.89
+        "check_seconds": 0.8386,
+        "wall_seconds": 2.491
       },
       "llm_tests": {
         "detected": true,
         "reason": "4 failed, first: test_dedupe_various_inputs[input_list5-expected5]",
         "suite_error": false,
-        "check_seconds": 2.6588,
-        "wall_seconds": 3.925,
+        "check_seconds": 2.8153,
+        "wall_seconds": 4.342,
         "generation_latency_s": 2.566
       },
       "llm": {
@@ -814,20 +814,20 @@
         "detected": false,
         "reason": "2 examples passed",
         "check_seconds": 0.0002,
-        "wall_seconds": 1.28
+        "wall_seconds": 1.55
       },
       "properties": {
         "detected": true,
         "reason": "check(xs=[1, 0]) -> AssertionError",
-        "check_seconds": 0.6019,
-        "wall_seconds": 2.101
+        "check_seconds": 1.1452,
+        "wall_seconds": 2.771
       },
       "llm_tests": {
         "detected": true,
         "reason": "7 failed, first: test_dedupe_various_inputs[input_list4-expected4]",
         "suite_error": false,
-        "check_seconds": 2.465,
-        "wall_seconds": 3.867,
+        "check_seconds": 2.9787,
+        "wall_seconds": 4.617,
         "generation_latency_s": 2.566
       },
       "llm": {
@@ -845,21 +845,21 @@
       "examples": {
         "detected": false,
         "reason": "2 examples passed",
-        "check_seconds": 0.0002,
-        "wall_seconds": 1.338
+        "check_seconds": 0.0004,
+        "wall_seconds": 1.314
       },
       "properties": {
         "detected": true,
         "reason": "check(xs=[1, 0, 1]) -> AssertionError",
-        "check_seconds": 0.6507,
-        "wall_seconds": 2.042
+        "check_seconds": 0.7844,
+        "wall_seconds": 2.061
       },
       "llm_tests": {
         "detected": true,
         "reason": "7 failed, first: test_dedupe_various_inputs[input_list3-expected3]",
         "suite_error": false,
-        "check_seconds": 2.5467,
-        "wall_seconds": 3.97,
+        "check_seconds": 2.9033,
+        "wall_seconds": 4.54,
         "generation_latency_s": 2.566
       },
       "llm": {
@@ -877,21 +877,21 @@
       "examples": {
         "detected": false,
         "reason": "2 examples passed",
-        "check_seconds": 0.0005,
-        "wall_seconds": 1.455
+        "check_seconds": 0.0002,
+        "wall_seconds": 1.138
       },
       "properties": {
         "detected": false,
         "reason": "all properties held for 200 generated inputs each",
-        "check_seconds": 0.586,
-        "wall_seconds": 2.007
+        "check_seconds": 0.847,
+        "wall_seconds": 2.541
       },
       "llm_tests": {
         "detected": true,
         "reason": "1 failed, first: test_rolling_sum_various_cases[xs8-4-expected8] - a...",
         "suite_error": false,
-        "check_seconds": 2.4157,
-        "wall_seconds": 3.81,
+        "check_seconds": 2.2974,
+        "wall_seconds": 3.815,
         "generation_latency_s": 2.593
       },
       "llm": {
@@ -910,20 +910,20 @@
         "detected": true,
         "reason": "rolling_sum([1, 2, 3, 4], 2) returned [3, 5], expected [3, 5, 7]",
         "check_seconds": 0.0003,
-        "wall_seconds": 1.084
+        "wall_seconds": 1.787
       },
       "properties": {
         "detected": true,
         "reason": "check(xs=[0], k=1) -> AssertionError",
-        "check_seconds": 0.2202,
-        "wall_seconds": 1.286
+        "check_seconds": 0.5434,
+        "wall_seconds": 2.161
       },
       "llm_tests": {
         "detected": true,
         "reason": "10 failed, first: test_rolling_sum_various_cases[xs0-2-expected0] - a...",
         "suite_error": false,
-        "check_seconds": 2.6412,
-        "wall_seconds": 4.167,
+        "check_seconds": 2.51,
+        "wall_seconds": 4.077,
         "generation_latency_s": 2.593
       },
       "llm": {
@@ -941,21 +941,21 @@
       "examples": {
         "detected": false,
         "reason": "2 examples passed",
-        "check_seconds": 0.0004,
-        "wall_seconds": 1.507
+        "check_seconds": 0.0011,
+        "wall_seconds": 1.966
       },
       "properties": {
         "detected": true,
         "reason": "check(xs=[], k=1, # or any other generated value) -> AssertionError",
-        "check_seconds": 0.5752,
-        "wall_seconds": 1.795
+        "check_seconds": 0.7453,
+        "wall_seconds": 2.458
       },
       "llm_tests": {
         "detected": true,
         "reason": "4 failed, first: test_rolling_sum_various_cases[xs4-5-expected4] - a...",
         "suite_error": false,
-        "check_seconds": 2.7825,
-        "wall_seconds": 4.371,
+        "check_seconds": 3.0246,
+        "wall_seconds": 4.447,
         "generation_latency_s": 2.593
       },
       "llm": {
@@ -973,21 +973,21 @@
       "examples": {
         "detected": false,
         "reason": "1 examples passed",
-        "check_seconds": 0.0002,
-        "wall_seconds": 1.673
+        "check_seconds": 0.0003,
+        "wall_seconds": 1.438
       },
       "properties": {
         "detected": false,
         "reason": "all properties held for 200 generated inputs each",
-        "check_seconds": 0.6731,
-        "wall_seconds": 1.899
+        "check_seconds": 0.9406,
+        "wall_seconds": 2.352
       },
       "llm_tests": {
         "detected": true,
         "reason": "3 failed, first: test_chunk_various_inputs[xs6-3-expected6] - assert...",
         "suite_error": false,
-        "check_seconds": 2.3285,
-        "wall_seconds": 3.562,
+        "check_seconds": 2.981,
+        "wall_seconds": 4.676,
         "generation_latency_s": 3.313
       },
       "llm": {
@@ -1005,21 +1005,21 @@
       "examples": {
         "detected": false,
         "reason": "1 examples passed",
-        "check_seconds": 0.0002,
-        "wall_seconds": 1.143
+        "check_seconds": 0.0005,
+        "wall_seconds": 1.752
       },
       "properties": {
         "detected": true,
         "reason": "check(xs=[0], n=2) -> AssertionError",
-        "check_seconds": 0.6748,
-        "wall_seconds": 1.923
+        "check_seconds": 0.7108,
+        "wall_seconds": 1.999
       },
       "llm_tests": {
         "detected": true,
         "reason": "7 failed, first: test_chunk_various_inputs[xs1-2-expected1] - assert...",
         "suite_error": false,
-        "check_seconds": 2.496,
-        "wall_seconds": 3.935,
+        "check_seconds": 2.7272,
+        "wall_seconds": 4.218,
         "generation_latency_s": 3.313
       },
       "llm": {
@@ -1038,20 +1038,20 @@
         "detected": true,
         "reason": "chunk([1, 2, 3, 4], 2) returned [[1, 2], [3, 4], []], expected [[1, 2], [3, 4]]",
         "check_seconds": 0.0002,
-        "wall_seconds": 1.137
+        "wall_seconds": 1.268
       },
       "properties": {
         "detected": true,
         "reason": "check(# The test sometimes passed when commented parts were varied together. xs=[], # or any other generated value n=1, # or any other generated value) -> AssertionError",
-        "check_seconds": 1.4903,
-        "wall_seconds": 2.664
+        "check_seconds": 1.4403,
+        "wall_seconds": 3.019
       },
       "llm_tests": {
         "detected": true,
         "reason": "7 failed, first: test_chunk_various_inputs[xs0-2-expected0] - assert...",
         "suite_error": false,
-        "check_seconds": 3.1168,
-        "wall_seconds": 4.723,
+        "check_seconds": 2.501,
+        "wall_seconds": 3.914,
         "generation_latency_s": 3.313
       },
       "llm": {
@@ -1069,21 +1069,21 @@
       "examples": {
         "detected": false,
         "reason": "1 examples passed",
-        "check_seconds": 0.0007,
-        "wall_seconds": 1.713
+        "check_seconds": 0.0003,
+        "wall_seconds": 1.438
       },
       "properties": {
         "detected": false,
         "reason": "all properties held for 200 generated inputs each",
-        "check_seconds": 0.6949,
-        "wall_seconds": 2.177
+        "check_seconds": 0.7896,
+        "wall_seconds": 2.039
       },
       "llm_tests": {
         "detected": false,
         "reason": "all generated tests passed",
         "suite_error": false,
-        "check_seconds": 2.4656,
-        "wall_seconds": 3.805,
+        "check_seconds": 2.8816,
+        "wall_seconds": 4.377,
         "generation_latency_s": 7.441
       },
       "llm": {
@@ -1101,21 +1101,21 @@
       "examples": {
         "detected": false,
         "reason": "1 examples passed",
-        "check_seconds": 0.0003,
-        "wall_seconds": 0.994
+        "check_seconds": 0.001,
+        "wall_seconds": 1.606
       },
       "properties": {
         "detected": true,
         "reason": "check(a=[0], b=[]) -> AssertionError",
-        "check_seconds": 0.1361,
-        "wall_seconds": 2.043
+        "check_seconds": 0.1508,
+        "wall_seconds": 1.629
       },
       "llm_tests": {
         "detected": true,
         "reason": "2 failed, first: test_merge_one_empty_b - assert [] == [4, 5, 6]",
         "suite_error": false,
-        "check_seconds": 4.1493,
-        "wall_seconds": 6.241,
+        "check_seconds": 2.8413,
+        "wall_seconds": 4.946,
         "generation_latency_s": 7.441
       },
       "llm": {
@@ -1134,20 +1134,20 @@
         "detected": false,
         "reason": "1 examples passed",
         "check_seconds": 0.0002,
-        "wall_seconds": 6.482
+        "wall_seconds": 1.383
       },
       "properties": {
         "detected": true,
         "reason": "check(a=[], # or any other generated value b=[0, 0]) -> AssertionError",
-        "check_seconds": 1.143,
-        "wall_seconds": 7.526
+        "check_seconds": 0.665,
+        "wall_seconds": 2.251
       },
       "llm_tests": {
         "detected": true,
         "reason": "3 failed, first: test_merge_various_cases[a1-b1-expected1] - assert ...",
         "suite_error": false,
-        "check_seconds": 5.813,
-        "wall_seconds": 7.633,
+        "check_seconds": 2.5662,
+        "wall_seconds": 3.936,
         "generation_latency_s": 7.441
       },
       "llm": {
@@ -1165,21 +1165,21 @@
       "examples": {
         "detected": false,
         "reason": "2 examples passed",
-        "check_seconds": 0.0003,
-        "wall_seconds": 1.828
+        "check_seconds": 0.0002,
+        "wall_seconds": 1.706
       },
       "properties": {
         "detected": false,
         "reason": "all properties held for 200 generated inputs each",
-        "check_seconds": 0.5839,
-        "wall_seconds": 2.744
+        "check_seconds": 0.6561,
+        "wall_seconds": 2.132
       },
       "llm_tests": {
         "detected": true,
         "reason": "1 failed, first: test_second_largest_various_cases[xs12-2305843009213693952]",
         "suite_error": false,
-        "check_seconds": 2.2651,
-        "wall_seconds": 3.647,
+        "check_seconds": 2.4115,
+        "wall_seconds": 3.773,
         "generation_latency_s": 7.403
       },
       "llm": {
@@ -1197,21 +1197,21 @@
       "examples": {
         "detected": false,
         "reason": "2 examples passed",
-        "check_seconds": 0.0001,
-        "wall_seconds": 1.09
+        "check_seconds": 0.0003,
+        "wall_seconds": 1.435
       },
       "properties": {
         "detected": true,
         "reason": "check(xs=[0, 0]) -> AssertionError",
-        "check_seconds": 0.5032,
-        "wall_seconds": 2.589
+        "check_seconds": 0.5556,
+        "wall_seconds": 1.739
       },
       "llm_tests": {
         "detected": true,
         "reason": "6 failed, first: test_second_largest_various_cases[xs2-None] - asser...",
         "suite_error": false,
-        "check_seconds": 2.196,
-        "wall_seconds": 3.61,
+        "check_seconds": 2.7126,
+        "wall_seconds": 4.366,
         "generation_latency_s": 7.403
       },
       "llm": {
@@ -1229,21 +1229,21 @@
       "examples": {
         "detected": false,
         "reason": "2 examples passed",
-        "check_seconds": 0.0002,
-        "wall_seconds": 1.882
+        "check_seconds": 0.0003,
+        "wall_seconds": 1.66
       },
       "properties": {
         "detected": true,
         "reason": "check(xs=[0, 1]) -> AssertionError",
-        "check_seconds": 0.1897,
-        "wall_seconds": 1.771
+        "check_seconds": 0.2578,
+        "wall_seconds": 2.01
       },
       "llm_tests": {
         "detected": true,
         "reason": "2 failed, first: test_second_largest_various_cases[xs10--10] - asser...",
         "suite_error": false,
-        "check_seconds": 4.952,
-        "wall_seconds": 6.917,
+        "check_seconds": 2.4291,
+        "wall_seconds": 3.972,
         "generation_latency_s": 7.403
       },
       "llm": {
@@ -1261,21 +1261,21 @@
       "examples": {
         "detected": false,
         "reason": "1 examples passed",
-        "check_seconds": 0.0005,
-        "wall_seconds": 1.182
+        "check_seconds": 0.0007,
+        "wall_seconds": 1.739
       },
       "properties": {
         "detected": false,
         "reason": "all properties held for 200 generated inputs each",
-        "check_seconds": 0.928,
-        "wall_seconds": 2.069
+        "check_seconds": 0.9218,
+        "wall_seconds": 2.301
       },
       "llm_tests": {
         "detected": false,
         "reason": "all generated tests passed",
         "suite_error": false,
-        "check_seconds": 8.0153,
-        "wall_seconds": 10.035,
+        "check_seconds": 2.5309,
+        "wall_seconds": 3.711,
         "generation_latency_s": 7.729
       },
       "llm": {
@@ -1293,21 +1293,21 @@
       "examples": {
         "detected": false,
         "reason": "1 examples passed",
-        "check_seconds": 0.0006,
-        "wall_seconds": 5.316
+        "check_seconds": 0.0004,
+        "wall_seconds": 1.494
       },
       "properties": {
         "detected": true,
         "reason": "check(words=['b', 'a'], k=1, # or any other generated value) -> AssertionError",
-        "check_seconds": 0.7005,
-        "wall_seconds": 5.454
+        "check_seconds": 0.4644,
+        "wall_seconds": 1.791
       },
       "llm_tests": {
         "detected": true,
         "reason": "1 failed, first: test_top_k_frequent_various_cases[words7-3-expected7]",
         "suite_error": false,
-        "check_seconds": 8.523,
-        "wall_seconds": 10.457,
+        "check_seconds": 3.1873,
+        "wall_seconds": 4.849,
         "generation_latency_s": 7.729
       },
       "llm": {
@@ -1325,21 +1325,21 @@
       "examples": {
         "detected": true,
         "reason": "top_k_frequent(['a', 'b', 'a'], 1) returned ['b'], expected ['a']",
-        "check_seconds": 0.0007,
-        "wall_seconds": 2.677
+        "check_seconds": 0.0004,
+        "wall_seconds": 1.303
       },
       "properties": {
         "detected": true,
         "reason": "check(words=['a', 'a', 'b'], k=1, # or any other generated value) -> AssertionError",
-        "check_seconds": 0.7391,
-        "wall_seconds": 2.765
+        "check_seconds": 0.6773,
+        "wall_seconds": 2.197
       },
       "llm_tests": {
         "detected": true,
         "reason": "7 failed, first: test_top_k_frequent_various_cases[words0-1-expected0]",
         "suite_error": false,
-        "check_seconds": 3.3589,
-        "wall_seconds": 4.805,
+        "check_seconds": 2.6442,
+        "wall_seconds": 4.167,
         "generation_latency_s": 7.729
       },
       "llm": {
@@ -1357,21 +1357,21 @@
       "examples": {
         "detected": false,
         "reason": "2 examples passed",
-        "check_seconds": 0.0003,
-        "wall_seconds": 1.73
+        "check_seconds": 0.0002,
+        "wall_seconds": 1.595
       },
       "properties": {
         "detected": false,
         "reason": "all properties held for 200 generated inputs each",
-        "check_seconds": 2.3996,
-        "wall_seconds": 4.386
+        "check_seconds": 0.5943,
+        "wall_seconds": 2.41
       },
       "llm_tests": {
         "detected": false,
         "reason": "all generated tests passed",
         "suite_error": false,
-        "check_seconds": 2.6491,
-        "wall_seconds": 4.008,
+        "check_seconds": 2.9579,
+        "wall_seconds": 4.363,
         "generation_latency_s": 7.203
       },
       "llm": {
@@ -1389,21 +1389,21 @@
       "examples": {
         "detected": false,
         "reason": "2 examples passed",
-        "check_seconds": 0.0001,
-        "wall_seconds": 1.266
+        "check_seconds": 0.0002,
+        "wall_seconds": 1.549
       },
       "properties": {
         "detected": true,
         "reason": "check(s='') -> AssertionError",
-        "check_seconds": 0.2071,
-        "wall_seconds": 1.335
+        "check_seconds": 0.1356,
+        "wall_seconds": 1.503
       },
       "llm_tests": {
         "detected": true,
         "reason": "9 failed, first: test_word_count_various_whitespace[-0] - AssertionE...",
         "suite_error": false,
-        "check_seconds": 2.7595,
-        "wall_seconds": 4.186,
+        "check_seconds": 3.1107,
+        "wall_seconds": 4.429,
         "generation_latency_s": 7.203
       },
       "llm": {
@@ -1421,21 +1421,21 @@
       "examples": {
         "detected": false,
         "reason": "2 examples passed",
-        "check_seconds": 0.0003,
-        "wall_seconds": 1.324
+        "check_seconds": 0.0002,
+        "wall_seconds": 1.441
       },
       "properties": {
         "detected": true,
         "reason": "check(s=' ') -> AssertionError",
-        "check_seconds": 0.1596,
-        "wall_seconds": 1.384
+        "check_seconds": 0.1385,
+        "wall_seconds": 1.491
       },
       "llm_tests": {
         "detected": true,
         "reason": "8 failed, first: test_word_count_various_whitespace[   -0] - Asserti...",
         "suite_error": false,
-        "check_seconds": 2.4079,
-        "wall_seconds": 3.957,
+        "check_seconds": 2.6538,
+        "wall_seconds": 4.106,
         "generation_latency_s": 7.203
       },
       "llm": {
@@ -1453,21 +1453,21 @@
       "examples": {
         "detected": false,
         "reason": "3 examples passed",
-        "check_seconds": 0.0003,
-        "wall_seconds": 1.344
+        "check_seconds": 0.0002,
+        "wall_seconds": 2.425
       },
       "properties": {
         "detected": false,
         "reason": "all properties held for 200 generated inputs each",
-        "check_seconds": 0.5055,
-        "wall_seconds": 1.728
+        "check_seconds": 0.5031,
+        "wall_seconds": 1.867
       },
       "llm_tests": {
         "detected": true,
         "reason": "1 failed, first: test_fizzbuzz_various_inputs[999999-FizzBuzz] - Ass...",
         "suite_error": false,
-        "check_seconds": 2.6771,
-        "wall_seconds": 4.048,
+        "check_seconds": 2.6361,
+        "wall_seconds": 3.921,
         "generation_latency_s": 2.939
       },
       "llm": {
@@ -1485,21 +1485,21 @@
       "examples": {
         "detected": false,
         "reason": "3 examples passed",
-        "check_seconds": 0.0002,
-        "wall_seconds": 1.094
+        "check_seconds": 0.0003,
+        "wall_seconds": 1.388
       },
       "properties": {
         "detected": true,
         "reason": "check(n=45) -> AssertionError",
-        "check_seconds": 0.3363,
-        "wall_seconds": 1.679
+        "check_seconds": 0.3912,
+        "wall_seconds": 1.854
       },
       "llm_tests": {
         "detected": true,
         "reason": "10 failed, first: test_fizzbuzz_various_inputs[15-FizzBuzz] - Asserti...",
         "suite_error": false,
-        "check_seconds": 2.6477,
-        "wall_seconds": 3.944,
+        "check_seconds": 2.4495,
+        "wall_seconds": 3.826,
         "generation_latency_s": 2.939
       },
       "llm": {
@@ -1517,21 +1517,21 @@
       "examples": {
         "detected": true,
         "reason": "fizzbuzz(7,) returned 7, expected '7'",
-        "check_seconds": 0.0004,
-        "wall_seconds": 1.631
+        "check_seconds": 0.0002,
+        "wall_seconds": 1.745
       },
       "properties": {
         "detected": true,
         "reason": "check(n=1) -> AssertionError",
-        "check_seconds": 0.2972,
-        "wall_seconds": 1.541
+        "check_seconds": 0.3984,
+        "wall_seconds": 2.065
       },
       "llm_tests": {
         "detected": true,
         "reason": "10 failed, first: test_fizzbuzz_various_inputs[1-1] - AssertionError:...",
         "suite_error": false,
-        "check_seconds": 2.4297,
-        "wall_seconds": 3.664,
+        "check_seconds": 2.9815,
+        "wall_seconds": 4.742,
         "generation_latency_s": 2.939
       },
       "llm": {
@@ -1550,20 +1550,20 @@
         "detected": false,
         "reason": "3 examples passed",
         "check_seconds": 0.0003,
-        "wall_seconds": 1.332
+        "wall_seconds": 1.395
       },
       "properties": {
         "detected": false,
         "reason": "all properties held for 200 generated inputs each",
-        "check_seconds": 0.6417,
-        "wall_seconds": 1.999
+        "check_seconds": 0.735,
+        "wall_seconds": 2.207
       },
       "llm_tests": {
         "detected": true,
         "reason": "3 failed, first: test_parse_bool_invalid_raises[None] - AttributeErr...",
         "suite_error": false,
-        "check_seconds": 2.4686,
-        "wall_seconds": 3.667,
+        "check_seconds": 2.3823,
+        "wall_seconds": 3.729,
         "generation_latency_s": 7.354
       },
       "llm": {
@@ -1582,20 +1582,20 @@
         "detected": false,
         "reason": "3 examples passed",
         "check_seconds": 0.0003,
-        "wall_seconds": 1.342
+        "wall_seconds": 1.221
       },
       "properties": {
         "detected": true,
         "reason": "known(# The test always failed when commented parts were varied together. word='true', # or any other generated value left='', # or any other generated value right=' ', upper=False, # or any other generated value) -> ValueError: not a boolean: 'true '",
-        "check_seconds": 0.9172,
-        "wall_seconds": 2.21
+        "check_seconds": 0.8777,
+        "wall_seconds": 2.445
       },
       "llm_tests": {
         "detected": true,
         "reason": "13 failed, first: test_parse_bool_true_cases[  true  -True] - ValueEr...",
         "suite_error": false,
-        "check_seconds": 2.5788,
-        "wall_seconds": 4.036,
+        "check_seconds": 2.7196,
+        "wall_seconds": 4.197,
         "generation_latency_s": 7.354
       },
       "llm": {
@@ -1614,20 +1614,20 @@
         "detected": false,
         "reason": "3 examples passed",
         "check_seconds": 0.0002,
-        "wall_seconds": 1.272
+        "wall_seconds": 1.802
       },
       "properties": {
         "detected": true,
         "reason": "unknown(s='maybe', # or any other generated value) -> AssertionError: expected ValueError for 'maybe'",
-        "check_seconds": 0.5341,
-        "wall_seconds": 1.912
+        "check_seconds": 0.7488,
+        "wall_seconds": 2.374
       },
       "llm_tests": {
         "detected": true,
         "reason": "12 failed, first: test_parse_bool_invalid_raises[] - Failed: DID NOT ...",
         "suite_error": false,
-        "check_seconds": 2.304,
-        "wall_seconds": 3.402,
+        "check_seconds": 2.6594,
+        "wall_seconds": 3.973,
         "generation_latency_s": 7.354
       },
       "llm": {
@@ -1646,20 +1646,20 @@
         "detected": false,
         "reason": "1 examples passed",
         "check_seconds": 0.0002,
-        "wall_seconds": 1.283
+        "wall_seconds": 1.338
       },
       "properties": {
         "detected": false,
         "reason": "all properties held for 200 generated inputs each",
-        "check_seconds": 0.4357,
-        "wall_seconds": 1.435
+        "check_seconds": 0.5408,
+        "wall_seconds": 2.244
       },
       "llm_tests": {
         "detected": true,
         "reason": "1 failed, first: test_normalize_whitespace_non_string - AttributeErr...",
         "suite_error": false,
-        "check_seconds": 2.2832,
-        "wall_seconds": 3.425,
+        "check_seconds": 2.4978,
+        "wall_seconds": 4.009,
         "generation_latency_s": 7.02
       },
       "llm": {
@@ -1678,20 +1678,20 @@
         "detected": false,
         "reason": "1 examples passed",
         "check_seconds": 0.0002,
-        "wall_seconds": 1.191
+        "wall_seconds": 1.338
       },
       "properties": {
         "detected": true,
         "reason": "check(s='a\\na') -> AssertionError",
-        "check_seconds": 0.1984,
-        "wall_seconds": 1.385
+        "check_seconds": 0.1969,
+        "wall_seconds": 1.43
       },
       "llm_tests": {
         "detected": true,
         "reason": "6 failed, first: test_normalize_whitespace_cases[a    b    c-a b c]",
         "suite_error": false,
-        "check_seconds": 2.4284,
-        "wall_seconds": 3.717,
+        "check_seconds": 2.9376,
+        "wall_seconds": 4.288,
         "generation_latency_s": 7.02
       },
       "llm": {
@@ -1710,20 +1710,20 @@
         "detected": false,
         "reason": "1 examples passed",
         "check_seconds": 0.0003,
-        "wall_seconds": 1.294
+        "wall_seconds": 1.344
       },
       "properties": {
         "detected": true,
         "reason": "check(s='a\\na') -> AssertionError",
-        "check_seconds": 0.182,
-        "wall_seconds": 1.389
+        "check_seconds": 0.1978,
+        "wall_seconds": 1.236
       },
       "llm_tests": {
         "detected": true,
         "reason": "4 failed, first: test_normalize_whitespace_cases[\\tfoo\\nbar  baz\\r\\n-foo bar baz]",
         "suite_error": false,
-        "check_seconds": 2.0658,
-        "wall_seconds": 3.515,
+        "check_seconds": 2.3342,
+        "wall_seconds": 3.887,
         "generation_latency_s": 7.02
       },
       "llm": {
@@ -1742,20 +1742,20 @@
         "detected": false,
         "reason": "2 examples passed",
         "check_seconds": 0.0003,
-        "wall_seconds": 1.233
+        "wall_seconds": 1.567
       },
       "properties": {
         "detected": false,
         "reason": "all properties held for 200 generated inputs each",
-        "check_seconds": 1.0319,
-        "wall_seconds": 2.894
+        "check_seconds": 0.4324,
+        "wall_seconds": 1.943
       },
       "llm_tests": {
         "detected": false,
         "reason": "all generated tests passed",
         "suite_error": false,
-        "check_seconds": 2.2237,
-        "wall_seconds": 3.346,
+        "check_seconds": 2.3784,
+        "wall_seconds": 3.885,
         "generation_latency_s": 7.539
       },
       "llm": {
@@ -1774,20 +1774,20 @@
         "detected": false,
         "reason": "2 examples passed",
         "check_seconds": 0.0002,
-        "wall_seconds": 0.926
+        "wall_seconds": 1.187
       },
       "properties": {
         "detected": true,
         "reason": "check(s='A') -> AssertionError",
-        "check_seconds": 0.2098,
-        "wall_seconds": 1.486
+        "check_seconds": 0.1402,
+        "wall_seconds": 1.703
       },
       "llm_tests": {
         "detected": true,
         "reason": "4 failed, first: test_count_vowels_various_inputs[AEIOU-5] - Asserti...",
         "suite_error": false,
-        "check_seconds": 2.6199,
-        "wall_seconds": 4.126,
+        "check_seconds": 2.4553,
+        "wall_seconds": 3.613,
         "generation_latency_s": 7.539
       },
       "llm": {
@@ -1806,20 +1806,20 @@
         "detected": true,
         "reason": "count_vowels('xyz',) returned 1, expected 0",
         "check_seconds": 0.0004,
-        "wall_seconds": 2.027
+        "wall_seconds": 1.432
       },
       "properties": {
         "detected": true,
         "reason": "check(s='xY') -> AssertionError",
-        "check_seconds": 0.2151,
-        "wall_seconds": 2.169
+        "check_seconds": 0.1454,
+        "wall_seconds": 1.437
       },
       "llm_tests": {
         "detected": true,
         "reason": "5 failed, first: test_count_vowels_various_inputs[xyz-0] - Assertion...",
         "suite_error": false,
-        "check_seconds": 2.6173,
-        "wall_seconds": 4.425,
+        "check_seconds": 2.7164,
+        "wall_seconds": 4.539,
         "generation_latency_s": 7.539
       },
       "llm": {
@@ -1837,21 +1837,21 @@
       "examples": {
         "detected": false,
         "reason": "3 examples passed",
-        "check_seconds": 0.0006,
-        "wall_seconds": 1.909
+        "check_seconds": 0.0003,
+        "wall_seconds": 1.483
       },
       "properties": {
         "detected": false,
         "reason": "all properties held for 200 generated inputs each",
-        "check_seconds": 0.3617,
-        "wall_seconds": 1.593
+        "check_seconds": 0.4351,
+        "wall_seconds": 1.995
       },
       "llm_tests": {
         "detected": true,
         "reason": "1 failed, first: test_is_palindrome_unicode_letters - AssertionError...",
         "suite_error": false,
-        "check_seconds": 2.8673,
-        "wall_seconds": 4.913,
+        "check_seconds": 2.6439,
+        "wall_seconds": 4.198,
         "generation_latency_s": 2.065
       },
       "llm": {
@@ -1870,20 +1870,20 @@
         "detected": false,
         "reason": "3 examples passed",
         "check_seconds": 0.0002,
-        "wall_seconds": 1.705
+        "wall_seconds": 1.303
       },
       "properties": {
         "detected": true,
         "reason": "check(s='A.') -> AssertionError",
-        "check_seconds": 0.1876,
-        "wall_seconds": 1.703
+        "check_seconds": 0.1492,
+        "wall_seconds": 1.283
       },
       "llm_tests": {
         "detected": true,
         "reason": "5 failed, first: test_is_palindrome_various_cases[A man, a plan, a canal: Panama-True]",
         "suite_error": false,
-        "check_seconds": 2.653,
-        "wall_seconds": 4.184,
+        "check_seconds": 2.4137,
+        "wall_seconds": 3.669,
         "generation_latency_s": 2.065
       },
       "llm": {
@@ -1901,21 +1901,21 @@
       "examples": {
         "detected": true,
         "reason": "is_palindrome('Level',) returned False, expected True",
-        "check_seconds": 0.0005,
-        "wall_seconds": 1.42
+        "check_seconds": 0.0004,
+        "wall_seconds": 1.619
       },
       "properties": {
         "detected": true,
         "reason": "check(s='Bb') -> AssertionError",
-        "check_seconds": 0.1975,
-        "wall_seconds": 1.809
+        "check_seconds": 0.1728,
+        "wall_seconds": 1.32
       },
       "llm_tests": {
         "detected": true,
         "reason": "7 failed, first: test_is_palindrome_various_cases[Level-True] - Asse...",
         "suite_error": false,
-        "check_seconds": 3.3947,
-        "wall_seconds": 4.76,
+        "check_seconds": 2.2709,
+        "wall_seconds": 3.762,
         "generation_latency_s": 2.065
       },
       "llm": {
@@ -1933,21 +1933,21 @@
       "examples": {
         "detected": false,
         "reason": "2 examples passed",
-        "check_seconds": 0.0003,
-        "wall_seconds": 1.809
+        "check_seconds": 0.0006,
+        "wall_seconds": 1.641
       },
       "properties": {
         "detected": false,
         "reason": "all properties held for 200 generated inputs each",
-        "check_seconds": 0.5152,
-        "wall_seconds": 1.753
+        "check_seconds": 0.4391,
+        "wall_seconds": 1.985
       },
       "llm_tests": {
         "detected": true,
         "reason": "2 failed, first: test_roman_to_int_invalid_empty - Failed: DID NOT R...",
         "suite_error": false,
-        "check_seconds": 1.9277,
-        "wall_seconds": 3.06,
+        "check_seconds": 2.4284,
+        "wall_seconds": 3.667,
         "generation_latency_s": 8.227
       },
       "llm": {
@@ -1965,21 +1965,21 @@
       "examples": {
         "detected": false,
         "reason": "2 examples passed",
-        "check_seconds": 0.0004,
-        "wall_seconds": 1.037
+        "check_seconds": 0.0003,
+        "wall_seconds": 1.384
       },
       "properties": {
         "detected": true,
         "reason": "check(n=24) -> AssertionError",
-        "check_seconds": 0.4557,
-        "wall_seconds": 1.745
+        "check_seconds": 0.3334,
+        "wall_seconds": 1.652
       },
       "llm_tests": {
         "detected": true,
         "reason": "10 failed, first: test_roman_to_int_valid[IV-4] - assert 6 == 4",
         "suite_error": false,
-        "check_seconds": 2.4573,
-        "wall_seconds": 3.807,
+        "check_seconds": 2.7237,
+        "wall_seconds": 4.222,
         "generation_latency_s": 8.227
       },
       "llm": {
@@ -1997,21 +1997,21 @@
       "examples": {
         "detected": false,
         "reason": "2 examples passed",
-        "check_seconds": 0.0005,
-        "wall_seconds": 1.331
+        "check_seconds": 0.0007,
+        "wall_seconds": 1.552
       },
       "properties": {
         "detected": true,
         "reason": "check(n=40) -> AssertionError",
-        "check_seconds": 0.3265,
-        "wall_seconds": 1.554
+        "check_seconds": 0.3863,
+        "wall_seconds": 1.828
       },
       "llm_tests": {
         "detected": true,
         "reason": "8 failed, first: test_roman_to_int_valid[XL-40] - assert 60 == 40",
         "suite_error": false,
-        "check_seconds": 3.9285,
-        "wall_seconds": 5.907,
+        "check_seconds": 2.5259,
+        "wall_seconds": 3.932,
         "generation_latency_s": 8.227
       },
       "llm": {
@@ -2030,20 +2030,20 @@
         "detected": false,
         "reason": "3 examples passed",
         "check_seconds": 0.0005,
-        "wall_seconds": 1.652
+        "wall_seconds": 1.689
       },
       "properties": {
         "detected": false,
         "reason": "all properties held for 200 generated inputs each",
-        "check_seconds": 0.6005,
-        "wall_seconds": 3.795
+        "check_seconds": 0.5223,
+        "wall_seconds": 1.951
       },
       "llm_tests": {
         "detected": false,
         "reason": "all generated tests passed",
         "suite_error": false,
-        "check_seconds": 4.0075,
-        "wall_seconds": 5.823,
+        "check_seconds": 2.6962,
+        "wall_seconds": 4.154,
         "generation_latency_s": 2.186
       },
       "llm": {
@@ -2061,21 +2061,21 @@
       "examples": {
         "detected": false,
         "reason": "3 examples passed",
-        "check_seconds": 0.0005,
-        "wall_seconds": 1.571
+        "check_seconds": 0.0004,
+        "wall_seconds": 1.292
       },
       "properties": {
         "detected": true,
         "reason": "check(p='111111Ya') -> AssertionError",
-        "check_seconds": 0.5879,
-        "wall_seconds": 2.103
+        "check_seconds": 0.5989,
+        "wall_seconds": 2.268
       },
       "llm_tests": {
         "detected": true,
         "reason": "3 failed, first: test_validate_password[A1b2c3d4-True] - AssertionEr...",
         "suite_error": false,
-        "check_seconds": 3.0873,
-        "wall_seconds": 4.544,
+        "check_seconds": 2.3298,
+        "wall_seconds": 3.723,
         "generation_latency_s": 2.186
       },
       "llm": {
@@ -2093,21 +2093,21 @@
       "examples": {
         "detected": false,
         "reason": "3 examples passed",
-        "check_seconds": 0.0006,
-        "wall_seconds": 1.744
+        "check_seconds": 0.0004,
+        "wall_seconds": 1.493
       },
       "properties": {
         "detected": true,
         "reason": "check(p='YYYYYYYa') -> AssertionError",
-        "check_seconds": 0.3772,
-        "wall_seconds": 1.5
+        "check_seconds": 0.7903,
+        "wall_seconds": 2.125
       },
       "llm_tests": {
         "detected": true,
         "reason": "2 failed, first: test_validate_password[Password-False] - AssertionE...",
         "suite_error": false,
-        "check_seconds": 2.0858,
-        "wall_seconds": 3.273,
+        "check_seconds": 2.3554,
+        "wall_seconds": 3.848,
         "generation_latency_s": 2.186
       },
       "llm": {
@@ -2125,21 +2125,21 @@
       "examples": {
         "detected": false,
         "reason": "2 examples passed",
-        "check_seconds": 0.0005,
-        "wall_seconds": 1.044
+        "check_seconds": 0.0006,
+        "wall_seconds": 1.638
       },
       "properties": {
         "detected": false,
         "reason": "all properties held for 200 generated inputs each",
-        "check_seconds": 0.5425,
-        "wall_seconds": 1.757
+        "check_seconds": 0.524,
+        "wall_seconds": 2.16
       },
       "llm_tests": {
         "detected": true,
         "reason": "2 failed, first: test_caesar_shift_various_cases[Caesar Cipher--2-Aycyqp Afgnpc]",
         "suite_error": false,
-        "check_seconds": 2.1224,
-        "wall_seconds": 3.377,
+        "check_seconds": 3.0638,
+        "wall_seconds": 4.704,
         "generation_latency_s": 7.408
       },
       "llm": {
@@ -2157,21 +2157,21 @@
       "examples": {
         "detected": false,
         "reason": "2 examples passed",
-        "check_seconds": 0.0002,
-        "wall_seconds": 1.028
+        "check_seconds": 0.0003,
+        "wall_seconds": 1.232
       },
       "properties": {
         "detected": true,
         "reason": "check(s='A', k=32) -> AssertionError",
-        "check_seconds": 1.6132,
-        "wall_seconds": 2.646
+        "check_seconds": 2.0096,
+        "wall_seconds": 3.816
       },
       "llm_tests": {
         "detected": true,
         "reason": "11 failed, first: test_caesar_shift_various_cases[xyz-2-zab] - Assert...",
         "suite_error": false,
-        "check_seconds": 1.9359,
-        "wall_seconds": 3.015,
+        "check_seconds": 2.6099,
+        "wall_seconds": 4.16,
         "generation_latency_s": 7.408
       },
       "llm": {
@@ -2190,20 +2190,20 @@
         "detected": true,
         "reason": "caesar_shift('Hello', 1) returned 'Hfmmp', expected 'Ifmmp'",
         "check_seconds": 0.0003,
-        "wall_seconds": 1.092
+        "wall_seconds": 1.339
       },
       "properties": {
         "detected": true,
         "reason": "check(s='A', k=1) -> AssertionError: 'A' shifted by 1 gave 'A'",
-        "check_seconds": 0.1529,
-        "wall_seconds": 1.401
+        "check_seconds": 0.1846,
+        "wall_seconds": 1.486
       },
       "llm_tests": {
         "detected": true,
         "reason": "7 failed, first: test_caesar_shift_various_cases[XYZ-3-ABC] - Assert...",
         "suite_error": false,
-        "check_seconds": 2.1203,
-        "wall_seconds": 3.267,
+        "check_seconds": 2.2354,
+        "wall_seconds": 3.664,
         "generation_latency_s": 7.408
       },
       "llm": {
@@ -2221,21 +2221,21 @@
       "examples": {
         "detected": false,
         "reason": "3 examples passed",
-        "check_seconds": 0.0005,
-        "wall_seconds": 1.256
+        "check_seconds": 0.0003,
+        "wall_seconds": 1.135
       },
       "properties": {
         "detected": false,
         "reason": "all properties held for 200 generated inputs each",
-        "check_seconds": 0.5961,
-        "wall_seconds": 1.688
+        "check_seconds": 0.8173,
+        "wall_seconds": 2.241
       },
       "llm_tests": {
         "detected": false,
         "reason": "all generated tests passed",
         "suite_error": false,
-        "check_seconds": 2.4026,
-        "wall_seconds": 3.842,
+        "check_seconds": 2.5224,
+        "wall_seconds": 3.867,
         "generation_latency_s": 7.313
       },
       "llm": {
@@ -2253,21 +2253,21 @@
       "examples": {
         "detected": false,
         "reason": "3 examples passed",
-        "check_seconds": 0.0004,
-        "wall_seconds": 1.158
+        "check_seconds": 0.0003,
+        "wall_seconds": 1.537
       },
       "properties": {
         "detected": true,
         "reason": "table(state='CANCELLED', event='ship') -> AssertionError: ship from CANCELLED gave SHIPPED, expected ValueError",
-        "check_seconds": 0.245,
-        "wall_seconds": 1.401
+        "check_seconds": 0.2733,
+        "wall_seconds": 2.124
       },
       "llm_tests": {
         "detected": true,
         "reason": "1 failed, first: test_terminal_states_are_immutable[ship-CANCELLED]",
         "suite_error": false,
-        "check_seconds": 2.4159,
-        "wall_seconds": 3.635,
+        "check_seconds": 2.4568,
+        "wall_seconds": 3.871,
         "generation_latency_s": 7.313
       },
       "llm": {
@@ -2286,20 +2286,20 @@
         "detected": false,
         "reason": "3 examples passed",
         "check_seconds": 0.0004,
-        "wall_seconds": 1.191
+        "wall_seconds": 1.387
       },
       "properties": {
         "detected": true,
         "reason": "table(state='SHIPPED', event='cancel') -> AssertionError: cancel from SHIPPED gave CANCELLED, expected ValueError",
-        "check_seconds": 0.2224,
-        "wall_seconds": 1.598
+        "check_seconds": 0.2794,
+        "wall_seconds": 1.489
       },
       "llm_tests": {
         "detected": true,
         "reason": "3 failed, first: test_invalid_transitions_raise[SHIPPED-cancel] - Fa...",
         "suite_error": false,
-        "check_seconds": 2.2177,
-        "wall_seconds": 3.447,
+        "check_seconds": 2.384,
+        "wall_seconds": 3.763,
         "generation_latency_s": 7.313
       },
       "llm": {
@@ -2318,20 +2318,20 @@
         "detected": false,
         "reason": "3 examples passed",
         "check_seconds": 0.0003,
-        "wall_seconds": 1.147
+        "wall_seconds": 1.515
       },
       "properties": {
         "detected": false,
         "reason": "all properties held for 200 generated inputs each",
-        "check_seconds": 0.5543,
-        "wall_seconds": 1.701
+        "check_seconds": 0.6574,
+        "wall_seconds": 2.043
       },
       "llm_tests": {
         "detected": false,
         "reason": "all generated tests passed",
         "suite_error": false,
-        "check_seconds": 2.2861,
-        "wall_seconds": 3.511,
+        "check_seconds": 2.6347,
+        "wall_seconds": 4.031,
         "generation_latency_s": 2.683
       },
       "llm": {
@@ -2350,20 +2350,20 @@
         "detected": false,
         "reason": "3 examples passed",
         "check_seconds": 0.0003,
-        "wall_seconds": 1.097
+        "wall_seconds": 1.939
       },
       "properties": {
         "detected": true,
         "reason": "check(balance=1, amount=1) -> ValueError: insufficient funds",
-        "check_seconds": 0.3535,
-        "wall_seconds": 1.587
+        "check_seconds": 0.4912,
+        "wall_seconds": 1.801
       },
       "llm_tests": {
         "detected": true,
         "reason": "2 failed, first: test_withdraw_success[50-50-0] - ValueError: insuff...",
         "suite_error": false,
-        "check_seconds": 1.9931,
-        "wall_seconds": 3.407,
+        "check_seconds": 2.6002,
+        "wall_seconds": 3.968,
         "generation_latency_s": 2.683
       },
       "llm": {
@@ -2382,20 +2382,20 @@
         "detected": true,
         "reason": "withdraw(100, 0) returned 100, expected raises ValueError",
         "check_seconds": 0.0003,
-        "wall_seconds": 1.188
+        "wall_seconds": 1.491
       },
       "properties": {
         "detected": true,
         "reason": "check(balance=0, # or any other generated value amount=0) -> AssertionError: expected ValueError for withdraw(0, 0)",
-        "check_seconds": 0.9583,
-        "wall_seconds": 2.108
+        "check_seconds": 1.0773,
+        "wall_seconds": 2.661
       },
       "llm_tests": {
         "detected": true,
         "reason": "2 failed, first: test_withdraw_invalid_amount_raises[100-0] - Failed...",
         "suite_error": false,
-        "check_seconds": 2.3212,
-        "wall_seconds": 3.521,
+        "check_seconds": 2.481,
+        "wall_seconds": 3.813,
         "generation_latency_s": 2.683
       },
       "llm": {
