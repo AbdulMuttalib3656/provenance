@@ -1,6 +1,7 @@
 from __future__ import annotations
 import json
 import os
+import re
 from pathlib import Path
 from ..config import ROOT_DIR, get_settings
 from .contracts import load_contract, Contract
@@ -39,7 +40,17 @@ DEMO_PROJECTS = {
 def get_projects_dir() -> Path:
     return ROOT_DIR / "projects"
 
+_PROJECT_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$")
+
+
+def is_valid_project_id(project_id: str) -> bool:
+    """Project ids are single path segments: letters, digits, '-' and '_' only."""
+    return isinstance(project_id, str) and bool(_PROJECT_ID_RE.match(project_id))
+
+
 def get_project_dir(project_id: str) -> Path | None:
+    if not is_valid_project_id(project_id):
+        return None
     if project_id in DEMO_PROJECTS:
         p = get_projects_dir() / project_id
         if p.is_dir():

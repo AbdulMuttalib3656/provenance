@@ -47,3 +47,19 @@ def test_oversized_upload_is_rejected_with_413(monkeypatch):
     res = client.post("/api/product/projects/import-zip", files={"file": ("big.zip", big, "application/zip")})
     assert res.status_code == 413
     assert "exceeds" in res.json()["detail"]
+
+
+import pytest
+
+
+@pytest.mark.parametrize("bad", ["..", ".", "../order-service", "imported/../..", "a/b", "x" * 200, ""])
+def test_malformed_project_ids_resolve_to_nothing(bad):
+    from provenance.core.projects import get_project_dir
+
+    assert get_project_dir(bad) is None
+
+
+def test_t3l_rejects_traversal_project_id():
+    from provenance.verification.runners import VerificationStatus, run_t3_l_verification
+
+    assert run_t3_l_verification("../projects/order-service").status == VerificationStatus.ERROR
