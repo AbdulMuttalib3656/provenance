@@ -196,5 +196,4 @@ ruff check backend benchmarks
 CI (`.github/workflows/ci.yml`) runs lint, the test suite on Python 3.11 and 3.12, the offline
 benchmark replay and a Docker build with a health probe.
 
-Design notes and the original specifications are in [`docs/`](docs/). Changes are listed in
-[`CHANGELOG.md`](CHANGELOG.md).
+Changes are listed in [`CHANGELOG.md`](CHANGELOG.md).
