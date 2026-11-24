@@ -243,3 +243,175 @@ def test_experiment_metric_semantics_and_denominators():
     # Wilson confidence bounds and non-generalization notice
     assert "statistical_scope" in m
     assert "does not represent generalizable accuracy across arbitrary external software" in m["statistical_scope"]
+
+
+# ==============================================================================
+# 7. Absence of Overconfident Claims & UI Semantics
+# ==============================================================================
+
+def test_research_frontend_absence_of_overconfident_claims():
+    research_js = ROOT_DIR / 'frontend' / 'js' / 'views' / 'research.js'
+    assert research_js.is_file(), 'research.js must exist'
+    content = research_js.read_text(encoding='utf-8')
+
+    # Overconfident and hardcoded benchmark presentations must be eliminated
+    assert 'SYSTEM-LEVEL VERIFICATION EVALUATION' not in content
+    assert 'VALIDATED BENCHMARK' not in content
+    assert '80 / 80 (100.0%)' not in content
+    assert '20 / 20 (100.0%)' not in content
+    assert '100% accuracy' not in content.lower()
+    assert 'zero false positives' not in content.lower()
+    assert 'proven correct' not in content.lower()
+
+    # Evidence-first heading and description must be present
+    assert 'Research & Experimental Evidence' in content
+    assert 'do not establish universal software correctness' in content
+    assert 'No Benchmark Experiment Runs Recorded Yet' in content
+
+def test_experiment_edge_outcome_accounting():
+    exp = run_benchmark_experiment(name='Edge Accounting Test', task_ids=['SM-01'])
+    m = exp['metrics']
+    assert 'timeouts' in m
+    assert 'errors' in m
+    assert 'unsupported_tasks' in m
+    assert 'inconclusive_results' in m
+    assert m['timeouts'] >= 0
+    assert m['errors'] >= 0
+    assert m['unsupported_tasks'] >= 0
+    assert m['inconclusive_results'] >= 0
+
+def test_research_vs_workstation_isolation():
+    from provenance.core.projects import list_projects
+    from provenance.storage.db import list_runs
+
+    initial_projects = list_projects()
+    initial_runs = list_runs()
+
+    # Running a research benchmark experiment must NOT affect active workstation projects or runs
+    exp = run_benchmark_experiment(name='Isolation Check', task_ids=['SM-01'])
+    assert exp['experiment_id'].startswith('exp-')
+
+    after_projects = list_projects()
+    after_runs = list_runs()
+
+    assert len(initial_projects) == len(after_projects)
+    assert len(initial_runs) == len(after_runs)
+
+
+# ==============================================================================
+# 8. Final Research Lab Correction Verification Tests (Section 12 Requirements)
+# ==============================================================================
+
+def test_overview_does_not_contain_oversized_score_or_auto_execution():
+    research_js = ROOT_DIR / "frontend" / "js" / "views" / "research.js"
+    content = research_js.read_text(encoding="utf-8")
+
+    # Overview must NOT have promotional score cards or execute buttons
+    overview_fn_start = content.rfind("renderOverviewTab(container)")
+    overview_fn_end = content.rfind("renderMethodComparisonTab(container)")
+    assert overview_fn_start != -1 and overview_fn_end != -1
+    overview_code = content[overview_fn_start:overview_fn_end]
+
+    # No outcome-distribution cards or recent-activity table in Overview
+    assert "EMPIRICAL OUTCOME DISTRIBUTION" not in overview_code
+    assert "RECENT RESEARCH ACTIVITY" not in overview_code
+    assert "clean conforming" not in overview_code.lower()
+    assert "defects detected" not in overview_code.lower()
+
+    # No execution buttons in Overview
+    assert "overview-replicate-btn" not in overview_code
+    assert "Run New Experiment" not in overview_code
+    assert "Run Benchmark Experiment" not in overview_code
+    assert "api.runExperiment" not in overview_code
+
+    # No oversized / promotional score presentation
+    assert "Independent Oracle Detection" not in overview_code
+    assert "80 / 80" not in overview_code
+    assert "100.0%" not in overview_code
+
+    # Overview must have navigation links to Benchmark and Experiments
+    assert "overview-goto-benchmark-btn" in overview_code
+    assert "overview-goto-experiments-btn" in overview_code
+
+    # Must contain honest limitation notice
+    assert "Results describe observed behavior on the evaluated candidates and tasks" in overview_code
+    assert "do not establish universal software correctness" in overview_code
+
+def test_benchmark_tab_execution_button_and_endpoint():
+    research_js = ROOT_DIR / "frontend" / "js" / "views" / "research.js"
+    content = research_js.read_text(encoding="utf-8")
+
+    benchmark_fn_start = content.rfind("renderBenchmarkTab(container)")
+    benchmark_fn_end = content.find("executeReferenceOracleBenchmark()")
+    assert benchmark_fn_start != -1 and benchmark_fn_end != -1
+    benchmark_code = content[benchmark_fn_start:benchmark_fn_end]
+
+    # Button must be in Benchmark tab with exact label
+    assert "Run Reference-Oracle Benchmark" in benchmark_code
+    assert "benchmark-run-oracle-btn" in benchmark_code
+
+    # Pre-execution explanation must explain corpus, oracle, and limitations
+    assert "20 Curated Tasks (80 Mutants + 20 Clean Controls)" in benchmark_code
+    assert "Independent executable specification" in benchmark_code
+    assert "does not measure T1/T2/T3-G performance on arbitrary uploaded projects" in benchmark_code
+
+    # Calls real endpoint /api/research/experiments/run via api.runExperiment
+    assert "api.runExperiment('Reference-Oracle Benchmark Evaluation')" in content
+
+def test_method_comparison_statistics_not_hardcoded_and_reports_missing_data():
+    research_js = ROOT_DIR / "frontend" / "js" / "views" / "research.js"
+    content = research_js.read_text(encoding="utf-8")
+
+    method_fn_start = content.rfind("renderMethodComparisonTab(container)")
+    method_fn_end = content.rfind("renderBenchmarkTab(container)")
+    assert method_fn_start != -1 and method_fn_end != -1
+    method_code = content[method_fn_start:method_fn_end]
+
+    # No hardcoded statistics
+    assert "3 / 3 (100.0%)" not in method_code
+    assert "3 / 3" not in method_code
+    assert "100.0%" not in method_code
+    assert "0 / 1 (0.0%)" not in method_code
+
+    # Honest missing data label for unbenchmarked active methods
+    assert "Insufficient comparable evaluation data" in method_code
+
+    # Explains missing evidence and bounds
+    assert "A standardized batch evaluation of T1 across the 80 benchmark mutants has not been recorded" in method_code
+    assert "Systematic Hypothesis exploration has not been batch-executed across the benchmark mutant suite" in method_code
+    assert "SAT" in method_code and "Countermodel" in method_code
+    assert "UNSAT" in method_code and "K=6 horizon" in method_code
+    assert "does not prove unbounded code correctness without formal source correspondence proofs" in method_code
+    assert "T3-L is an invariant generator, NOT an independent proof engine" in method_code
+
+def test_outcome_categories_and_accounting_integrity():
+    exp = run_benchmark_experiment(name="Outcome Accounting Integrity Check", task_ids=["SM-01"])
+    m = exp["metrics"]
+
+    # Verify meaningful distinctions and accounting
+    assert m["known_defects_detected"] == 4
+    assert m["known_defects_missed"] == 0
+    assert m["clean_controls_conforming"] == 1
+    assert m["clean_control_false_alarms"] == 0
+    assert m["clean_controls_conforming"] != m["known_defects_detected"]
+
+    # Edge cases
+    assert m["timeouts"] == 0
+    assert m["errors"] == 0
+    assert m["unsupported_tasks"] == 0
+    assert m["inconclusive_results"] == 0
+
+def test_six_tabs_preservation():
+    research_js = ROOT_DIR / "frontend" / "js" / "views" / "research.js"
+    content = research_js.read_text(encoding="utf-8")
+
+    expected_tabs = [
+        'data-tab="overview"',
+        'data-tab="method-comparison"',
+        'data-tab="benchmark"',
+        'data-tab="experiments"',
+        'data-tab="formalizations"',
+        'data-tab="reproducibility"',
+    ]
+    for tab in expected_tabs:
+        assert tab in content, f"Tab {tab} must be preserved in subtabs bar"

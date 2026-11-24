@@ -23,7 +23,7 @@ def wilson_score_interval(successes: int, total: int, confidence: float = 0.95) 
     return (round(lower, 4), round(upper, 4))
 
 def run_benchmark_experiment(
-    name: str = "Independent Oracle Benchmark Evaluation",
+    name: str = "Independent Reference-Oracle Benchmark Evaluation",
     task_ids: list[str] | None = None,
     db_path: Path | None = None,
 ) -> dict[str, Any]:
@@ -52,17 +52,24 @@ def run_benchmark_experiment(
         if domain not in domain_breakdown:
             domain_breakdown[domain] = {"mutants": 0, "detected": 0, "clean": 0, "clean_passed": 0}
 
-        # 1. Clean control evaluation via independent oracle
-        clean_res = evaluate_against_oracle(tid, is_clean_control=True)
-        clean_controls_tested += 1
-        domain_breakdown[domain]["clean"] += 1
-        if clean_res["label"] == "CORRECT":
-            clean_controls_passed += 1
-            domain_breakdown[domain]["clean_passed"] += 1
-        else:
+        # 1. Clean control evaluation via independent reference oracle
+        clean_passed_flag = False
+        try:
+            clean_res = evaluate_against_oracle(tid, is_clean_control=True)
+            clean_controls_tested += 1
+            domain_breakdown[domain]["clean"] += 1
+            if clean_res["label"] == "CORRECT":
+                clean_controls_passed += 1
+                domain_breakdown[domain]["clean_passed"] += 1
+                clean_passed_flag = True
+            else:
+                false_alarms += 1
+        except Exception as ex:
+            errors_count += 1
+            clean_controls_tested += 1
             false_alarms += 1
 
-        # 2. Mutants evaluation via independent oracle
+        # 2. Mutants evaluation via independent reference oracle
         mutants = get_task_mutants(tid)
         mutant_outcomes = []
         task_mutants_detected = 0
@@ -72,20 +79,24 @@ def run_benchmark_experiment(
             domain_breakdown[domain]["mutants"] += 1
             mid = m["mutant_id"]
             msource = m["source"]
-            m_res = evaluate_against_oracle(tid, candidate_source=msource)
-            if m_res["label"] == "FAULTY":
-                detected_mutants += 1
-                domain_breakdown[domain]["detected"] += 1
-                task_mutants_detected += 1
-                mutant_outcomes.append({"mutant_id": mid, "detected": True, "category": m.get("category", "")})
-            else:
-                mutant_outcomes.append({"mutant_id": mid, "detected": False, "category": m.get("category", "")})
+            try:
+                m_res = evaluate_against_oracle(tid, candidate_source=msource)
+                if m_res["label"] == "FAULTY":
+                    detected_mutants += 1
+                    domain_breakdown[domain]["detected"] += 1
+                    task_mutants_detected += 1
+                    mutant_outcomes.append({"mutant_id": mid, "detected": True, "category": m.get("category", "")})
+                else:
+                    mutant_outcomes.append({"mutant_id": mid, "detected": False, "category": m.get("category", "")})
+            except Exception as ex:
+                errors_count += 1
+                mutant_outcomes.append({"mutant_id": mid, "detected": False, "error": str(ex), "category": m.get("category", "")})
 
         task_results.append({
             "task_id": tid,
             "title": t.get("title", ""),
             "domain": domain,
-            "clean_control_passed": clean_res["label"] == "CORRECT",
+            "clean_control_passed": clean_passed_flag,
             "mutants_total": len(mutants),
             "mutants_detected": task_mutants_detected,
             "mutant_outcomes": mutant_outcomes,
@@ -111,6 +122,8 @@ def run_benchmark_experiment(
         "total_mutants_evaluated": total_mutants,
         "mutant_denominator": total_mutants,
         "mutants_detected": detected_mutants,
+        "known_defects_detected": detected_mutants,
+        "known_defects_missed": total_mutants - detected_mutants,
         "oracle_mutant_detection_ratio": f"{detected_mutants}/{total_mutants}",
         "oracle_mutant_detection_rate": detection_rate,
         "detection_score_formatted": f"{detected_mutants}/{total_mutants}",
@@ -127,9 +140,11 @@ def run_benchmark_experiment(
         "clean_controls_tested": clean_controls_tested,
         "clean_control_denominator": clean_controls_tested,
         "clean_controls_passed": clean_controls_passed,
+        "clean_controls_conforming": clean_controls_passed,
         "clean_control_score_formatted": f"{clean_controls_passed}/{clean_controls_tested}",
         "oracle_clean_control_score_formatted": f"{clean_controls_passed}/{clean_controls_tested}",
         "false_alarms": false_alarms,
+        "clean_control_false_alarms": false_alarms,
         "oracle_false_alarm_ratio": f"{false_alarms}/{clean_controls_tested}",
         "oracle_false_alarm_rate": false_alarm_rate,
         "false_alarm_score_formatted": f"{false_alarms}/{clean_controls_tested}",
