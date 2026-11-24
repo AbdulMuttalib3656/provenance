@@ -49,6 +49,7 @@ def run_t3_l_verification(project_id: str, version: str = "1", timeout_s: int = 
             fault_count=0,
             details={
                 "provider_configured": False,
+                "verification_performed": False,
                 "provider_required": "Groq Cloud API",
                 "message": (
                     "LLM provider is not configured. Set GROQ_API_KEY to enable live "
@@ -64,19 +65,27 @@ def run_t3_l_verification(project_id: str, version: str = "1", timeout_s: int = 
             }
         )
 
-    # If provider is configured:
-    # Here we would call the Groq client. All outputs are treated strictly as proposals.
+    # Live LLM formalization is not implemented. Report that honestly instead of a pass:
+    # T3-L only validates contract syntax and lists proposals, it never checks the candidate.
     return MethodResult(
         method="t3-l",
-        status=VerificationStatus.PASSED,
+        status=VerificationStatus.UNSUPPORTED,
         duration_s=duration,
         fault_count=0,
         details={
             "provider_configured": True,
             "model": get_settings().llm_model,
-            "status": "proposals_generated",
-            "review_required": True,
-            "proposals": offline_validations,
-            "notice": "LLM-generated formalizations are proposals and require independent verification."
+            "verification_performed": False,
+            "message": (
+                "Live LLM formalization is not implemented. Contract properties were validated "
+                "offline; no verification of the candidate was performed by T3-L."
+            ),
+            "offline_validation": {
+                "total_properties": len(offline_validations),
+                "valid_properties": sum(1 for v in offline_validations if v["syntactically_valid"]),
+                "properties": offline_validations
+            },
+            "formalization_proposals": [v["formalization_proposal"] for v in offline_validations],
+            "candidate_version": version
         }
     )

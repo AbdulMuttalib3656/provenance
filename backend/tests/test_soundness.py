@@ -34,3 +34,17 @@ def test_inconclusive_method_prevents_overall_pass(other):
 
 def test_all_passed_is_reported_as_passed():
     assert _run_with({"t1": S.PASSED, "t2": S.PASSED})["status"] == "passed"
+
+
+def test_t3l_never_passes_without_doing_work(monkeypatch):
+    from provenance.config import get_settings
+    from provenance.verification.runners import run_t3_l_verification
+
+    monkeypatch.setenv("GROQ_API_KEY", "dummy-key-for-test")
+    get_settings.cache_clear()
+    try:
+        res = run_t3_l_verification("order-service")
+    finally:
+        get_settings.cache_clear()
+    assert res.status != S.PASSED
+    assert res.details.get("verification_performed") is False
