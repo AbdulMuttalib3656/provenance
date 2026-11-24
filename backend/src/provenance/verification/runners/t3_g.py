@@ -87,6 +87,9 @@ except Exception as e:
     sys.exit(1)
 """
 
+    # Keep the solver budget below the process watchdog so Z3 can return 'unknown'
+    # and the worker can report it, instead of being killed mid-solve.
+    solver_timeout_s = max(1.0, timeout_s * 0.75)
     marker = new_result_marker()
     marker_fd, marker_path = tempfile.mkstemp(prefix="provenance-marker-")
     with os.fdopen(marker_fd, "w", encoding="utf-8") as fh:
@@ -94,7 +97,7 @@ except Exception as e:
 
     try:
         proc = run_isolated_command(
-            [sys.executable, "-c", worker_script, project_id, str(p_dir), str(version), str(timeout_s), str(model_path), marker_path],
+            [sys.executable, "-c", worker_script, project_id, str(p_dir), str(version), str(solver_timeout_s), str(model_path), marker_path],
             cwd=str(p_dir),
             timeout_s=timeout_s,
             extra_env={

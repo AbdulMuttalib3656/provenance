@@ -48,3 +48,17 @@ def test_t3g_forged_marker_is_not_accepted(forging_project):
     )
     res = run_t3_g_verification(pid, "1")
     assert res.status != S.PASSED, res
+
+
+def test_t3g_solver_budget_leaves_time_to_report_unknown(forging_project):
+    """A model that uses its whole solver budget must come back inconclusive, not be killed."""
+    pid, root = forging_project
+    (root / "verification" / "smt_model.py").write_text(
+        "import time\n"
+        "def verify_bounded_smt(version=None, max_steps=6, timeout_ms=1000):\n"
+        "    time.sleep(timeout_ms / 1000)\n"
+        "    return {'solver_status': 'unknown', 'message': 'budget exhausted'}\n",
+        encoding="utf-8",
+    )
+    res = run_t3_g_verification(pid, "1", timeout_s=4)
+    assert res.status == S.INCONCLUSIVE, res
