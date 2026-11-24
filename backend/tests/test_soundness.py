@@ -123,3 +123,24 @@ def test_t3l_is_not_reported_ready_when_a_key_exists(monkeypatch):
     finally:
         get_settings.cache_clear()
     assert state == ReadinessState.UNSUPPORTED.value
+
+
+def test_unapproved_draft_does_not_disable_existing_harness(monkeypatch):
+    """A prepared-but-unapproved draft is never written to disk, so it cannot make
+    the project's own tests or harness stale."""
+    from provenance.core import readiness
+
+    draft = {"lifecycle": "structurally_validated", "candidate_fingerprint": "0000stale000"}
+    monkeypatch.setattr(readiness, "load_preparation_meta", lambda pid: {"t1": dict(draft), "t2": dict(draft)})
+    methods = readiness.assess_readiness("order-service")["methods"]
+    assert methods["t1"]["state"] == readiness.ReadinessState.READY.value
+    assert methods["t2"]["state"] == readiness.ReadinessState.READY.value
+
+
+def test_approved_artifact_for_old_candidate_is_stale(monkeypatch):
+    from provenance.core import readiness
+
+    approved = {"lifecycle": "reviewed_approved", "candidate_fingerprint": "0000stale000"}
+    monkeypatch.setattr(readiness, "load_preparation_meta", lambda pid: {"t2": dict(approved)})
+    state = readiness.assess_readiness("order-service")["methods"]["t2"]["state"]
+    assert state == readiness.ReadinessState.REQUIRES_PREPARATION.value

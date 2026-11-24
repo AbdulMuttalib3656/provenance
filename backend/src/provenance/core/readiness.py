@@ -28,6 +28,9 @@ class ArtifactLifecycle(str, Enum):
 
 PREPARATION_FILE = ".provenance_prep.json"
 
+_ON_DISK = ("reviewed_approved", "ready_for_execution")
+
+
 def load_preparation_meta(project_id: str) -> dict[str, Any]:
     p_dir = get_project_dir(project_id)
     if not p_dir:
@@ -69,7 +72,8 @@ def assess_readiness(project_id: str, candidate_version: str = "1") -> dict[str,
     has_t1_prepared = t1_prepared_file.is_file() and t1_prepared_file.stat().st_size > 0 if t1_prepared_file else False
 
     t1_meta_fp = t1_meta.get("candidate_fingerprint")
-    is_t1_stale = bool(t1_meta_fp and t1_meta_fp != curr_fingerprint)
+    # Only an approved artifact (written to disk) can be stale; drafts never replace project files.
+    is_t1_stale = bool(t1_meta_fp and t1_meta_fp != curr_fingerprint) and t1_lifecycle in _ON_DISK
 
     if not exec_supported:
         methods_readiness["t1"] = {
@@ -157,7 +161,8 @@ def assess_readiness(project_id: str, candidate_version: str = "1") -> dict[str,
     has_t2 = analysis.get("has_t2_harness", False) or has_t2_file
 
     t2_meta_fp = t2_meta.get("candidate_fingerprint")
-    is_t2_stale = bool(t2_meta_fp and t2_meta_fp != curr_fingerprint)
+    # Only an approved artifact (written to disk) can be stale; drafts never replace project files.
+    is_t2_stale = bool(t2_meta_fp and t2_meta_fp != curr_fingerprint) and t2_lifecycle in _ON_DISK
 
     if not exec_supported:
         methods_readiness["t2"] = {
