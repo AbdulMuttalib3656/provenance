@@ -1,8 +1,8 @@
 """Order & Payment Service — CORRECTED implementation (V2).
 
-This is the repaired version produced by PROVENANCE AI. It passes the configured
-project test suite and independent-oracle scenarios; this is not an unbounded
-proof of correctness.
+A hand-written reference fix used as the benchmark control. It passes the
+project test suite, the Hypothesis properties and the bounded Z3 model; that is
+evidence within those checks, not an unbounded proof of correctness.
 
 The `ship()` guard requires PAID status, covering both cancelled-order and
 unpaid-order shipping scenarios. `capture_payment()` also requires PENDING

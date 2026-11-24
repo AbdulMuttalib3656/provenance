@@ -7,8 +7,9 @@ three contract scenarios:
 2. ship_requires_payment: An unpaid CREATED order can be shipped.
 3. payment_cannot_be_captured_twice: An already-captured payment can be captured again.
 
-The configured Workstation checks these scenarios using the project test suite
-and independent oracle. T2 and T3-G are not configured for this candidate.
+T1 (tests/test_orders.py), T2 (verification/hypothesis_harness.py) and
+T3-G (verification/smt_model.py) are all configured for this project and each
+reports these violations with a counterexample.
 """
 from __future__ import annotations
 from dataclasses import dataclass, field
