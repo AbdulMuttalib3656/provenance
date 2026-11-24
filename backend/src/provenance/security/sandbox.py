@@ -16,6 +16,8 @@ and strict network namespace segregation is required.
 """
 from __future__ import annotations
 import os
+import re
+import signal
 import sys
 import time
 import threading
@@ -36,6 +38,10 @@ SENSITIVE_ENV_VARS = [
 
 MAX_BOUNDED_OUTPUT_CHARS = 250_000  # ~250 KB character limit
 
+_SENSITIVE_NAME = re.compile(
+    r"(KEY|TOKEN|SECRET|PASSWORD|PASSWD|CREDENTIAL|DATABASE_URL|DSN)", re.IGNORECASE
+)
+
 def sanitize_environment(base_env: dict[str, str] | None = None) -> dict[str, str]:
     """Sanitize environment variables to prevent accidental credential leakage.
     
@@ -44,6 +50,11 @@ def sanitize_environment(base_env: dict[str, str] | None = None) -> dict[str, st
     env = dict(base_env if base_env is not None else os.environ)
     for var in SENSITIVE_ENV_VARS:
         env.pop(var, None)
+    # Also drop anything whose name looks like a credential, so new providers
+    # (GEMINI_API_KEY, SECRET_KEY, DATABASE_URL, ...) are covered without listing them.
+    for var in list(env):
+        if _SENSITIVE_NAME.search(var):
+            env.pop(var, None)
     return env
 
 def validate_safe_path(target_path: Path | str, base_dir: Path | str) -> Path:
@@ -74,7 +85,8 @@ def _kill_process_tree(proc: subprocess.Popen) -> None:
                 check=False
             )
         else:
-            proc.kill()
+            # The child was started in its own session, so its pid is the group id.
+            os.killpg(proc.pid, signal.SIGKILL)
     except Exception:
         try:
             proc.kill()
@@ -112,7 +124,8 @@ def run_isolated_command(
         stderr=subprocess.PIPE,
         stdin=subprocess.DEVNULL,
         env=env,
-        bufsize=0  # unbuffered binary
+        bufsize=0,  # unbuffered binary
+        start_new_session=(sys.platform != "win32"),
     )
 
     stdout_chunks: list[bytes] = []
