@@ -184,11 +184,12 @@ export class HomeView {
         <p class="feature-desc">${desc}</p>
       </a>`;
     const llmAlarms = m.llm && m.llm.available ? `${m.llm.false_alarms}/${m.llm.clean_total}` : 'n/a';
+    const genAlarms = m.llm_tests && m.llm_tests.available ? `${m.llm_tests.false_alarms}/${m.llm_tests.clean_total}` : 'n/a';
     target.innerHTML = [
       card(`${m.provenance.detected}/${m.provenance.buggy_total}`, 'Bugs caught by T1 + T2',
         `Seeded bugs across ${data.task_count} tasks, each flagged with the input that breaks it.`),
       card(`${m.provenance.false_alarms}/${m.provenance.clean_total}`, 'False alarms on correct code',
-        `An LLM asked to judge the same code raised ${llmAlarms}, with no evidence attached.`),
+        `Unit tests written by an LLM from the spec raised ${genAlarms}; an LLM judging the code raised ${llmAlarms}.`),
       card(`${m.examples.detected}/${m.examples.buggy_total}`, 'Caught by spec examples alone',
         'What plain example-based unit tests found on the same cases.'),
       card(`${m.provenance.median_wall_s.toFixed(1)} s`, 'Median time per case',

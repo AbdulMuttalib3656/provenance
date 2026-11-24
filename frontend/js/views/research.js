@@ -210,7 +210,7 @@ export class ResearchLabView {
     const pct = (x) => (x === null || x === undefined ? 'n/a' : `${(x * 100).toFixed(1)}%`);
     const ci = (c) => (c ? ` <span style="color: var(--text-muted);">(${Math.round(c[0] * 100)}-${Math.round(c[1] * 100)}%)</span>` : '');
     const secs = (x) => (x === null || x === undefined ? 'n/a' : `${x.toFixed(2)} s`);
-    const order = ['examples', 'properties', 'provenance', 'llm'];
+    const order = ['examples', 'llm_tests', 'properties', 'provenance', 'llm'];
     const mark = (f) => (f === null ? '<span style="color: var(--text-muted);">-</span>'
       : f ? '<span class="badge badge-fail" style="font-size: 10.5px;">flagged</span>'
           : '<span style="color: var(--text-muted);">pass</span>');
@@ -264,8 +264,12 @@ export class ResearchLabView {
 
       <div class="card" style="padding: 16px 18px; margin-bottom: 18px; font-size: 12.5px; line-height: 1.6; color: var(--text-secondary);">
         <strong style="color: var(--text-primary);">Reading this table.</strong>
-        The spec examples alone miss most bugs because they only cover the happy path. Hypothesis properties
-        catch almost all of them and every flag comes with a failing input you can re-run.
+        The spec examples alone miss most bugs because they only cover the happy path. Unit tests written by
+        the LLM from the spec (without seeing the code) are the stronger baseline; the same suite runs against
+        every variant, so a suite that fails correct code shows up as a false alarm.
+        ${data.metrics.llm_tests && data.metrics.llm_tests.available ? `${data.metrics.llm_tests.suites_rejecting_correct_code} of ${data.task_count} generated suites rejected the correct version (wrong expected values or invented requirements); on the ${data.metrics.llm_tests.valid_suite_tasks} tasks where the suite was right, it caught ${data.metrics.llm_tests.valid_suite_detected} of ${data.metrics.llm_tests.valid_suite_bugs} bugs.` : ''}
+        Hypothesis properties
+        catch almost all bugs and every flag comes with a failing input you can re-run.
         ${missed.length ? `Missed by PROVENANCE: ${missed.map((c) => `<code>${escapeHtml(c.task)} / ${escapeHtml(c.variant)}</code>`).join(', ')} (the bug only shows on rare inputs that random sampling did not reach).` : ''}
         The LLM judge gives an opinion without evidence and is not reproducible across models. T3-G (Z3) needs a
         hand-written model per project and is not part of this benchmark. A bounded UNSAT result does not prove unbounded code correctness without formal source correspondence proofs, and T3-L is an invariant generator, not an independent proof engine. Bugs and properties were written by the
@@ -276,7 +280,7 @@ export class ResearchLabView {
         <div class="table-heading-bar">Every case</div>
         <table class="data-table">
           <thead><tr>
-            <th>Task</th><th>Variant</th><th>Unit tests</th><th>Properties</th><th>PROVENANCE</th><th>LLM</th><th>Evidence</th>
+            <th>Task</th><th>Variant</th><th>Spec examples</th><th>LLM tests</th><th>Properties</th><th>PROVENANCE</th><th>LLM judge</th><th>Evidence</th>
           </tr></thead>
           <tbody>${caseRows}</tbody>
         </table>
