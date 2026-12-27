@@ -7,6 +7,9 @@ that code against a written spec with three independent methods and reports eith
 failing input or an honest "not verified". It never turns "could not check" into "passed".
 
 [![CI](https://github.com/AbdulMuttalib3656/provenance/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Render-46E3B7?logo=render&logoColor=white)](https://provenance-40fn.onrender.com/)
+
+**Live demo:** [https://provenance-40fn.onrender.com/](https://provenance-40fn.onrender.com/) *(hosted on Render's free tier — first load after inactivity may take ~50–60s to wake up)*
 
 ![Workstation after verifying the faulty V1 of the order-service demo](release_artifacts/screenshots/final/04_workstation_after_verification.png)
 
