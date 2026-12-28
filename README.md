@@ -83,6 +83,20 @@ counterexample. Switch to V2 and run again to see all three pass.
 | Reproduce the benchmark (offline, cached LLM verdicts) | `make bench` |
 | Re-query the LLM for missing verdicts | `make bench-live` (needs `GROQ_API_KEY`) |
 
+## Optional: loop-invariant verification (T3-I)
+
+This feature needs [CEGIS-Flow](https://github.com/AbdulMuttalib3656/cegis-flow) (Python 3.11+, installs PyTorch):
+
+```bash
+pip install git+https://github.com/AbdulMuttalib3656/cegis-flow.git
+```
+
+For a smaller CPU-only install, install PyTorch from the CPU index first (`pip install torch --index-url https://download.pytorch.org/whl/cpu`) and then install the pinned wheel from the [`v1.0.0` release](https://github.com/AbdulMuttalib3656/cegis-flow/releases/tag/v1.0.0).
+
+Without it, T3-I reports `unsupported`.
+
+When installed, T3-I delegates candidate Python files to `cegis_flow.adapter.prove_python_loop(source)` without executing them: `VERIFIED` (three Z3 proofs plus an independent re-check) maps to `passed`, `FALSIFIED` maps to `failed` with a counterexample trace, `UNKNOWN` maps to `inconclusive`, and unsupported constructs map to `unsupported`. See the [CEGIS-Flow live replay site](https://abdulmuttalib3656.github.io/cegis-flow/) for examples.
+
 ## Architecture
 
 ```mermaid
@@ -107,7 +121,7 @@ method; scaffolds report *unsupported* until you write real checks into them.
 | Path | What it does |
 |---|---|
 | `backend/src/provenance/api/` | HTTP routes, request-ID and body-size middleware |
-| `backend/src/provenance/verification/` | Orchestrator and the T1, T2, T3-G, T3-L runners |
+| `backend/src/provenance/verification/` | Orchestrator and the T1, T2, T3-G, T3-L, T3-I runners |
 | `backend/src/provenance/security/sandbox.py` | Subprocess execution with timeout, output cap and credential scrubbing |
 | `backend/src/provenance/core/` | Projects, ZIP import, readiness, scaffold generation |
 | `backend/src/provenance/research/` | Research Lab corpus, reference oracle, benchmark metrics |
@@ -135,6 +149,11 @@ Be precise about this before relying on a green result.
   (K = 6). Projects without a model get *unsupported*.
 - **T3-L does not verify anything.** It checks contract syntax and lists proposals; live LLM
   formalization is not implemented and the method never reports a pass.
+- **T3-I only covers single linear-integer loops.** Candidate functions need a single non-nested
+  `while` loop, `assume(...)` preconditions before the loop, and `assert` postconditions after it.
+  Invariants are conjunctions of up to six linear integer atoms (no overflow, parity, disjunctions,
+  arrays, or multi-loop programs). Unsupported code reports *unsupported*, and missing `cegis-flow`
+  also reports *unsupported*.
 - **Scaffolds generated for uploaded projects are empty on purpose.** They report *unsupported*
   until someone writes the actual tests, properties or model.
 - **Only Python.** Other languages are detected and reported as unsupported.
@@ -193,7 +212,7 @@ free-tier deployment step by step. Read the security notes above first.
 
 ```bash
 pip install -e ".[dev]"
-pytest -q            # ~240 tests, about two minutes
+pytest -q            # ~250 tests, about two to three minutes
 ruff check backend benchmarks
 ```
 
