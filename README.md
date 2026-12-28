@@ -18,6 +18,7 @@ failing input or an honest "not verified". It never turns "could not check" into
 | **T1, unit tests** | Runs the project's pytest suite against the selected candidate version in a sandboxed subprocess. |
 | **T2, property testing** | Hypothesis generates hundreds of inputs per spec property and shrinks any failure to a minimal counterexample. |
 | **T3-G, bounded model checking** | Z3 checks a hand-written transition model for every event sequence up to 6 steps. SAT returns a trace; UNSAT is a proof for that model and depth. |
+| **T3-I, loop-invariant discovery (optional)** | Delegates single-loop Python files to [`cegis-flow`](https://github.com/AbdulMuttalib3656/cegis-flow) (`cegis_flow.adapter.prove_python_loop`). Candidate code is parsed, never executed; `VERIFIED` -> `passed`, `FALSIFIED` -> `failed`, `UNKNOWN` -> `inconclusive`, and missing/unsupported code -> `unsupported`. |
 
 An optional Groq-backed assistant proposes repairs for a failing finding. Its output is a suggestion
 that must pass the same checks as a new candidate version; the LLM is never the judge.

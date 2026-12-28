@@ -13,6 +13,7 @@ def _run_with(statuses: dict[str, S]):
         "t2": "run_t2_verification",
         "t3-g": "run_t3_g_verification",
         "t3-l": "run_t3_l_verification",
+        "t3-i": "run_t3_i_verification",
     }
     ctx = [mock.patch.object(orchestrator, "record_run")]
     for m, st in statuses.items():

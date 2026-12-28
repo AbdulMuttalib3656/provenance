@@ -222,7 +222,7 @@ def test_t2_enhanced_strictly_absent_from_registries():
     assert "t2-enhanced" not in ACTIVE_METHODS
     assert "t2_enhanced" not in ACTIVE_METHODS
     assert "t2e" not in ACTIVE_METHODS
-    assert ACTIVE_METHODS == ["t1", "t2", "t3-g", "t3-l"]
+    assert ACTIVE_METHODS == ["t1", "t2", "t3-g", "t3-l", "t3-i"]
 
     # 2. Check METHOD_LABELS
     assert "t2-enhanced" not in METHOD_LABELS
@@ -253,7 +253,7 @@ def test_t2_enhanced_absent_from_api_config():
     assert "t2-enhanced" not in active_methods
     assert "t2_enhanced" not in active_methods
     assert "T2-Enhanced" not in active_methods
-    assert active_methods == ["t1", "t2", "t3-g", "t3-l"]
+    assert active_methods == ["t1", "t2", "t3-g", "t3-l", "t3-i"]
 
 # ==============================================================================
 # 6. API Endpoint Tests

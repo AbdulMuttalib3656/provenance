@@ -6,12 +6,13 @@ The Independent Oracle serves solely as a reference/research benchmark check, no
 """
 from __future__ import annotations
 
-ACTIVE_METHODS = ["t1", "t2", "t3-g", "t3-l"]
+ACTIVE_METHODS = ["t1", "t2", "t3-g", "t3-l", "t3-i"]
 METHOD_LABELS = {
     "t1": "T1 Conventional Testing",
     "t2": "T2 Property Testing",
     "t3-g": "T3-G Bounded SMT Verification",
     "t3-l": "T3-L LLM Formalization",
+    "t3-i": "T3-I Loop Invariant Discovery (CEGIS-Flow)",
 }
 
 def is_active_method(method_id: str) -> bool:

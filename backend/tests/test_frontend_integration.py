@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 from starlette.testclient import TestClient
 
@@ -109,7 +109,7 @@ def test_runs_data_presentation_and_human_readable_methods():
         if isinstance(methods, list):
             for m in methods:
                 assert not str(m).isdigit(), f"Run {run_id} has numeric method ID: {m}"
-                assert m in ["t1", "t2", "t3-g", "t3-l", "oracle"]
+                assert m in ["t1", "t2", "t3-g", "t3-l", "t3-i", "oracle"]
 
         status = run.get("status")
         assert status in valid_statuses, f"Unexpected status: {status}"

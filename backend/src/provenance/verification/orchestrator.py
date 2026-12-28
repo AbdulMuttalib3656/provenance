@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import time
 import uuid
@@ -14,6 +14,7 @@ from .runners import (
     run_t1_verification,
     run_t2_verification,
     run_t3_g_verification,
+    run_t3_i_verification,
     run_t3_l_verification,
 )
 
@@ -117,6 +118,8 @@ def execute_verification_pipeline(
             res = run_t3_g_verification(project_id, version, timeout_s=timeout_s)
         elif m == "t3-l":
             res = run_t3_l_verification(project_id, version, timeout_s=timeout_s)
+        elif m == "t3-i":
+            res = run_t3_i_verification(project_id, version, timeout_s=timeout_s)
         else:
             raise VerificationRequestError(f"Unhandled active method: '{m}'")
 

@@ -23,7 +23,7 @@ client = TestClient(app)
 # ==============================================================================
 
 def test_active_methods_strict_allowlist():
-    assert ACTIVE_METHODS == ["t1", "t2", "t3-g", "t3-l"]
+    assert ACTIVE_METHODS == ["t1", "t2", "t3-g", "t3-l", "t3-i"]
     assert not is_active_method("t2-enhanced")
     assert not is_active_method("independent-oracle")
     assert not is_active_method("random-tool")
